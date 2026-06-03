@@ -1,0 +1,770 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>3 · Diffusion Models · Protech GenAI</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,700;1,9..40,400&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  /* Protech — navy + signal orange (Palette A) */
+  --navy:#14304A; --navy-700:#0E2336; --navy-900:#091824;
+  --orange:#EE7124; --orange-600:#D85F16;
+  --steel:#2E6193; --teal:#1FA0A6; --amber:#E0A33E;
+  --paper:#F6F2EB; --paper-2:#FBF8F2; --card:#FFFFFF;
+  --ink:#14202B; --muted:#566270; --hair:#E4DCCE; --hair-2:#D9D0BF;
+  /* rotating accents */
+  --a1:#EE7124; --a2:#2E6193; --a3:#1FA0A6; --a4:#14304A; --a5:#E0A33E;
+  --spring:cubic-bezier(.34,1.56,.64,1);
+  --long:cubic-bezier(.16,1,.3,1);
+  --maxw:1180px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;background:var(--navy-900);color:var(--ink);font-family:"DM Sans",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+.disp{font-family:"Bricolage Grotesque",system-ui,sans-serif;font-weight:800;letter-spacing:-.02em;line-height:1.02}
+.mono{font-family:"JetBrains Mono",ui-monospace,monospace}
+a{color:inherit}
+#root{min-height:100vh}
+/* ===== Deck stage ===== */
+.stage{position:fixed;inset:0;background:var(--paper);overflow:hidden}
+.progress{position:fixed;top:0;left:0;height:3px;background:var(--orange);z-index:60;transition:width .35s var(--long)}
+.toprail{position:fixed;top:0;left:0;right:0;height:46px;display:flex;align-items:center;justify-content:space-between;padding:0 20px;z-index:55;pointer-events:none}
+.brandtag{display:flex;align-items:center;gap:9px;font-weight:700;font-size:13px;color:var(--navy);letter-spacing:.02em}
+.brandtag .whale{color:var(--orange)}
+.counter{font-size:12px;color:var(--muted);font-weight:500}
+.counter b{color:var(--navy)}
+/* slide */
+.slidewrap{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:64px 40px 70px}
+.slide{width:100%;max-width:var(--maxw);opacity:0;transform:translateY(14px);animation:rise .5s var(--long) forwards}
+@keyframes rise{to{opacity:1;transform:none}}
+.eyebrow{display:inline-flex;align-items:center;gap:8px;font-family:"JetBrains Mono",monospace;font-size:12px;font-weight:500;letter-spacing:.14em;text-transform:uppercase;color:var(--orange-600);margin:0 0 16px}
+.eyebrow .dot{width:6px;height:6px;border-radius:50%;background:var(--orange)}
+.slide-title{font-size:clamp(30px,4.6vw,58px);color:var(--navy);margin:0 0 18px}
+.dek{font-size:clamp(17px,1.7vw,22px);color:var(--ink);max-width:64ch;line-height:1.5;margin:0 0 14px}
+.lede{font-size:clamp(15px,1.4vw,18px);color:var(--muted);max-width:70ch;line-height:1.6}
+.kicker{font-size:13px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--steel);margin:0 0 10px}
+.muted{color:var(--muted)}
+/* title slide */
+.t-hero{display:grid;grid-template-columns:1.15fr .85fr;gap:40px;align-items:center}
+@media(max-width:880px){.t-hero{grid-template-columns:1fr}}
+.t-hero h1{font-size:clamp(38px,6vw,82px);color:var(--navy);margin:.1em 0 .25em}
+.t-hero .sub{font-size:clamp(17px,2vw,24px);color:var(--ink);max-width:30ch}
+.metabar{display:flex;flex-wrap:wrap;gap:10px 22px;margin-top:26px;font-size:13px;color:var(--muted)}
+.metabar b{color:var(--navy)}
+/* so-what callout */
+.sowhat{display:flex;gap:14px;align-items:flex-start;background:var(--navy);color:var(--paper-2);border-radius:16px;padding:20px 24px;max-width:62ch;margin-top:8px}
+.sowhat .lab{font-family:"JetBrains Mono",monospace;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--amber);margin-bottom:6px}
+.sowhat p{margin:0;font-size:17px;line-height:1.5}
+/* pills */
+.pillrow{display:flex;flex-wrap:wrap;gap:9px;margin-top:18px}
+.pill{display:inline-flex;align-items:center;gap:7px;font-size:13px;font-weight:600;color:var(--navy);background:var(--card);border:1px solid var(--hair-2);border-radius:999px;padding:7px 14px}
+.pill .ic{color:var(--orange-600)}
+.lab-chip{display:inline-flex;align-items:center;gap:8px;font-family:"JetBrains Mono",monospace;font-size:12px;font-weight:500;letter-spacing:.06em;text-transform:uppercase;color:#fff;background:var(--orange);border-radius:8px;padding:7px 13px}
+/* cards / grids */
+.grid{display:grid;gap:16px}
+.g2{grid-template-columns:repeat(2,1fr)}.g3{grid-template-columns:repeat(3,1fr)}.g4{grid-template-columns:repeat(4,1fr)}
+@media(max-width:880px){.g2,.g3,.g4{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--hair);border-radius:16px;padding:20px 22px}
+.card h3{font-family:"Bricolage Grotesque",sans-serif;font-weight:700;font-size:19px;color:var(--navy);margin:0 0 8px;letter-spacing:-.01em}
+.card p{margin:0;color:var(--ink);font-size:15px;line-height:1.55}
+.card .n{font-family:"JetBrains Mono",monospace;font-size:12px;color:var(--orange-600);font-weight:500}
+.card.accent{border-top:3px solid var(--accent,var(--orange))}
+.stat{font-family:"Bricolage Grotesque",sans-serif;font-weight:800;font-size:clamp(34px,4vw,52px);color:var(--navy);line-height:1}
+.stat .u{font-size:.4em;color:var(--muted);font-weight:700;margin-left:6px}
+.statlabel{font-size:13px;color:var(--muted);margin-top:6px}
+/* figure / diagram frame */
+.figure{background:var(--card);border:1px solid var(--hair);border-radius:18px;padding:8px;overflow:hidden}
+.figure .cap{font-size:13px;color:var(--muted);padding:8px 14px 6px;font-family:"JetBrains Mono",monospace;letter-spacing:.04em}
+.two{display:grid;grid-template-columns:.92fr 1.08fr;gap:30px;align-items:center}
+@media(max-width:880px){.two{grid-template-columns:1fr;gap:18px}}
+/* notes + overlay */
+.notebar{position:fixed;left:0;right:0;bottom:0;background:var(--navy-900);color:#cfe0ee;font-size:14px;line-height:1.5;padding:14px 22px;z-index:58;transform:translateY(100%);transition:transform .3s var(--long);border-top:2px solid var(--orange)}
+.notebar.on{transform:none}
+.notebar .nl{font-family:"JetBrains Mono",monospace;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--amber);margin-bottom:5px}
+.overlay{position:fixed;inset:0;background:rgba(9,24,36,.82);z-index:70;display:none;padding:40px;overflow:auto}
+.overlay.on{display:block}
+.overlay h4{color:var(--paper);font-family:"Bricolage Grotesque";font-size:14px;letter-spacing:.1em;text-transform:uppercase;margin:0 0 16px}
+.jumpgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px;max-width:980px;margin:0 auto}
+.jump{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14);border-radius:10px;padding:11px 14px;cursor:pointer;color:var(--paper);transition:.15s}
+.jump:hover{background:var(--orange);border-color:var(--orange)}
+.jump .ji{font-family:"JetBrains Mono",monospace;font-size:11px;color:var(--amber)}
+.jump:hover .ji{color:#fff}
+.jump .jt{font-size:14px;font-weight:600;margin-top:2px}
+/* hint */
+.hint{position:fixed;bottom:14px;left:50%;transform:translateX(-50%);font-size:11px;color:var(--muted);z-index:56;font-family:"JetBrains Mono",monospace;letter-spacing:.06em;opacity:.7}
+.navhalf{position:fixed;top:46px;bottom:0;width:18%;z-index:40;cursor:pointer}
+.navhalf.l{left:0}.navhalf.r{right:0}
+@media(max-width:880px){.navhalf{display:none}}
+kbd{font-family:"JetBrains Mono",monospace;font-size:.85em;background:var(--card);border:1px solid var(--hair-2);border-bottom-width:2px;border-radius:5px;padding:1px 6px;color:var(--navy)}
+@media (prefers-reduced-motion: reduce){*{animation-duration:.001ms!important;transition-duration:.001ms!important}}
+/* deck-local diagram controls */
+.ctl{display:flex;flex-direction:column;gap:6px;padding:10px 14px}
+.ctl label{font-family:"JetBrains Mono",monospace;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);display:flex;justify-content:space-between;align-items:baseline}
+.ctl label b{color:var(--orange-600);font-size:13px}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:5px;border-radius:5px;background:var(--hair-2);outline:none}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:18px;height:18px;border-radius:50%;background:var(--orange);cursor:pointer;border:2px solid #fff;box-shadow:0 1px 4px rgba(20,48,74,.3)}
+input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;background:var(--orange);cursor:pointer;border:2px solid #fff}
+.seg{display:inline-flex;border:1px solid var(--hair-2);border-radius:999px;overflow:hidden;margin:4px 0}
+.seg button{font-family:"JetBrains Mono",monospace;font-size:12px;font-weight:500;padding:6px 14px;border:none;background:transparent;color:var(--muted);cursor:pointer;transition:.15s}
+.seg button.on{background:var(--navy);color:#fff}
+.chiprow{display:flex;flex-wrap:wrap;gap:8px;padding:8px 14px}
+.chip{font-family:"JetBrains Mono",monospace;font-size:12px;font-weight:500;padding:6px 13px;border-radius:999px;border:1px solid var(--hair-2);background:var(--paper-2);color:var(--navy);cursor:pointer;transition:.18s var(--long)}
+.chip.on{background:var(--orange);border-color:var(--orange);color:#fff}
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script crossorigin src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
+<script crossorigin src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.23.5/babel.min.js"></script>
+<script type="text/babel" data-presets="react">
+const {useState,useEffect,useRef,useCallback} = React;
+
+/* ============ Protech icon set (hand-drawn line icons) ============ */
+function Icon({name,size=20,c="currentColor",sw=1.7}){
+  const p={width:size,height:size,viewBox:"0 0 24 24",fill:"none",stroke:c,strokeWidth:sw,strokeLinecap:"round",strokeLinejoin:"round"};
+  const paths={
+    brain:<><path d="M9 4a3 3 0 0 0-3 3 3 3 0 0 0-1 5.8A3 3 0 0 0 8 18a3 3 0 0 0 4 1 3 3 0 0 0 4-1 3 3 0 0 0 3-5.2A3 3 0 0 0 18 7a3 3 0 0 0-3-3 3 3 0 0 0-3 1 3 3 0 0 0-3-1Z"/><path d="M12 5v14"/></>,
+    layers:<><path d="M12 3 3 8l9 5 9-5-9-5Z"/><path d="m3 13 9 5 9-5"/></>,
+    flow:<><circle cx="5" cy="6" r="2"/><circle cx="19" cy="6" r="2"/><circle cx="12" cy="18" r="2"/><path d="M7 6h10M6 8l5 8M18 8l-5 8"/></>,
+    spark:<><path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5 18 18M18 6l-2.5 2.5M8.5 15.5 6 18"/><circle cx="12" cy="12" r="2.5"/></>,
+    token:<><rect x="3" y="9" width="4" height="6" rx="1"/><rect x="10" y="9" width="4" height="6" rx="1"/><rect x="17" y="9" width="4" height="6" rx="1"/></>,
+    target:<><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r="1"/></>,
+    db:<><ellipse cx="12" cy="6" rx="7" ry="3"/><path d="M5 6v12c0 1.7 3.1 3 7 3s7-1.3 7-3V6"/><path d="M5 12c0 1.7 3.1 3 7 3s7-1.3 7-3"/></>,
+    agent:<><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/><path d="M9 8h6"/></>,
+    tune:<><path d="M4 6h10M18 6h2M4 12h2M10 12h10M4 18h6M14 18h6"/><circle cx="16" cy="6" r="2"/><circle cx="8" cy="12" r="2"/><circle cx="12" cy="18" r="2"/></>,
+    image:<><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8.5" cy="9.5" r="1.6"/><path d="m4 17 5-5 4 4 3-3 4 4"/></>,
+    book:<><path d="M4 4h7a2 2 0 0 1 2 2v14a2 2 0 0 0-2-2H4Z"/><path d="M20 4h-7a2 2 0 0 0-2 2v14a2 2 0 0 1 2-2h7Z"/></>,
+    bolt:<><path d="M13 2 4 14h7l-1 8 9-12h-7l1-8Z"/></>,
+    shield:<><path d="M12 3 5 6v6c0 4 3 6.5 7 9 4-2.5 7-5 7-9V6l-7-3Z"/><path d="m9 12 2 2 4-4"/></>,
+    eye:<><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></>,
+    code:<><path d="m8 8-4 4 4 4M16 8l4 4-4 4M13 6l-2 12"/></>,
+    cpu:<><rect x="6" y="6" width="12" height="12" rx="2"/><path d="M9 2v3M15 2v3M9 19v3M15 19v3M2 9h3M2 15h3M19 9h3M19 15h3"/></>,
+    grid:<><rect x="4" y="4" width="7" height="7" rx="1"/><rect x="13" y="4" width="7" height="7" rx="1"/><rect x="4" y="13" width="7" height="7" rx="1"/><rect x="13" y="13" width="7" height="7" rx="1"/></>,
+    route:<><circle cx="6" cy="18" r="2"/><circle cx="18" cy="6" r="2"/><path d="M6 16V9a3 3 0 0 1 3-3h6"/><path d="m13 4 2 2-2 2"/></>,
+    chat:<><path d="M4 5h16v11H9l-4 4V5Z"/><path d="M8 10h8M8 13h5"/></>,
+    scale:<><path d="M12 3v18M5 8h14M7 21h10"/><path d="m5 8-2 5a3 3 0 0 0 6 0L7 8M19 8l-2 5a3 3 0 0 0 6 0l-2-5"/></>,
+    compass:<><circle cx="12" cy="12" r="9"/><path d="m15 9-2 5-4 1 2-5 4-1Z"/></>,
+    check:<><path d="m5 12 5 5 9-9"/></>
+  };
+  return <svg {...p} aria-hidden="true">{paths[name]||paths.spark}</svg>;
+}
+
+/* ============ Number ticker ============ */
+function Ticker({to,dur=1100,suffix="",pre="",dp=0,go}){
+  const [v,setV]=useState(0);const raf=useRef();
+  useEffect(()=>{ if(!go){setV(0);return;}
+    if(window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches){setV(to);return;}
+    let s; const step=t=>{ if(!s)s=t; const p=Math.min((t-s)/dur,1); const e=1-Math.pow(1-p,3); setV(to*e); if(p<1)raf.current=requestAnimationFrame(step); };
+    raf.current=requestAnimationFrame(step); return()=>cancelAnimationFrame(raf.current);
+  },[go,to,dur]);
+  return <span>{pre}{v.toLocaleString(undefined,{minimumFractionDigits:dp,maximumFractionDigits:dp})}{suffix}</span>;
+}
+
+/* ============ Reusable layout helpers ============ */
+const Eyebrow=({children})=> <div className="eyebrow"><span className="dot"></span>{children}</div>;
+const SoWhat=({children,label="So what"})=> <div className="sowhat"><Icon name="bolt" size={26} c="var(--amber)"/><div><div className="lab">{label}</div><p>{children}</p></div></div>;
+const Pill=({icon,children})=> <span className="pill">{icon&&<span className="ic"><Icon name={icon} size={15}/></span>}{children}</span>;
+const Card=({icon,n,title,children,accent})=> <div className="card accent" style={accent?{"--accent":accent}:null}>{n&&<div className="n">{n}</div>}<h3>{icon&&<Icon name={icon} size={18} c={accent||"var(--orange-600)"}/>} {title}</h3><p>{children}</p></div>;
+const Fig=({cap,children})=> <div className="figure"><div style={{borderRadius:12,overflow:"hidden"}}>{children}</div>{cap&&<div className="cap">{cap}</div>}</div>;
+
+/* ====== SLIDES are injected per-deck ====== */
+/* ============ small deterministic pseudo-random for stable grids ============ */
+function rng(seed){let s=seed%2147483647;if(s<=0)s+=2147483646;return ()=>{s=s*16807%2147483647;return (s-1)/2147483646;};}
+
+/* ================= DIAGRAM 1 — Autoencoder with bottleneck slider ================= */
+function AutoencoderDiagram(){
+  const [bn,setBn]=useState(4); // bottleneck nodes 2..8
+  const inN=8, outN=8;
+  const col=(x,n,h)=>{const gap=h/(n+1);return Array.from({length:n},(_,i)=>({x,y:gap*(i+1)}));};
+  const H=210, W=560;
+  const inNodes=col(60,inN,H), midNodes=col(280,bn,H), outNodes=col(500,outN,H);
+  // reconstruction quality drops as bottleneck shrinks below the input dim
+  const fidelity=Math.round(58+ (bn-2)/6 * 40); // 58..98
+  const lossLabel=bn<=3?"high":bn>=7?"low":"moderate";
+  return (
+    <div>
+      <svg viewBox={`0 0 ${W} ${H}`} style={{width:"100%",display:"block",background:"var(--paper-2)"}}>
+        {inNodes.map((a,ai)=>midNodes.map((b,bi)=>(
+          <line key={"e1"+ai+bi} x1={a.x} y1={a.y} x2={b.x} y2={b.y} stroke="var(--steel)" strokeWidth=".6" opacity=".28"/>
+        )))}
+        {midNodes.map((a,ai)=>outNodes.map((b,bi)=>(
+          <line key={"e2"+ai+bi} x1={a.x} y1={a.y} x2={b.x} y2={b.y} stroke="var(--orange)" strokeWidth=".6" opacity=".28"/>
+        )))}
+        <rect x={252} y={20} width={56} height={H-40} rx={10} fill="var(--orange)" opacity=".08"/>
+        {inNodes.map((p,i)=><circle key={"i"+i} cx={p.x} cy={p.y} r="7" fill="var(--steel)"/>)}
+        {midNodes.map((p,i)=><circle key={"m"+i} cx={p.x} cy={p.y} r="9" fill="var(--orange)" style={{transition:"cy .35s var(--long)"}}/>)}
+        {outNodes.map((p,i)=><circle key={"o"+i} cx={p.x} cy={p.y} r="7" fill="var(--navy)"/>)}
+        <text x="60" y={H-6} textAnchor="middle" fontFamily="JetBrains Mono" fontSize="11" fill="var(--muted)">input x</text>
+        <text x="280" y={H-6} textAnchor="middle" fontFamily="JetBrains Mono" fontSize="11" fill="var(--orange-600)">latent z</text>
+        <text x="500" y={H-6} textAnchor="middle" fontFamily="JetBrains Mono" fontSize="11" fill="var(--muted)">output x'</text>
+        <text x="170" y="22" textAnchor="middle" fontFamily="JetBrains Mono" fontSize="10" fill="var(--steel)">encoder z=g(x)</text>
+        <text x="390" y="22" textAnchor="middle" fontFamily="JetBrains Mono" fontSize="10" fill="var(--orange-600)">decoder x'=f(z)</text>
+      </svg>
+      <div className="ctl">
+        <label>Bottleneck dimension <b>{bn} nodes</b></label>
+        <input type="range" min="2" max="8" step="1" value={bn} onChange={e=>setBn(+e.target.value)}/>
+        <div style={{display:"flex",gap:18,marginTop:8,fontFamily:"JetBrains Mono",fontSize:12,color:"var(--muted)"}}>
+          <span>reconstruction fidelity <b style={{color:"var(--navy)"}}>{fidelity}%</b></span>
+          <span>reconstruction loss <b style={{color:fidelity<70?"var(--orange-600)":"var(--teal)"}}>{lossLabel}</b></span>
+        </div>
+        <p className="muted" style={{margin:"4px 0 0",fontSize:13}}>Squeeze the bottleneck and the decoder must rebuild more from less — it keeps structure and shape, discards pixel noise.</p>
+      </div>
+    </div>
+  );
+}
+
+/* ================= DIAGRAM 2 — VAE latent-space sampler ================= */
+function VAESampler(){
+  const [z1,setZ1]=useState(0); // -2..2
+  const [z2,setZ2]=useState(0);
+  // a tiny generated 6x6 face-ish grid that morphs with z
+  const cells=[];
+  for(let y=0;y<6;y++)for(let x=0;x<6;x++){
+    const cx=x-2.5, cy=y-2.5;
+    const face=Math.exp(-(cx*cx+cy*cy)/6);              // base blob
+    const eyes=(Math.abs(Math.abs(cx)-1.3)<.6 && cy<-.4)?.9:0;
+    const mouth=(Math.abs(cy-1.6)<.5 && Math.abs(cx)<1.4)?.7:0;
+    const v=Math.max(0,Math.min(1, face*(.6+z1*.12) + eyes*(.5+z2*.16) + mouth*(.5-z1*.1) ));
+    cells.push({x,y,v});
+  }
+  const dist=Math.sqrt(z1*z1+z2*z2);
+  const inDist=dist<2.4;
+  return (
+    <div>
+      <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:10,padding:"10px 14px 4px",alignItems:"center"}}>
+        <svg viewBox="0 0 120 120" style={{width:"100%",background:"var(--navy-900)",borderRadius:10}}>
+          {/* latent plane */}
+          <circle cx="60" cy="60" r="52" fill="none" stroke="#2a4a64" strokeWidth="1"/>
+          <circle cx="60" cy="60" r="34" fill="none" stroke="#2a4a64" strokeWidth=".7" strokeDasharray="3 3"/>
+          <line x1="60" y1="8" x2="60" y2="112" stroke="#1e3a52" strokeWidth=".7"/>
+          <line x1="8" y1="60" x2="112" y2="60" stroke="#1e3a52" strokeWidth=".7"/>
+          <circle cx={60+z1*22} cy={60-z2*22} r="6" fill="var(--orange)" style={{transition:"cx .25s var(--long),cy .25s var(--long)"}}/>
+          <text x="60" y="118" textAnchor="middle" fontFamily="JetBrains Mono" fontSize="8" fill="var(--amber)">z ~ N(0, I)</text>
+        </svg>
+        <svg viewBox="0 0 120 120" style={{width:"100%",background:"var(--paper-2)",borderRadius:10}}>
+          {cells.map((c,i)=>(
+            <rect key={i} x={6+c.x*18} y={6+c.y*18} width={18} height={18}
+              fill="var(--navy)" opacity={c.v.toFixed(2)} style={{transition:"opacity .2s linear"}}/>
+          ))}
+        </svg>
+      </div>
+      <div className="ctl">
+        <label>Latent z1 <b>{z1.toFixed(1)}</b></label>
+        <input type="range" min="-2" max="2" step=".1" value={z1} onChange={e=>setZ1(+e.target.value)}/>
+        <label>Latent z2 <b>{z2.toFixed(1)}</b></label>
+        <input type="range" min="-2" max="2" step=".1" value={z2} onChange={e=>setZ2(+e.target.value)}/>
+        <p className="muted" style={{margin:"4px 0 0",fontSize:13}}>
+          {inDist?"Inside the Gaussian — the decoder produces a coherent output.":"Far in the tails — sampling here drifts toward less likely outputs."}
+        </p>
+      </div>
+    </div>
+  );
+}
+
+/* ================= DIAGRAM 3 — Forward / reverse diffusion ================= */
+function DiffusionDiagram(){
+  const [t,setT]=useState(0); // 0..10 noise steps
+  const T=10;
+  const N=8;
+  const base=useRef(null);
+  if(!base.current){ // a clean "image": diagonal gradient + a shape
+    const r=rng(7); const g=[];
+    for(let y=0;y<N;y++)for(let x=0;x<N;x++){
+      const shape=(Math.abs(x-3.5)+Math.abs(y-3.5))<3.2?.85:.18+(x+y)/22;
+      g.push(Math.max(0,Math.min(1,shape)));
+    }
+    base.current=g;
+  }
+  const noiseSeed=useRef(rng(99)); // stable noise pattern
+  const noiseField=useRef(Array.from({length:N*N},()=>noiseSeed.current()));
+  const frac=t/T;
+  const cells=base.current.map((v,i)=>{
+    const noisy=v*(1-frac)+noiseField.current[i]*frac;
+    return noisy;
+  });
+  return (
+    <div>
+      <svg viewBox="0 0 280 150" style={{width:"100%",background:"var(--paper-2)",borderRadius:10,display:"block"}}>
+        {/* image grid */}
+        {cells.map((v,i)=>{const x=i%N,y=(i/N|0);return(
+          <rect key={i} x={75+x*16} y={11+y*16} width={16} height={16}
+            fill="var(--navy)" opacity={v.toFixed(2)} style={{transition:"opacity .12s linear"}}/>
+        )})}
+        <text x="139" y="148" textAnchor="middle" fontFamily="JetBrains Mono" fontSize="9" fill="var(--muted)">x{t===0?"₀":t===T?"_T":"_t"}  ·  step {t} / {T}</text>
+        {/* arrows */}
+        <text x="139" y="9" textAnchor="middle" fontFamily="JetBrains Mono" fontSize="8" fill="var(--orange-600)">
+          {"← reverse (denoise) · forward (add noise) →"}
+        </text>
+      </svg>
+      <div className="ctl">
+        <label>Noise step t <b>{t===0?"clean image":t===T?"pure noise":"partially noised"}</b></label>
+        <input type="range" min="0" max={T} step="1" value={t} onChange={e=>setT(+e.target.value)}/>
+        <p className="muted" style={{margin:"4px 0 0",fontSize:13}}>
+          Forward: training adds known Gaussian noise toward pure static. Reverse: the model learns to undo each step — generation runs this reversal from noise back to an image.
+        </p>
+      </div>
+    </div>
+  );
+}
+
+/* ================= DIAGRAM 4 — Painter analogy ================= */
+function PainterAnalogy(){
+  const [phase,setPhase]=useState("train"); // train | generate
+  const [step,setStep]=useState(2); // 0..4 refinement
+  const N=8;
+  const masterpiece=useRef(null);
+  if(!masterpiece.current){const g=[];for(let y=0;y<N;y++)for(let x=0;x<N;x++){
+    const v=(Math.sin(x*0.9)*0.5+0.5)*(Math.cos(y*0.7)*0.4+0.6);g.push(v);}masterpiece.current=g;}
+  const splat=useRef(Array.from({length:N*N},()=>rng(31)()));
+  // train: damage grows with step; generate: structure grows with step
+  const cells=masterpiece.current.map((v,i)=>{
+    if(phase==="train"){const dmg=step/4; return v*(1-dmg)+splat.current[i]*dmg;}
+    else {const order=step/4; return splat.current[i]*(1-order)+v*order;}
+  });
+  return (
+    <div>
+      <div style={{padding:"8px 14px 0",display:"flex",justifyContent:"center"}}>
+        <div className="seg">
+          <button className={phase==="train"?"on":""} onClick={()=>setPhase("train")}>training · restore</button>
+          <button className={phase==="generate"?"on":""} onClick={()=>setPhase("generate")}>generation · refine</button>
+        </div>
+      </div>
+      <svg viewBox="0 0 200 150" style={{width:"100%",background:"var(--paper-2)",borderRadius:10,display:"block"}}>
+        {cells.map((v,i)=>{const x=i%N,y=(i/N|0);return(
+          <rect key={i} x={36+x*16} y={11+y*16} width={16} height={16}
+            fill={phase==="train"?"var(--steel)":"var(--orange)"} opacity={v.toFixed(2)}
+            style={{transition:"opacity .18s linear"}}/>
+        )})}
+        <text x="100" y="148" textAnchor="middle" fontFamily="JetBrains Mono" fontSize="9" fill="var(--muted)">
+          {phase==="train"?(step===0?"masterpiece":step===4?"heavily damaged":"damaged"):(step===0?"random splatter":step===4?"coherent painting":"refining")}
+        </text>
+      </svg>
+      <div className="ctl">
+        <label>{phase==="train"?"Damage applied":"Refinement passes"} <b>{step}</b></label>
+        <input type="range" min="0" max="4" step="1" value={step} onChange={e=>setStep(+e.target.value)}/>
+        <p className="muted" style={{margin:"4px 0 0",fontSize:13}}>
+          {phase==="train"
+            ? "Damage a masterpiece, ask the student to restore it, grade against the original. Repeat thousands of times across damage levels."
+            : "Start from random splatter and a prompt. Each small pass removes randomness and adds structure until a coherent painting emerges."}
+        </p>
+      </div>
+    </div>
+  );
+}
+
+/* ================= DIAGRAM 5 — Latent diffusion vs pixel diffusion ================= */
+function LatentDiffusion(){
+  const [mode,setMode]=useState("latent"); // pixel | latent
+  const px=mode==="pixel";
+  const dim=px?16:4; // grid resolution diffusion operates on
+  const steps=px?50:50;
+  const cost=px?100:8; // relative compute
+  const N=dim;
+  const noise=useRef({16:Array.from({length:256},()=>rng(5)()),4:Array.from({length:16},()=>rng(13)())});
+  const cells=noise.current[N];
+  return (
+    <div>
+      <div style={{padding:"8px 14px 0",display:"flex",justifyContent:"center"}}>
+        <div className="seg">
+          <button className={px?"on":""} onClick={()=>setMode("pixel")}>pixel space</button>
+          <button className={!px?"on":""} onClick={()=>setMode("latent")}>latent space</button>
+        </div>
+      </div>
+      <svg viewBox="0 0 280 150" style={{width:"100%",background:"var(--paper-2)",borderRadius:10,display:"block"}}>
+        {/* VAE encoder bracket only in latent mode */}
+        {!px && <text x="30" y="80" fontFamily="JetBrains Mono" fontSize="8" fill="var(--teal)">VAE encode</text>}
+        {!px && <text x="220" y="80" fontFamily="JetBrains Mono" fontSize="8" fill="var(--teal)">VAE decode</text>}
+        {cells.map((v,i)=>{const x=i%N,y=(i/N|0);const sz=px?8:30;const off=px?8:50;return(
+          <rect key={i} x={off+x*sz} y={11+y*sz} width={sz-1} height={sz-1}
+            fill={px?"var(--steel)":"var(--orange)"} opacity={(0.25+v*0.6).toFixed(2)}/>
+        )})}
+        <text x="140" y="148" textAnchor="middle" fontFamily="JetBrains Mono" fontSize="9" fill="var(--muted)">
+          diffusion grid: {N}×{N} = {N*N} values
+        </text>
+      </svg>
+      <div className="ctl">
+        <div style={{display:"flex",gap:18,fontFamily:"JetBrains Mono",fontSize:12,color:"var(--muted)"}}>
+          <span>where noise is added <b style={{color:"var(--navy)"}}>{px?"on pixels":"on latent vectors"}</b></span>
+          <span>relative compute <b style={{color:px?"var(--orange-600)":"var(--teal)"}}>{cost}×{px?"":" (≈12× lighter)"}</b></span>
+        </div>
+        <p className="muted" style={{margin:"6px 0 0",fontSize:13}}>
+          Stable Diffusion runs the denoiser inside the VAE's compressed latent grid, not on raw pixels — faster training, lower memory, consumer-GPU feasible.
+        </p>
+      </div>
+    </div>
+  );
+}
+
+/* ================= DIAGRAM 6 — CLIP text-image alignment ================= */
+function CLIPAlign(){
+  const images=[
+    {id:"dog",label:"dog on beach",ix:0.78,iy:0.30},
+    {id:"sunset",label:"orange sunset",ix:0.30,iy:0.72},
+    {id:"portrait",label:"centered face",ix:0.58,iy:0.66},
+    {id:"snow",label:"snowy field",ix:0.22,iy:0.26},
+  ];
+  const captions={
+    "a dog playing on the beach":"dog",
+    "warm orange light at dusk":"sunset",
+    "a portrait of a person":"portrait",
+    "white textured winter scene":"snow",
+  };
+  const capList=Object.keys(captions);
+  const [cap,setCap]=useState(capList[0]);
+  const target=images.find(im=>im.id===captions[cap]);
+  // similarity: closeness in the embedding plane
+  const sim=im=>{const dx=im.ix-target.ix,dy=im.iy-target.iy;return 1-Math.sqrt(dx*dx+dy*dy)/1.2;};
+  return (
+    <div>
+      <div className="chiprow">
+        {capList.map(c=>(
+          <span key={c} className={"chip"+(c===cap?" on":"")} onClick={()=>setCap(c)}>{'"'+c+'"'}</span>
+        ))}
+      </div>
+      <svg viewBox="0 0 280 160" style={{width:"100%",background:"var(--navy-900)",borderRadius:10,display:"block"}}>
+        <circle cx="140" cy="80" r="70" fill="none" stroke="#23415a" strokeWidth="1"/>
+        {/* caption vector */}
+        <circle cx={40+target.ix*200} cy={20+target.iy*120} r="0"/>
+        {images.map(im=>{
+          const x=40+im.ix*200, y=20+im.iy*120;
+          const s=sim(im); const best=im.id===target.id;
+          return (
+            <g key={im.id}>
+              <line x1={40+target.ix*200} y1={20+target.iy*120} x2={x} y2={y}
+                stroke={best?"var(--orange)":"#2c4d68"} strokeWidth={best?2:0.8}
+                strokeDasharray={best?"none":"3 3"} style={{transition:".3s var(--long)"}}/>
+              <rect x={x-13} y={y-13} width="26" height="26" rx="4"
+                fill={best?"var(--orange)":"#16334d"} stroke={best?"#fff":"#2c4d68"} strokeWidth="1"
+                style={{transition:".3s var(--long)"}}/>
+              <text x={x} y={y+30} textAnchor="middle" fontFamily="JetBrains Mono" fontSize="7.5"
+                fill={best?"var(--amber)":"#7c93a8"}>{im.label}</text>
+              <text x={x} y={y+3} textAnchor="middle" fontFamily="JetBrains Mono" fontSize="7"
+                fill={best?"#fff":"#9fb3c6"}>{(s*100).toFixed(0)}</text>
+            </g>
+          );
+        })}
+        <circle cx={40+target.ix*200} cy={20+target.iy*120} r="7" fill="none" stroke="var(--amber)" strokeWidth="2"
+          style={{transition:".3s var(--long)"}}/>
+        <text x="140" y="156" textAnchor="middle" fontFamily="JetBrains Mono" fontSize="8" fill="var(--amber)">shared embedding space · numbers = similarity</text>
+      </svg>
+      <div className="ctl">
+        <p className="muted" style={{margin:"4px 0 0",fontSize:13}}>
+          Two encoders map text and images into one space. The caption snaps to its nearest image — matching pairs pull close, mismatches push apart. CLIP scores alignment; it does not generate.
+        </p>
+      </div>
+    </div>
+  );
+}
+
+const SLIDES=[
+  /* 1 — Title */
+  { kind:"title", title:"3 · Diffusion Models", menu:"Title",
+    note:"Module 3 of the Protech Introduction to Generative AI course. We move from GANs and autoencoders to the architecture behind Stable Diffusion and modern image generation. Set expectation: by the end they can explain how noise becomes an image.",
+    render:()=>(<div className="t-hero">
+      <div>
+        <Eyebrow>Protech · Generative AI · Module 03</Eyebrow>
+        <div className="lab-chip"><Icon name="image" size={15} c="#fff"/> Image generation</div>
+        <h1 className="disp">Diffusion Models</h1>
+        <p className="sub">How random noise becomes a coherent image — and the autoencoders, VAEs and CLIP that make it practical.</p>
+        <div className="metabar">
+          <span><b>Encoders</b> · compress and reconstruct</span>
+          <span><b>VAEs</b> · structured latent space</span>
+          <span><b>Diffusion</b> · denoise step by step</span>
+          <span><b>CLIP</b> · text ↔ image alignment</span>
+        </div>
+      </div>
+      <div><Fig cap="Interactive · drag the noise step"><DiffusionDiagram/></Fig></div>
+    </div>) },
+
+  /* 2 — The lineage */
+  { kind:"concept", title:"Three roads to generation", menu:"GAN / VAE / Diffusion",
+    note:"Frame the lineage. GANs (2014) gave sharp but unstable images via an adversarial game. VAEs gave stable but blurry images. Diffusion aims for both: stability and realism. This slide sets up why diffusion exists.",
+    render:()=>(<>
+      <Eyebrow>Diffusion · 02</Eyebrow>
+      <h2 className="slide-title">Three approaches, one goal</h2>
+      <p className="dek">Each family generates images differently. Diffusion learns from where GANs and VAEs fell short.</p>
+      <div className="grid g3">
+        <Card icon="scale" n="2014" title="GANs" accent="var(--a2)">Generator versus discriminator in an adversarial game. Sharp, photo-realistic faces — but unstable, and prone to mode collapse.</Card>
+        <Card icon="layers" n="encode → sample → decode" title="VAEs" accent="var(--a3)">Compress to a structured latent space and sample from it. Stable and samplable, but outputs tend to be blurry.</Card>
+        <Card icon="spark" n="denoise" title="Diffusion" accent="var(--a1)">Learn to reverse a gradual noising process. Stable like a VAE, sharp like a GAN — today's image-generation standard.</Card>
+      </div>
+      <SoWhat>VAEs are stable but blurry; GANs are sharp but unstable. Diffusion was built to get both at once.</SoWhat>
+    </>) },
+
+  /* 3 — Autoencoders */
+  { kind:"concept", title:"Autoencoders", menu:"Autoencoders",
+    note:"Core mechanism. The encoder maps an image to a compact code; the decoder rebuilds it. Training minimizes reconstruction loss. The trick is the bottleneck: forcing dimensionality reduction so the model learns relationships, not pixel copies. Have them drag the slider.",
+    render:()=>(<>
+      <Eyebrow>Diffusion · 03</Eyebrow>
+      <h2 className="slide-title">Compress, then reconstruct</h2>
+      <div className="two">
+        <div>
+          <p className="dek">The encoder maps an image to a compact code z = g(x); the decoder rebuilds it as x' = f(z). Training minimizes reconstruction loss.</p>
+          <p className="lede">The bottleneck forces dimensionality reduction — the model must learn deep correlations, not memorize pixels. It keeps structure, shape and semantics; it drops noise and redundancy.</p>
+          <SoWhat>Without the bottleneck, the network would just copy the input. The squeeze is what forces it to learn.</SoWhat>
+        </div>
+        <Fig cap="Interactive · resize the bottleneck"><AutoencoderDiagram/></Fig>
+      </div>
+    </>) },
+
+  /* 4 — Latent space */
+  { kind:"concept", title:"The latent space", menu:"Latent space",
+    note:"Define latent space: the bottleneck representation, much smaller than the input, continuous, abstract. It becomes structured because the network must compress and reconstruct — yielding smooth transitions, clustering, meaningful interpolation. Trained by backpropagation.",
+    render:()=>(<>
+      <Eyebrow>Diffusion · 04</Eyebrow>
+      <h2 className="slide-title">A small, structured space of meaning</h2>
+      <p className="dek">The bottleneck output is the latent space — continuous, real-valued, much smaller than the input, holding abstract features rather than pixels.</p>
+      <div className="grid g3">
+        <Card icon="grid" title="Compact" accent="var(--a1)">A dog image might reduce to ear shape, fur color, pose and background — not every pixel.</Card>
+        <Card icon="route" title="Structured" accent="var(--a2)">Because the network must compress and reconstruct, it organizes the space: similar inputs cluster together.</Card>
+        <Card icon="flow" title="Interpolable" accent="var(--a3)">Smooth transitions and meaningful interpolation emerge — and it ignores small input noise.</Card>
+      </div>
+      <SoWhat>A good latent space is a map of concepts. Move through it smoothly and the output changes smoothly.</SoWhat>
+    </>) },
+
+  /* 5 — Encoder / Decoder roles */
+  { kind:"concept", title:"Encoder and decoder", menu:"Encoder / decoder",
+    note:"Two roles. Encoder: high-dimensional input down to a low-dimensional vector, discarding pixel noise and redundancy, preserving structure. Decoder: expands the abstract code back into full pixel detail. Reinforce the g / f notation from the source.",
+    render:()=>(<>
+      <Eyebrow>Diffusion · 05</Eyebrow>
+      <h2 className="slide-title">Two halves, one job</h2>
+      <div className="grid g2">
+        <Card icon="target" n="z = g(x)" title="The encoder" accent="var(--a2)">Compresses high-dimensional input into a lower-dimensional vector. Discards pixel noise and redundant detail; preserves structure, shape and semantic features.</Card>
+        <Card icon="image" n="x' = f(z)" title="The decoder" accent="var(--a1)">Asks: given this compressed representation, how do I rebuild the original? It expands abstract features back into full pixel detail.</Card>
+      </div>
+      <p className="lede" style={{marginTop:16}}>Example: a denoising autoencoder reads the features in the latent space and reconstructs the image while ignoring the noise — it is not sensitive to small input variations.</p>
+    </>) },
+
+  /* 6 — VAE motivation */
+  { kind:"concept", title:"Why a plain autoencoder can't generate", menu:"VAE motivation",
+    note:"The problem: a plain autoencoder compresses but cannot reliably generate. Its latent space is unstructured — random sampling produces garbage, no guarantee vectors follow any distribution. For generative AI we need more.",
+    render:()=>(<>
+      <Eyebrow>Diffusion · 06</Eyebrow>
+      <h2 className="slide-title">Compression is not generation</h2>
+      <p className="dek">A plain autoencoder reconstructs inputs well, but its latent space is unstructured — there is no guarantee the vectors follow any distribution.</p>
+      <div className="grid g3">
+        <Card icon="check" title="What it does" accent="var(--a3)">Reconstructs inputs, produces a latent vector, minimizes reconstruction error.</Card>
+        <Card icon="shield" title="What it can't do" accent="var(--a1)">Random sampling in latent space produces garbage — there's no reliable way to draw new samples.</Card>
+        <Card icon="compass" title="What we need" accent="var(--a2)">A latent space we can sample from on purpose. That is the variational autoencoder.</Card>
+      </div>
+      <SoWhat>To generate, you have to be able to sample. A plain autoencoder gives you no safe place to sample from.</SoWhat>
+    </>) },
+
+  /* 7 — VAE mechanism */
+  { kind:"concept", title:"Variational autoencoders", menu:"VAEs",
+    note:"VAE turns the latent space into a probability space. Instead of mapping to a single vector, the encoder outputs a mean and a variance — each input becomes a region, q(z|x)=N(mu,sigma). The space becomes continuous, smooth, globally organized, so we can sample z~N(0,I) and decode realistic outputs.",
+    render:()=>(<>
+      <Eyebrow>Diffusion · 07</Eyebrow>
+      <h2 className="slide-title">Map inputs to distributions, not points</h2>
+      <div className="two">
+        <div>
+          <p className="dek">A VAE maps each input to a distribution q(z|x) = N(μ, σ) — the encoder outputs a mean and a variance, so every input becomes a region in latent space.</p>
+          <p className="lede">The space becomes continuous, smooth and globally organized. Now we can sample z ~ N(0, I) from a standard Gaussian and the decoder generates realistic outputs.</p>
+          <SoWhat>Make the latent space Gaussian and sampling becomes safe — draw a random point, decode a real image.</SoWhat>
+        </div>
+        <Fig cap="Interactive · sample a point z and watch the output"><VAESampler/></Fig>
+      </div>
+    </>) },
+
+  /* 8 — VAE importance */
+  { kind:"concept", title:"Why VAEs matter", menu:"Why VAEs matter",
+    note:"VAEs introduced structured latent spaces that modern generative models depend on, and made probabilistic generative modeling practical. Crucially, they are used inside diffusion systems — without them, diffusion in pixel space would be too expensive for consumer hardware.",
+    render:()=>(<>
+      <Eyebrow>Diffusion · 08</Eyebrow>
+      <h2 className="slide-title">The quiet engine inside diffusion</h2>
+      <p className="dek">VAEs introduced structured latent spaces and made probabilistic generative modeling practical — and they live inside modern diffusion systems.</p>
+      <div className="grid g3">
+        <Card icon="layers" title="Structured spaces" accent="var(--a1)">Modern generative models depend heavily on structured latent representations.</Card>
+        <Card icon="brain" title="Probabilistic modeling" accent="var(--a2)">Connect deep learning with Bayesian modeling, variational inference and approximate posteriors.</Card>
+        <Card icon="cpu" title="Make diffusion affordable" accent="var(--a3)">Without VAEs, diffusion in pixel space would be too expensive — consumer-level generation wouldn't be feasible.</Card>
+      </div>
+      <SoWhat>Every time Stable Diffusion runs on a consumer GPU, a VAE is doing the compression that makes it possible.</SoWhat>
+    </>) },
+
+  /* 9 — From blurry to sharp (diffusion intro) */
+  { kind:"concept", title:"Diffusion models", menu:"Diffusion intro",
+    note:"Why diffusion. VAEs are stable but blurry; they average over possibilities. GANs are sharp but unstable. Diffusion takes a different approach: learn to reverse a gradual noising process — erase an image's features, then restore them.",
+    render:()=>(<>
+      <Eyebrow>Diffusion · 09</Eyebrow>
+      <h2 className="slide-title">Get sharpness and stability</h2>
+      <p className="dek">VAE outputs are often blurry — they optimize likelihood and reconstruction loss, which averages over possibilities. Diffusion takes a different path.</p>
+      <div className="grid g2">
+        <Card icon="eye" title="The trade-off" accent="var(--a2)">GANs solved sharpness but introduced instability. VAEs are stable but not sharp. Can we get both?</Card>
+        <Card icon="spark" title="Diffusion's answer" accent="var(--a1)">Learn to reverse a gradual noising process — essentially erasing an image's features, then restoring them.</Card>
+      </div>
+      <SoWhat>Diffusion reframes generation as restoration: don't paint from scratch, undo noise step by step.</SoWhat>
+    </>) },
+
+  /* 10 — Training diffusion */
+  { kind:"concept", title:"Training: learn to denoise", menu:"Forward / reverse",
+    note:"Training loop. For each real image: take a clean x0, pick a timestep t, add a known amount of Gaussian noise to get a noisier version, repeat across many steps. The model learns to predict and remove that noise at all levels — implicitly learning what real images, edges, textures and objects look like. Drag the slider both ways.",
+    render:()=>(<>
+      <Eyebrow>Diffusion · 10</Eyebrow>
+      <h2 className="slide-title">Add noise, learn to undo it</h2>
+      <div className="two">
+        <div>
+          <p className="dek">For each real image: take a clean x₀, pick a timestep t, add a known amount of Gaussian noise — repeat across many steps until it's pure static.</p>
+          <p className="lede">By learning to remove noise at every level, the model implicitly learns what real images, structure, edges, textures and objects look like. To denoise properly it must understand the underlying structure.</p>
+          <SoWhat>The forward path is fixed and easy. All the learning is in the reverse path — and that's where the images come from.</SoWhat>
+        </div>
+        <Fig cap="Interactive · drag the noise step both ways"><DiffusionDiagram/></Fig>
+      </div>
+    </>) },
+
+  /* 11 — Generation from a prompt */
+  { kind:"concept", title:"Generation from a prompt", menu:"Prompted generation",
+    note:"Inference. The starting point is random noise. The prompt provides a direction in the latent space. The denoising process removes noise that moves the image along the prompt's direction — running the same reversal it learned in training.",
+    render:()=>(<>
+      <Eyebrow>Diffusion · 11</Eyebrow>
+      <h2 className="slide-title">Noise plus a direction</h2>
+      <p className="dek">At generation time the model runs the denoising process it learned in training — but now it starts from pure random noise.</p>
+      <div className="grid g3">
+        <Card icon="spark" n="step 1" title="Start from noise" accent="var(--a1)">The starting canvas is random noise — no image yet.</Card>
+        <Card icon="compass" n="step 2" title="Prompt sets direction" accent="var(--a2)">The text prompt provides a direction in latent space toward the desired result.</Card>
+        <Card icon="image" n="step 3" title="Denoise along it" accent="var(--a3)">Each step removes noise that moves the image along the prompt's direction.</Card>
+      </div>
+      <SoWhat>Same denoiser, new starting point. The prompt just steers which image emerges from the noise.</SoWhat>
+    </>) },
+
+  /* 12 — Painter analogy */
+  { kind:"concept", title:"The painter analogy", menu:"Painter analogy",
+    note:"The intuition pump from the slides. Training: give a student a masterpiece, damage it, ask them to restore it, grade against the original — repeat across damage levels. They learn structure, composition, color, texture — not memorized paintings. Generation: hand them random splatter plus a prompt; they refine gradually until a coherent painting emerges. Toggle phases.",
+    render:()=>(<>
+      <Eyebrow>Diffusion · 12</Eyebrow>
+      <h2 className="slide-title">Teaching a painter to restore from chaos</h2>
+      <div className="two">
+        <div>
+          <p className="dek">Training: hand a student a masterpiece, damage it, ask them to restore it, grade against the original. Repeat thousands of times across damage levels.</p>
+          <p className="lede">They aren't memorizing paintings — they learn structure, composition, color and texture, and how to move from disorder toward structure. In generation they start from random splatter plus a prompt and refine until a coherent painting emerges.</p>
+          <SoWhat>A coherent image isn't painted in one jump — it's structure gradually restored from chaos.</SoWhat>
+        </div>
+        <Fig cap="Interactive · toggle training and generation"><PainterAnalogy/></Fig>
+      </div>
+    </>) },
+
+  /* 13 — Latent diffusion */
+  { kind:"concept", title:"Latent diffusion", menu:"Latent diffusion",
+    note:"The efficiency breakthrough. Pixel diffusion needs many steps, a large U-Net, heavy GPU compute — slow and expensive. Stable Diffusion runs diffusion in latent space: a VAE compresses the image, diffusion operates on the compressed representation, the VAE decoder reconstructs pixels. Toggle between pixel and latent to show the size difference.",
+    render:()=>(<>
+      <Eyebrow>Diffusion · 13</Eyebrow>
+      <h2 className="slide-title">Diffuse in latent space, not pixels</h2>
+      <div className="two">
+        <div>
+          <p className="dek">Running diffusion on raw pixels is slow and expensive — many denoising steps, a large U-Net, heavy GPU compute. Stable Diffusion moved the process into latent space.</p>
+          <p className="lede">A VAE compresses the image, diffusion operates in the compressed representation, then the VAE decoder reconstructs pixels. Noise is added to latent vectors, not pixels — faster training, lower memory, consumer-GPU feasible.</p>
+          <SoWhat>Same denoising idea, far less data to move. That's what put image generation on consumer hardware.</SoWhat>
+        </div>
+        <Fig cap="Interactive · pixel space vs latent space"><LatentDiffusion/></Fig>
+      </div>
+    </>) },
+
+  /* 14 — Multi-modal */
+  { kind:"concept", title:"Multi-modal models", menu:"Multi-modal",
+    note:"A modality is a type of data: text, images, audio, video. A multi-modal model processes and relates multiple modalities — describe an image, generate one from text, answer questions about a picture. The key idea: a shared embedding space where the word dog and a picture of a dog land near each other.",
+    render:()=>(<>
+      <Eyebrow>Diffusion · 14</Eyebrow>
+      <h2 className="slide-title">One space for words and pictures</h2>
+      <p className="dek">A modality is a type of data — text, images, audio, video. A multi-modal model processes and relates several at once.</p>
+      <div className="grid g4">
+        <Card icon="chat" title="Describe" accent="var(--a1)">Put an image into natural language.</Card>
+        <Card icon="image" title="Generate" accent="var(--a2)">Produce an image from a text prompt.</Card>
+        <Card icon="eye" title="Answer" accent="var(--a3)">Answer questions about a picture.</Card>
+        <Card icon="route" title="Align" accent="var(--a5)">Map "dog" and a dog photo to nearby vectors in one shared space.</Card>
+      </div>
+      <SoWhat>The trick is a shared embedding space: "dog" → [0.12, -0.44, ...] and a dog photo → [0.10, -0.40, ...]. Close vectors mean the same concept.</SoWhat>
+    </>) },
+
+  /* 15 — CLIP */
+  { kind:"concept", title:"CLIP", menu:"CLIP",
+    note:"Contrastive Language-Image Pretraining. Two separate encoders — image (CNN/ViT) and text (transformer) — trained together. On a batch of image-caption pairs it computes similarity between every combination; matching pairs are pulled close, mismatches pushed apart. CLIP does not generate; it scores alignment, and it's what lets a prompt steer diffusion. Let them click captions.",
+    render:()=>(<>
+      <Eyebrow>Diffusion · 15</Eyebrow>
+      <h2 className="slide-title">Pulling matching pairs together</h2>
+      <div className="two">
+        <div>
+          <p className="dek">CLIP — Contrastive Language-Image Pretraining — has two encoders, one for images (CNN or ViT) and one for text (a transformer), trained together on billions of image-caption pairs.</p>
+          <p className="lede">In each batch it computes similarity across every image-text combination. The loss pulls correct pairs close and pushes wrong pairs apart. CLIP doesn't generate — it learns a shared semantic space, and that's what lets a prompt steer diffusion.</p>
+          <SoWhat>CLIP is the bridge: it scores how well a caption matches an image, which is exactly the signal a prompt needs to guide generation.</SoWhat>
+        </div>
+        <Fig cap="Interactive · pick a caption, watch it snap to its image"><CLIPAlign/></Fig>
+      </div>
+    </>) },
+
+  /* 16 — Recap */
+  { kind:"recap", title:"Putting it together", menu:"Recap",
+    note:"Synthesis. The modern image-generation stack is the sum of these parts: encoders compress, VAEs structure the latent space, diffusion denoises within it, CLIP aligns text to image so prompts work. Close by connecting back to Stable Diffusion as the system that combines all four.",
+    render:()=>(<>
+      <Eyebrow>Diffusion · 16</Eyebrow>
+      <h2 className="slide-title">The modern generation stack</h2>
+      <p className="dek">Stable Diffusion isn't one idea — it's four working together.</p>
+      <div className="grid g4">
+        <Card icon="layers" n="compress" title="Autoencoder" accent="var(--a2)">Encode images into a compact latent code, discarding noise.</Card>
+        <Card icon="brain" n="structure" title="VAE" accent="var(--a3)">Make the latent space smooth and samplable.</Card>
+        <Card icon="spark" n="denoise" title="Diffusion" accent="var(--a1)">Learn to reverse noise inside that latent space.</Card>
+        <Card icon="route" n="align" title="CLIP" accent="var(--a5)">Tie text to image so a prompt can steer the result.</Card>
+      </div>
+      <SoWhat>Compress, structure, denoise, align — that four-part pipeline is what turns a sentence into an image on a laptop.</SoWhat>
+      <div className="pillrow">
+        <Pill icon="check">Reconstruction loss</Pill>
+        <Pill icon="check">z ~ N(0, I)</Pill>
+        <Pill icon="check">Forward / reverse noising</Pill>
+        <Pill icon="check">Latent space efficiency</Pill>
+        <Pill icon="check">Contrastive alignment</Pill>
+      </div>
+    </>) },
+];
+
+/* ============ Deck engine ============ */
+function Deck(){
+  const [i,setI]=useState(()=>{const h=parseInt((location.hash||"").replace("#s",""));return isNaN(h)?0:Math.max(0,Math.min(h,SLIDES.length-1));});
+  const [notes,setNotes]=useState(false);
+  const [menu,setMenu]=useState(false);
+  const go=useCallback((n)=>{setI(p=>{const x=Math.max(0,Math.min(n,SLIDES.length-1));location.hash="s"+x;return x;});},[]);
+  const next=useCallback(()=>go(i+1),[i,go]); const prev=useCallback(()=>go(i-1),[i,go]);
+  useEffect(()=>{
+    const k=(e)=>{
+      if(e.key==="ArrowRight"||e.key==="PageDown"||e.key===" "){e.preventDefault();next();}
+      else if(e.key==="ArrowLeft"||e.key==="PageUp"){e.preventDefault();prev();}
+      else if(e.key==="Home")go(0); else if(e.key==="End")go(SLIDES.length-1);
+      else if(e.key==="n"||e.key==="N")setNotes(v=>!v);
+      else if(e.key==="o"||e.key==="O")setMenu(v=>!v);
+      else if(e.key==="Escape")setMenu(false);
+    };
+    window.addEventListener("keydown",k);return()=>window.removeEventListener("keydown",k);
+  },[next,prev,go]);
+  const tx=useRef(0);
+  const ts=(e)=>{tx.current=e.touches[0].clientX;};
+  const te=(e)=>{const dx=e.changedTouches[0].clientX-tx.current; if(Math.abs(dx)>50){dx<0?next():prev();}};
+  const s=SLIDES[i];
+  const pct=((i+1)/SLIDES.length)*100;
+  return (
+    <div className="stage" onTouchStart={ts} onTouchEnd={te}>
+      <div className="progress" style={{width:pct+"%"}}></div>
+      <div className="toprail">
+        <div className="brandtag"><span className="whale">◆</span>PROTECH · Generative AI</div>
+        <div className="counter"><b>{String(i+1).padStart(2,"0")}</b> / {String(SLIDES.length).padStart(2,"0")}</div>
+      </div>
+      <div className="navhalf l" onClick={prev}></div>
+      <div className="navhalf r" onClick={next}></div>
+      <div className="slidewrap">
+        <div className="slide" key={i}>{s.render(i===i)}</div>
+      </div>
+      <div className={"notebar"+(notes?" on":"")}><div className="nl">Speaker note · slide {i+1}</div>{s.note||"—"}</div>
+      <div className={"overlay"+(menu?" on":"")} onClick={()=>setMenu(false)}>
+        <h4>Jump to slide · press O to close</h4>
+        <div className="jumpgrid">{SLIDES.map((sl,n)=>(
+          <div className="jump" key={n} onClick={(e)=>{e.stopPropagation();go(n);setMenu(false);}}>
+            <div className="ji">{String(n+1).padStart(2,"0")}</div><div className="jt">{sl.menu||sl.title||sl.kind}</div>
+          </div>))}</div>
+      </div>
+      <div className="hint">◀ ▶ navigate · <kbd>N</kbd> notes · <kbd>O</kbd> menu</div>
+    </div>
+  );
+}
+ReactDOM.createRoot(document.getElementById("root")).render(<Deck/>);
+</script>
+</body>
+</html>

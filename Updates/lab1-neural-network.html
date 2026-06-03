@@ -1,0 +1,630 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Lab 1 · Fine-Tuning DistilBERT · Protech GenAI</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,700;1,9..40,400&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --navy:#14304A; --navy-700:#0E2336; --navy-900:#091824;
+  --orange:#EE7124; --orange-600:#D85F16;
+  --steel:#2E6193; --teal:#1FA0A6; --amber:#E0A33E;
+  --paper:#F6F2EB; --paper-2:#FBF8F2; --card:#FFFFFF;
+  --ink:#14202B; --muted:#566270; --hair:#E4DCCE; --hair-2:#D9D0BF;
+  --a1:#EE7124; --a2:#2E6193; --a3:#1FA0A6; --a4:#14304A; --a5:#E0A33E;
+  --spring:cubic-bezier(.34,1.56,.64,1);
+  --long:cubic-bezier(.16,1,.3,1);
+  --maxw:1080px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;background:var(--paper);color:var(--ink);font-family:"DM Sans",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+.disp{font-family:"Bricolage Grotesque",system-ui,sans-serif;font-weight:800;letter-spacing:-.02em;line-height:1.02}
+.mono{font-family:"JetBrains Mono",ui-monospace,monospace}
+a{color:var(--orange-600)}
+img{max-width:100%}
+.toprail{position:sticky;top:0;z-index:60;height:44px;display:flex;align-items:center;justify-content:space-between;padding:0 22px;background:rgba(246,242,235,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--hair)}
+.brandtag{display:flex;align-items:center;gap:9px;font-weight:700;font-size:13px;color:var(--navy);letter-spacing:.02em}
+.brandtag .whale{color:var(--orange)}
+.toprail .lab{font-family:"JetBrains Mono",monospace;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.progress{position:fixed;top:0;left:0;height:3px;background:var(--orange);z-index:70;width:0}
+.wrap{max-width:var(--maxw);margin:0 auto;padding:0 24px}
+section{padding:54px 0;border-bottom:1px solid var(--hair)}
+section:last-child{border-bottom:none}
+.eyebrow{display:inline-flex;align-items:center;gap:8px;font-family:"JetBrains Mono",monospace;font-size:12px;font-weight:500;letter-spacing:.14em;text-transform:uppercase;color:var(--orange-600);margin:0 0 14px}
+.eyebrow .dot{width:6px;height:6px;border-radius:50%;background:var(--orange)}
+h1.title{font-size:clamp(33px,6vw,64px);color:var(--navy);margin:.1em 0 .2em}
+h2.sec{font-size:clamp(26px,3.6vw,40px);color:var(--navy);margin:0 0 14px}
+.dek{font-size:clamp(17px,1.7vw,21px);color:var(--ink);max-width:62ch;line-height:1.5}
+.lede{font-size:clamp(15px,1.4vw,17px);color:var(--muted);max-width:68ch;line-height:1.6}
+.kicker{font-size:13px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--steel);margin:0 0 8px}
+.muted{color:var(--muted)}
+.pillrow{display:flex;flex-wrap:wrap;gap:9px;margin-top:20px}
+.pill{display:inline-flex;align-items:center;gap:7px;font-size:13px;font-weight:600;color:var(--navy);background:var(--card);border:1px solid var(--hair-2);border-radius:999px;padding:7px 14px}
+.pill .ic{color:var(--orange-600);display:flex}
+.pill b{color:var(--navy)}
+.pill .k{color:var(--muted);font-weight:500}
+.build{display:inline-flex;align-items:flex-start;gap:9px;margin-top:20px;font-size:15px;color:var(--ink);background:var(--paper-2);border:1px dashed var(--hair-2);border-radius:12px;padding:11px 16px}
+.build b{color:var(--navy)}
+.grid{display:grid;gap:16px}
+.g2{grid-template-columns:repeat(2,1fr)}.g3{grid-template-columns:repeat(3,1fr)}
+@media(max-width:820px){.g2,.g3{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--hair);border-radius:16px;padding:20px 22px}
+.card h3{font-family:"Bricolage Grotesque",sans-serif;font-weight:700;font-size:18px;color:var(--navy);margin:0 0 8px;letter-spacing:-.01em;display:flex;align-items:center;gap:8px}
+.card p{margin:0;color:var(--ink);font-size:15px;line-height:1.55}
+/* CODE STAGE layout */
+.stage-block{padding:30px 0;border-top:1px solid var(--hair)}
+.stage-block:first-of-type{border-top:none}
+.stage-head{display:flex;align-items:flex-start;gap:16px;margin-bottom:16px}
+.stage-badge{flex:none;width:48px;height:48px;border-radius:13px;background:var(--navy);color:#fff;display:flex;align-items:center;justify-content:center;font-family:"Bricolage Grotesque";font-weight:800;font-size:20px;position:relative}
+.stage-badge .ico{position:absolute;right:-7px;bottom:-7px;width:24px;height:24px;border-radius:8px;background:var(--orange);display:flex;align-items:center;justify-content:center;border:2px solid var(--paper)}
+.stage-head h3{font-family:"Bricolage Grotesque",sans-serif;font-weight:800;font-size:clamp(20px,2.5vw,25px);color:var(--navy);margin:4px 0 4px;letter-spacing:-.01em}
+.stage-head .tag{font-family:"JetBrains Mono",monospace;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--orange-600);font-weight:500}
+.codecard{background:var(--navy-900);border-radius:14px;border:1px solid var(--navy-700);overflow:hidden;margin-bottom:16px}
+.codebar{display:flex;align-items:center;justify-content:space-between;padding:8px 14px;background:var(--navy-700);border-bottom:1px solid rgba(255,255,255,.06)}
+.codebar .fname{font-family:"JetBrains Mono",monospace;font-size:11px;color:#9fb3c8;letter-spacing:.04em}
+.copybtn{font-family:"JetBrains Mono",monospace;font-size:11px;font-weight:500;letter-spacing:.04em;color:#cfe0ee;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);border-radius:7px;padding:4px 11px;cursor:pointer;display:inline-flex;align-items:center;gap:6px;transition:.15s}
+.copybtn:hover{background:var(--orange);border-color:var(--orange);color:#fff}
+pre{margin:0;padding:16px 18px;overflow-x:auto}
+pre code{font-family:"JetBrains Mono",monospace;font-size:12.5px;line-height:1.65;color:#dbe7f2;white-space:pre;display:block}
+.explain{display:grid;grid-template-columns:1fr;gap:14px}
+.explain .why{background:var(--card);border:1px solid var(--hair);border-radius:14px;border-left:4px solid var(--steel);padding:16px 18px}
+.explain .why h4{margin:0 0 6px;font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--steel);font-family:"JetBrains Mono",monospace;font-weight:500}
+.explain .why p{margin:0 0 9px;font-size:15.5px;line-height:1.55;color:var(--ink)}
+.explain .why p:last-child{margin-bottom:0}
+.explain .why p b{color:var(--navy)}
+code.inl{font-family:"JetBrains Mono",monospace;font-size:.86em;background:var(--paper-2);border:1px solid var(--hair);border-radius:5px;padding:1px 6px;color:var(--navy)}
+.warn{display:grid;grid-template-columns:34px 1fr;gap:14px;background:var(--card);border:1px solid var(--hair);border-left:4px solid var(--amber);border-radius:12px;padding:16px 18px;margin-bottom:13px}
+.warn .ic{color:var(--orange-600);margin-top:2px}
+.warn h4{margin:0 0 4px;font-size:15.5px;color:var(--navy);font-weight:700}
+.warn p{margin:0;font-size:14.5px;color:var(--ink);line-height:1.5}
+.checks{list-style:none;padding:0;margin:18px 0 0}
+.checks li{display:flex;align-items:flex-start;gap:12px;padding:12px 0;border-top:1px solid var(--hair);font-size:16px;color:var(--ink)}
+.checks li:first-child{border-top:none}
+.checks .ck{flex:none;width:26px;height:26px;border-radius:8px;background:var(--teal);color:#fff;display:flex;align-items:center;justify-content:center}
+.figure{background:var(--card);border:1px solid var(--hair);border-radius:18px;padding:10px;overflow:hidden}
+.figure .cap{font-size:12.5px;color:var(--muted);padding:8px 12px 4px;font-family:"JetBrains Mono",monospace;letter-spacing:.03em}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:24px;align-items:start}
+@media(max-width:820px){.two{grid-template-columns:1fr}}
+.diag-ctrl{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 4px}
+.tbtn{font-family:"DM Sans";font-size:13.5px;font-weight:600;border:1px solid var(--hair-2);background:var(--card);color:var(--navy);border-radius:9px;padding:8px 13px;cursor:pointer;transition:.15s}
+.tbtn:hover{border-color:var(--orange)}
+.tbtn.on{background:var(--navy);color:#fff;border-color:var(--navy)}
+.runbtn{font-family:"DM Sans";font-size:14px;font-weight:700;border:none;background:var(--orange);color:#fff;border-radius:10px;padding:10px 18px;cursor:pointer;display:inline-flex;align-items:center;gap:8px}
+.runbtn:hover{background:var(--orange-600)}
+.ftstatus{margin-top:16px;background:var(--card);border:1px solid var(--hair);border-radius:14px;padding:16px 18px}
+.ftrow{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.ftphase{font-family:"JetBrains Mono",monospace;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);padding:4px 11px;border-radius:8px;background:var(--paper)}
+.ftphase.fwd{color:var(--steel);background:rgba(46,97,147,.12)}
+.ftphase.bwd{color:var(--orange-600);background:rgba(238,113,36,.14)}
+.ftpct{font-size:13.5px;color:var(--muted)}
+.ftpct b{font-family:"Bricolage Grotesque",sans-serif;font-weight:800;font-size:18px;color:var(--navy)}
+.ftbar{height:10px;border-radius:6px;background:var(--paper);border:1px solid var(--hair);margin:11px 0 0;overflow:hidden}
+.ftbarfill{height:100%;background:var(--orange);transition:width .4s var(--long)}
+.ftdesc{margin:11px 0 0;font-size:15px;line-height:1.5;color:var(--ink)}
+.ftlegend{display:flex;flex-wrap:wrap;gap:16px;margin-top:12px;font-size:12.5px;color:var(--muted)}
+.ftlegend span{display:inline-flex;align-items:center;gap:7px}
+.ftlegend i{width:13px;height:13px;border-radius:4px;display:inline-block}
+.reveal{opacity:0;transform:translateY(16px);transition:opacity .6s var(--long),transform .6s var(--long)}
+.reveal.in{opacity:1;transform:none}
+.toc{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+.toc a{font-family:"JetBrains Mono",monospace;font-size:12px;font-weight:500;color:var(--navy);background:var(--card);border:1px solid var(--hair-2);border-radius:8px;padding:6px 11px;text-decoration:none;transition:.15s}
+.toc a:hover{border-color:var(--orange);color:var(--orange-600)}
+footer{padding:40px 0 60px;text-align:center;color:var(--muted);font-size:13px}
+@media (prefers-reduced-motion: reduce){*{animation-duration:.001ms!important;transition-duration:.001ms!important}.reveal{opacity:1;transform:none}}
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script crossorigin src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
+<script crossorigin src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.23.5/babel.min.js"></script>
+<script type="text/babel" data-presets="react">
+const {useState,useEffect,useRef,useCallback} = React;
+
+/* ============ Protech icon set (lifted from deck template) ============ */
+function Icon({name,size=20,c="currentColor",sw=1.7}){
+  const p={width:size,height:size,viewBox:"0 0 24 24",fill:"none",stroke:c,strokeWidth:sw,strokeLinecap:"round",strokeLinejoin:"round"};
+  const paths={
+    brain:<><path d="M9 4a3 3 0 0 0-3 3 3 3 0 0 0-1 5.8A3 3 0 0 0 8 18a3 3 0 0 0 4 1 3 3 0 0 0 4-1 3 3 0 0 0 3-5.2A3 3 0 0 0 18 7a3 3 0 0 0-3-3 3 3 0 0 0-3 1 3 3 0 0 0-3-1Z"/><path d="M12 5v14"/></>,
+    layers:<><path d="M12 3 3 8l9 5 9-5-9-5Z"/><path d="m3 13 9 5 9-5"/></>,
+    flow:<><circle cx="5" cy="6" r="2"/><circle cx="19" cy="6" r="2"/><circle cx="12" cy="18" r="2"/><path d="M7 6h10M6 8l5 8M18 8l-5 8"/></>,
+    spark:<><path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5 18 18M18 6l-2.5 2.5M8.5 15.5 6 18"/><circle cx="12" cy="12" r="2.5"/></>,
+    token:<><rect x="3" y="9" width="4" height="6" rx="1"/><rect x="10" y="9" width="4" height="6" rx="1"/><rect x="17" y="9" width="4" height="6" rx="1"/></>,
+    target:<><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r="1"/></>,
+    db:<><ellipse cx="12" cy="6" rx="7" ry="3"/><path d="M5 6v12c0 1.7 3.1 3 7 3s7-1.3 7-3V6"/><path d="M5 12c0 1.7 3.1 3 7 3s7-1.3 7-3"/></>,
+    agent:<><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/><path d="M9 8h6"/></>,
+    tune:<><path d="M4 6h10M18 6h2M4 12h2M10 12h10M4 18h6M14 18h6"/><circle cx="16" cy="6" r="2"/><circle cx="8" cy="12" r="2"/><circle cx="12" cy="18" r="2"/></>,
+    image:<><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8.5" cy="9.5" r="1.6"/><path d="m4 17 5-5 4 4 3-3 4 4"/></>,
+    book:<><path d="M4 4h7a2 2 0 0 1 2 2v14a2 2 0 0 0-2-2H4Z"/><path d="M20 4h-7a2 2 0 0 0-2 2v14a2 2 0 0 1 2-2h7Z"/></>,
+    bolt:<><path d="M13 2 4 14h7l-1 8 9-12h-7l1-8Z"/></>,
+    shield:<><path d="M12 3 5 6v6c0 4 3 6.5 7 9 4-2.5 7-5 7-9V6l-7-3Z"/><path d="m9 12 2 2 4-4"/></>,
+    eye:<><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></>,
+    code:<><path d="m8 8-4 4 4 4M16 8l4 4-4 4M13 6l-2 12"/></>,
+    cpu:<><rect x="6" y="6" width="12" height="12" rx="2"/><path d="M9 2v3M15 2v3M9 19v3M15 19v3M2 9h3M2 15h3M19 9h3M19 15h3"/></>,
+    grid:<><rect x="4" y="4" width="7" height="7" rx="1"/><rect x="13" y="4" width="7" height="7" rx="1"/><rect x="4" y="13" width="7" height="7" rx="1"/><rect x="13" y="13" width="7" height="7" rx="1"/></>,
+    route:<><circle cx="6" cy="18" r="2"/><circle cx="18" cy="6" r="2"/><path d="M6 16V9a3 3 0 0 1 3-3h6"/><path d="m13 4 2 2-2 2"/></>,
+    chat:<><path d="M4 5h16v11H9l-4 4V5Z"/><path d="M8 10h8M8 13h5"/></>,
+    scale:<><path d="M12 3v18M5 8h14M7 21h10"/><path d="m5 8-2 5a3 3 0 0 0 6 0L7 8M19 8l-2 5a3 3 0 0 0 6 0l-2-5"/></>,
+    compass:<><circle cx="12" cy="12" r="9"/><path d="m15 9-2 5-4 1 2-5 4-1Z"/></>,
+    check:<><path d="m5 12 5 5 9-9"/></>
+  };
+  return <svg {...p} aria-hidden="true">{paths[name]||paths.spark}</svg>;
+}
+
+/* ============ scroll reveal ============ */
+function Reveal({children,tag="div",cls=""}){
+  const ref=useRef();
+  useEffect(()=>{
+    const el=ref.current; if(!el)return;
+    if(window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches){el.classList.add("in");return;}
+    const io=new IntersectionObserver((es)=>{es.forEach(e=>{if(e.isIntersecting){e.target.classList.add("in");io.unobserve(e.target);}});},{threshold:.12});
+    io.observe(el); return()=>io.disconnect();
+  },[]);
+  const T=tag;
+  return <T ref={ref} className={"reveal "+cls}>{children}</T>;
+}
+
+/* ============ progress bar ============ */
+function Progress(){
+  const [w,setW]=useState(0);
+  useEffect(()=>{
+    const on=()=>{const h=document.documentElement;const sc=h.scrollHeight-h.clientHeight;setW(sc>0?(h.scrollTop/sc)*100:0);};
+    window.addEventListener("scroll",on,{passive:true});on();return()=>window.removeEventListener("scroll",on);
+  },[]);
+  return <div className="progress" style={{width:w+"%"}}/>;
+}
+
+/* ============ copy-able code block ============ */
+function Code({fname,children}){
+  const [copied,setCopied]=useState(false);
+  const copy=()=>{
+    try{navigator.clipboard.writeText(children);setCopied(true);setTimeout(()=>setCopied(false),1400);}catch(e){}
+  };
+  return (
+    <div className="codecard">
+      <div className="codebar">
+        <span className="fname">{fname}</span>
+        <button className="copybtn" onClick={copy}><Icon name={copied?"check":"code"} size={13} c="currentColor"/>{copied?"copied":"copy"}</button>
+      </div>
+      <pre><code>{children}</code></pre>
+    </div>
+  );
+}
+
+/* ============ a single walkthrough stage ============ */
+function Stage({n,icon,tag,title,id,fname,code,children}){
+  return (
+    <Reveal cls="">
+      <div className="stage-block" id={id}>
+        <div className="stage-head">
+          <div className="stage-badge">{n}<span className="ico"><Icon name={icon} size={13} c="#fff"/></span></div>
+          <div>
+            <div className="tag">{tag}</div>
+            <h3>{title}</h3>
+          </div>
+        </div>
+        <Code fname={fname}>{code}</Code>
+        <div className="explain"><div className="why"><h4>What it does · why it matters</h4>{children}</div></div>
+      </div>
+    </Reveal>
+  );
+}
+
+/* ============ DIAGRAM A: fine-tuning pipeline ============ */
+function FineTunePipeline(){
+  const [run,setRun]=useState(false);
+  const stage=(d)=>({opacity:run?1:.32,transition:"opacity .5s var(--long) "+d+"ms"});
+  const flow=(d)=>({strokeDasharray:90,strokeDashoffset:run?0:90,transition:"stroke-dashoffset .7s var(--long) "+d+"ms"});
+  return (
+    <div>
+      <div className="figure">
+        <svg viewBox="0 0 560 240" style={{width:"100%",display:"block"}} role="img" aria-label="Fine-tuning pipeline: pre-trained DistilBERT plus labeled IMDb reviews become a sentiment classifier">
+          <g style={stage(0)}>
+            <rect x="20" y="40" width="130" height="74" rx="12" fill="var(--card)" stroke="var(--steel)" strokeWidth="2"/>
+            <text x="85" y="66" textAnchor="middle" fontFamily="JetBrains Mono" fontSize="10" fill="var(--muted)">PRE-TRAINED</text>
+            <text x="85" y="86" textAnchor="middle" fontFamily="Bricolage Grotesque" fontWeight="800" fontSize="16" fill="var(--navy)">DistilBERT</text>
+            <text x="85" y="104" textAnchor="middle" fontFamily="DM Sans" fontSize="10" fill="var(--muted)">general English</text>
+          </g>
+          <g style={stage(120)}>
+            <rect x="20" y="138" width="130" height="74" rx="12" fill="var(--card)" stroke="var(--orange)" strokeWidth="2"/>
+            <text x="85" y="164" textAnchor="middle" fontFamily="JetBrains Mono" fontSize="10" fill="var(--orange-600)">LABELED DATA</text>
+            <text x="85" y="184" textAnchor="middle" fontFamily="Bricolage Grotesque" fontWeight="800" fontSize="14" fill="var(--navy)">2,000 IMDb</text>
+            <text x="85" y="200" textAnchor="middle" fontFamily="DM Sans" fontSize="10" fill="var(--muted)">1k pos / 1k neg</text>
+          </g>
+          <path d="M150 77 H225 V108 H260" fill="none" stroke="var(--steel)" strokeWidth="2.2" style={flow(200)} markerEnd="url(#ar1)"/>
+          <path d="M150 175 H225 V128 H260" fill="none" stroke="var(--orange)" strokeWidth="2.2" style={flow(320)} markerEnd="url(#ar1)"/>
+          <g style={stage(420)}>
+            <rect x="262" y="92" width="96" height="56" rx="12" fill="var(--navy)"/>
+            <text x="310" y="116" textAnchor="middle" fontFamily="JetBrains Mono" fontSize="9" fill="var(--amber)">3 EPOCHS</text>
+            <text x="310" y="134" textAnchor="middle" fontFamily="Bricolage Grotesque" fontWeight="800" fontSize="14" fill="#fff">Trainer</text>
+          </g>
+          <path d="M358 120 H410" fill="none" stroke="var(--teal)" strokeWidth="2.4" style={flow(620)} markerEnd="url(#ar1)"/>
+          <g style={stage(720)}>
+            <rect x="412" y="80" width="130" height="80" rx="12" fill="var(--card)" stroke="var(--teal)" strokeWidth="2.4"/>
+            <text x="477" y="106" textAnchor="middle" fontFamily="JetBrains Mono" fontSize="10" fill="var(--teal)">FINE-TUNED</text>
+            <text x="477" y="126" textAnchor="middle" fontFamily="Bricolage Grotesque" fontWeight="800" fontSize="15" fill="var(--navy)">Sentiment</text>
+            <text x="477" y="144" textAnchor="middle" fontFamily="Bricolage Grotesque" fontWeight="800" fontSize="15" fill="var(--navy)">Classifier</text>
+          </g>
+          <defs>
+            <marker id="ar1" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0 L8 4.5 L0 9 z" fill="var(--muted)"/></marker>
+          </defs>
+        </svg>
+        <div className="cap">pre-trained weights + a small labeled set → a task-specific model</div>
+      </div>
+      <div className="diag-ctrl">
+        <button className="runbtn" onClick={()=>setRun(r=>!r)}><Icon name="bolt" size={16} c="#fff"/>{run?"Reset":"Run fine-tuning"}</button>
+      </div>
+      <p className="lede" style={{marginTop:6}}>Fine-tuning keeps everything DistilBERT already learned about English and only nudges its <b>2-label classification head</b> toward movie-review sentiment. That is why 2,000 examples are enough — you are adapting a model, not training one from scratch.</p>
+    </div>
+  );
+}
+
+/* ============ DIAGRAM B: sentiment demo (illustrative) ============ */
+const SAMPLES=[
+  {t:"This movie was amazing! I loved every moment of it.",score:0.94},
+  {t:"A masterpiece — brilliant acting and a compelling plot.",score:0.97},
+  {t:"It was fine, nothing special, kind of forgettable.",score:0.46},
+  {t:"Terrible acting, bad plot, and a complete waste of time.",score:0.05},
+  {t:"I regret watching this. Disappointing in every way.",score:0.08}
+];
+function SentimentDemo(){
+  const [i,setI]=useState(0);
+  const s=SAMPLES[i];
+  const pos=s.score, pct=Math.round(pos*100);
+  const label= pos>=0.5?"Positive":"Negative";
+  const col= pos>=0.5?"var(--teal)":"var(--orange)";
+  return (
+    <div>
+      <div className="figure" style={{padding:"16px 18px"}}>
+        <div style={{fontFamily:"JetBrains Mono",fontSize:11,letterSpacing:".06em",color:"var(--muted)",marginBottom:8}}>classify_text(review)</div>
+        <div style={{fontSize:15.5,color:"var(--ink)",lineHeight:1.5,minHeight:"3em",fontStyle:"italic"}}>“{s.t}”</div>
+        <div style={{display:"flex",alignItems:"center",gap:12,marginTop:16}}>
+          <span style={{fontFamily:"Bricolage Grotesque",fontWeight:800,fontSize:18,color:col}}>{label}</span>
+          <span className="mono" style={{fontSize:12,color:"var(--muted)"}}>{pct}% positive</span>
+        </div>
+        <div style={{height:12,borderRadius:8,background:"var(--paper)",border:"1px solid var(--hair)",marginTop:10,overflow:"hidden",position:"relative"}}>
+          <div style={{position:"absolute",left:0,top:0,bottom:0,width:pct+"%",background:col,transition:"width .5s var(--long), background .3s"}}/>
+        </div>
+        <div style={{display:"flex",justifyContent:"space-between",marginTop:5,fontSize:10.5,color:"var(--muted)",fontFamily:"JetBrains Mono"}}><span>negative</span><span>positive</span></div>
+      </div>
+      <div className="diag-ctrl">
+        {SAMPLES.map((x,n)=>(
+          <button key={n} className={"tbtn"+(n===i?" on":"")} onClick={()=>setI(n)}>Review {n+1}</button>
+        ))}
+      </div>
+      <p className="lede" style={{marginTop:6}}>Illustrative — the real model returns <code className="inl">argmax(logits)</code> as <code className="inl">"Positive"</code> or <code className="inl">"Negative"</code>. The meter here mimics how confidence shifts as wording changes.</p>
+    </div>
+  );
+}
+
+/* ============ DIAGRAM 0: freeze / train neural network (top of brief) ============ */
+const FT_LAYERS=[
+  {key:"in",  name:"Input",          sub:"embeddings",       n:4, togglable:false},
+  {key:"l1",  name:"Lower block",    sub:"general features", n:5, togglable:true},
+  {key:"l2",  name:"Middle block",   sub:"syntax + meaning", n:5, togglable:true},
+  {key:"l3",  name:"Upper block",    sub:"task features",    n:4, togglable:true},
+  {key:"head",name:"Classifier head",sub:"positive / neg",   n:2, togglable:true}
+];
+const FT_PRESETS={
+  full:    {l1:false,l2:false,l3:false,head:false},
+  partial: {l1:true, l2:true, l3:false,head:false},
+  feature: {l1:true, l2:true, l3:true, head:false}
+};
+const FT_COLX=[70,215,360,505,650];
+const FT_CY=192, FT_SP=34, FT_NGAPS=4;
+function ftYs(n){return Array.from({length:n},(_,j)=>FT_CY+(j-(n-1)/2)*FT_SP);}
+const FT_GEO=FT_LAYERS.map((L,li)=>({...L,x:FT_COLX[li],ys:ftYs(L.n)}));
+const FT_WEIGHTS=[20,25,20,8]; // params per gap: in→l1, l1→l2, l2→l3, l3→head
+function FreezeTrainNetwork(){
+  const [frozen,setFrozen]=useState(FT_PRESETS.partial);
+  const [preset,setPreset]=useState("partial");
+  const [phase,setPhase]=useState("idle"); // idle | fwd | bwd
+  const [prog,setProg]=useState(0);
+  const raf=useRef();
+  const reduce=typeof window!=="undefined"&&window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  useEffect(()=>()=>cancelAnimationFrame(raf.current),[]);
+  function anim(dur,after){
+    if(reduce){setProg(1);after&&after();return;}
+    let s;const step=(ts)=>{if(!s)s=ts;const p=Math.min((ts-s)/dur,1);setProg(p);if(p<1)raf.current=requestAnimationFrame(step);else{after&&after();}};
+    raf.current=requestAnimationFrame(step);
+  }
+  function play(){
+    if(phase!=="idle")return;
+    setPhase("fwd");setProg(0);
+    anim(1300,()=>{setPhase("bwd");setProg(0);anim(1300,()=>{setPhase("idle");setProg(0);});});
+  }
+  function applyPreset(p){setPreset(p);setFrozen(FT_PRESETS[p]);}
+  function toggle(L){if(!L.togglable)return;setPreset("custom");setFrozen(f=>({...f,[L.key]:!f[L.key]}));}
+  function gapAct(gi){
+    const bKey=FT_LAYERS[gi+1].key;
+    if(phase==="fwd")return Math.max(0,Math.min(1,prog*FT_NGAPS-gi));
+    if(phase==="bwd")return frozen[bKey]?0:Math.max(0,Math.min(1,prog*FT_NGAPS-(FT_NGAPS-1-gi)));
+    return 0;
+  }
+  function layerFire(li){
+    if(phase==="fwd")return li===0?Math.max(0,Math.min(1,prog*FT_NGAPS)):gapAct(li-1);
+    if(phase==="bwd")return li===0?0:gapAct(li-1);
+    return 0;
+  }
+  const conns=[];
+  FT_GEO.slice(0,4).forEach((A,gi)=>{A.ys.forEach((y1,i)=>{FT_GEO[gi+1].ys.forEach((y2,j)=>{conns.push({gi,x1:A.x,y1,x2:FT_GEO[gi+1].x,y2,k:gi+"-"+i+"-"+j});});});});
+  const trainParams=FT_WEIGHTS.reduce((s,w,gi)=>s+(frozen[FT_LAYERS[gi+1].key]?0:w),0);
+  const pctTrain=Math.round(trainParams/FT_WEIGHTS.reduce((a,b)=>a+b,0)*100);
+  const litColor=phase==="bwd"?"var(--orange)":"var(--steel)";
+  const status=phase==="fwd"
+    ? {t:"Forward pass",d:"Activations flow left → right through every layer — frozen blocks still compute, they just won't change."}
+    : phase==="bwd"
+    ? {t:"Backward pass",d:"Gradients flow right → left, but only trainable layers update their weights. Frozen layers are skipped."}
+    : {t:"Idle",d:"Click a layer to freeze or unfreeze it, choose a preset, then run a training step to watch it learn."};
+  return (
+    <div>
+      <div className="figure">
+        <svg viewBox="0 0 720 322" style={{width:"100%",display:"block"}} role="img" aria-label="A neural network where lower layers are frozen and upper layers plus the classifier head are trained. Forward pass flows through all layers; backpropagation updates only the trainable layers.">
+          {conns.map(c=>{
+            const a=gapAct(c.gi);
+            return <line key={c.k} x1={c.x1} y1={c.y1} x2={c.x2} y2={c.y2}
+              stroke={a>0.02?litColor:"var(--hair-2)"} strokeWidth={0.8+a*1.8}
+              strokeOpacity={0.14+a*0.8} strokeLinecap="round"/>;
+          })}
+          {FT_GEO.map((L,li)=>{
+            const isFrozen=li>0&&frozen[L.key];
+            const fire=layerFire(li);
+            const headerCol=li===0?"var(--muted)":isFrozen?"var(--steel)":"var(--orange-600)";
+            const badge=li===0?"input":isFrozen?"frozen":"trainable";
+            return (
+              <g key={L.key} onClick={()=>toggle(L)} style={{cursor:L.togglable?"pointer":"default"}}>
+                <rect x={L.x-46} y={108} width={92} height={188} rx={12} fill={isFrozen?"rgba(46,97,147,.05)":li===0?"transparent":"rgba(238,113,36,.05)"} stroke={(!isFrozen&&li>0)?"rgba(238,113,36,.28)":"transparent"} strokeWidth="1"/>
+                <text x={L.x} y={46} textAnchor="middle" fontFamily="Bricolage Grotesque" fontWeight="800" fontSize="13" fill="var(--navy)">{L.name}</text>
+                <text x={L.x} y={62} textAnchor="middle" fontFamily="DM Sans" fontSize="10" fill="var(--muted)">{L.sub}</text>
+                <rect x={L.x-37} y={74} width={74} height={18} rx={9} fill={li===0?"#eef0ee":isFrozen?"#e7eef4":"#fbe6d6"}/>
+                {isFrozen&&<g><rect x={L.x-30} y={80} width={7} height={6} rx={1.4} fill="none" stroke="var(--steel)" strokeWidth="1.2"/><path d={"M"+(L.x-28.5)+" 80 v-2 a1.5 1.5 0 0 1 3 0 v2"} fill="none" stroke="var(--steel)" strokeWidth="1.2"/></g>}
+                <text x={isFrozen?L.x+5:L.x} y={87} textAnchor="middle" fontFamily="JetBrains Mono" fontSize="9.5" fontWeight="500" letterSpacing=".04em" fill={headerCol}>{badge}</text>
+                {L.ys.map((y,j)=>{
+                  const stroke=li===0?"var(--navy)":isFrozen?"var(--steel)":"var(--orange)";
+                  const fill=isFrozen?"#e9eef3":"#ffffff";
+                  return (
+                    <g key={j}>
+                      {fire>0.05&&<circle cx={L.x} cy={y} r={13+fire*6} fill={phase==="bwd"?"var(--orange)":"var(--steel)"} opacity={fire*0.22}/>}
+                      <circle cx={L.x} cy={y} r={12} fill={fill} stroke={stroke} strokeWidth={fire>0.05?2.4:1.6}/>
+                    </g>
+                  );
+                })}
+                {L.key==="head"&&<g><text x={L.x+22} y={L.ys[0]+4} fontFamily="JetBrains Mono" fontSize="9.5" fill="var(--teal)">pos</text><text x={L.x+22} y={L.ys[1]+4} fontFamily="JetBrains Mono" fontSize="9.5" fill="var(--orange-600)">neg</text></g>}
+              </g>
+            );
+          })}
+        </svg>
+        <div className="cap">click a layer to freeze / unfreeze · run a step to watch forward then backward</div>
+      </div>
+
+      <div className="diag-ctrl">
+        <button className="runbtn" onClick={play}><Icon name="bolt" size={16} c="#fff"/>{phase==="idle"?"Train one step":phase==="fwd"?"Forward…":"Backward…"}</button>
+        <button className={"tbtn"+(preset==="full"?" on":"")} onClick={()=>applyPreset("full")}>Full fine-tune</button>
+        <button className={"tbtn"+(preset==="partial"?" on":"")} onClick={()=>applyPreset("partial")}>Freeze lower</button>
+        <button className={"tbtn"+(preset==="feature"?" on":"")} onClick={()=>applyPreset("feature")}>Head only</button>
+      </div>
+
+      <div className="ftstatus">
+        <div className="ftrow">
+          <span className={"ftphase "+phase}>{status.t}</span>
+          <span className="ftpct"><b>{pctTrain}%</b> of weights trainable</span>
+        </div>
+        <div className="ftbar"><div className="ftbarfill" style={{width:pctTrain+"%"}}/></div>
+        <p className="ftdesc">{status.d}</p>
+        <div className="ftlegend">
+          <span><i style={{background:"var(--orange)"}}/>trainable — weights update</span>
+          <span><i style={{background:"var(--steel)"}}/>frozen — weights locked</span>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+const C=({name,c})=> <span className="ic"><Icon name={name} size={18} c={c||"var(--orange-600)"}/></span>;
+
+/* ============ exact lab code, stored as template literals (brace/quote safe) ============ */
+const CODE1=`import os
+os.environ.pop("SSL_CERT_FILE", None)
+os.environ.pop("SSL_CERT_DIR", None)
+import warnings; warnings.filterwarnings("ignore")
+import torch, transformers
+from transformers import AutoTokenizer, AutoModelForSequenceClassification, TrainingArguments, Trainer
+from datasets import load_dataset, concatenate_datasets`;
+
+const CODE2=`model_name = "distilbert-base-uncased"
+tokenizer = AutoTokenizer.from_pretrained(model_name)
+model = AutoModelForSequenceClassification.from_pretrained(model_name, num_labels=2)`;
+
+const CODE3=`dataset = load_dataset("imdb", split="train")
+positive_samples = dataset.filter(lambda x: x["label"] == 1).shuffle(seed=42).select(range(1000))
+negative_samples = dataset.filter(lambda x: x["label"] == 0).shuffle(seed=42).select(range(1000))
+balanced_dataset = concatenate_datasets([positive_samples, negative_samples]).shuffle(seed=42)
+
+def preprocess_function(examples):
+    return tokenizer(examples["text"], truncation=True, padding="max_length", max_length=256, return_tensors="pt")
+
+tokenized_dataset = balanced_dataset.map(preprocess_function, batched=True, remove_columns=["text"])`;
+
+const CODE4=`training_args = TrainingArguments(output_dir="./results", eval_strategy="epoch", save_strategy="epoch",
+    learning_rate=5e-5, per_device_train_batch_size=8, per_device_eval_batch_size=8,
+    num_train_epochs=3, weight_decay=0.01, logging_dir="./logs", logging_steps=10, lr_scheduler_type="linear")`;
+
+const CODE5=`device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+model.to(device)
+trainer = Trainer(model=model, args=training_args,
+    train_dataset=tokenized_dataset.select(range(1500)),
+    eval_dataset=tokenized_dataset.select(range(1500, 2000)))
+trainer.train()`;
+
+const CODE6=`model.save_pretrained("./fine_tuned_model"); tokenizer.save_pretrained("./fine_tuned_model")
+
+def classify_text(text):
+    inputs = tokenizer(text, return_tensors="pt", max_length=256, truncation=True)
+    inputs = {k: v.to(device) for k, v in inputs.items()}
+    outputs = model(**inputs)
+    return "Positive" if torch.argmax(outputs.logits).item() == 1 else "Negative"`;
+
+function Page(){
+  return (
+    <div>
+      <Progress/>
+      <div className="toprail">
+        <div className="brandtag"><span className="whale">◆</span>Protech · Generative AI · Lab 1</div>
+        <div className="lab">Fine-tuning · DistilBERT</div>
+      </div>
+
+      {/* HERO */}
+      <section>
+        <div className="wrap">
+          <div className="eyebrow"><span className="dot"></span>Lab 01 · Hands-on</div>
+          <h1 className="title disp">Fine-Tuning a Sentiment Classifier</h1>
+          <p className="dek">Take a pre-trained HuggingFace transformer, <b>fine-tune it on a balanced slice of IMDb reviews</b>, and end up with a model that reads any sentence as positive or negative. We teach the lab through its real code, line by line.</p>
+          <div className="pillrow">
+            <span className="pill"><C name="cpu"/><span className="k">Runtime</span> <b>~30 min on CPU</b></span>
+            <span className="pill"><C name="route"/><span className="k">Env</span> <b>conda / Anaconda</b></span>
+            <span className="pill"><C name="tune"/><span className="k">Model</span> <b>distilbert-base-uncased</b></span>
+            <span className="pill"><C name="db"/><span className="k">Dataset</span> <b>IMDb · 2,000 reviews</b></span>
+          </div>
+          <div className="build"><Icon name="target" size={18} c="var(--orange-600)"/><span>What you'll build: <b>a fine-tuned sentiment classifier</b> saved to <code className="inl">./fine_tuned_model</code> that you can call on any new sentence. Heads up — training runs about <b>30 minutes on the CPU-only lab VMs</b>, so kick it off early.</span></div>
+        </div>
+      </section>
+
+      {/* FREEZE / TRAIN NETWORK — top interactive */}
+      <section>
+        <div className="wrap">
+          <Reveal>
+            <div className="eyebrow"><span className="dot"></span>What fine-tuning actually does</div>
+            <h2 className="sec disp">Freeze most of the network, train a few layers</h2>
+            <p className="dek" style={{marginBottom:6}}>A pre-trained network already holds useful knowledge in its lower layers. Fine-tuning <b>freezes</b> those layers — their weights stay locked — and trains only the <b>upper layers and the new classifier head</b>. Run a step below: the forward pass flows through every layer, but the backward pass updates only the trainable ones.</p>
+          </Reveal>
+          <Reveal cls="">
+            <div style={{marginTop:20}}><FreezeTrainNetwork/></div>
+          </Reveal>
+          <Reveal>
+            <div className="build" style={{marginTop:20}}><Icon name="eye" size={18} c="var(--orange-600)"/><span>In this lab the script actually trains <b>all</b> of DistilBERT (a full fine-tune — try the “Full fine-tune” preset). Freezing layers, shown by the other presets, is the common alternative when you want faster training and less risk of overwriting what the model already knows.</span></div>
+          </Reveal>
+        </div>
+      </section>
+
+      {/* BIG IDEA */}
+      <section>
+        <div className="wrap">
+          <Reveal>
+            <h2 className="sec disp">The big idea</h2>
+            <p className="dek" style={{marginBottom:8}}>You are not teaching the model English — DistilBERT already learned that from millions of documents. You only <b>fine-tune</b>: feed it a small labeled set so it specializes in one task, sentiment.</p>
+          </Reveal>
+          <Reveal cls="">
+            <div className="two" style={{marginTop:22}}>
+              <div><FineTunePipeline/></div>
+              <div><SentimentDemo/></div>
+            </div>
+          </Reveal>
+        </div>
+      </section>
+
+      {/* CODE WALKTHROUGH */}
+      <section>
+        <div className="wrap">
+          <Reveal>
+            <div className="eyebrow"><span className="dot"></span>The centerpiece</div>
+            <h2 className="sec disp">The code, walked stage by stage</h2>
+            <p className="lede">Six stages, each the exact code you'll run in the <code className="inl">LLMTuning.ipynb</code> notebook. Read the code, then the box below it tells you what it does and why it's written that way.</p>
+            <div className="toc">
+              <a href="#s1">01 · environment</a>
+              <a href="#s2">02 · model + tokenizer</a>
+              <a href="#s3">03 · data + tokenize</a>
+              <a href="#s4">04 · training args</a>
+              <a href="#s5">05 · train</a>
+              <a href="#s6">06 · save + inference</a>
+            </div>
+          </Reveal>
+
+          <Stage n="1" icon="shield" tag="Stage 1 · environment" id="s1"
+            title="Set up imports and patch the Windows VM" fname="cell 1 — setup" code={CODE1}>
+            <p>The first two lines <b>pop stale SSL certificate variables</b> out of the environment. The lab VMs ship with <code className="inl">SSL_CERT_FILE</code> / <code className="inl">SSL_CERT_DIR</code> pointed at files that no longer exist, which makes HuggingFace's model downloads fail with cryptic TLS errors. Deleting them lets Python fall back to its working defaults.</p>
+            <p>The rest pulls in the four pieces you need from <code className="inl">transformers</code> — a tokenizer loader, a model loader, a config object, and the <code className="inl">Trainer</code> — plus <code className="inl">load_dataset</code> and <code className="inl">concatenate_datasets</code> for the data. Silencing warnings just keeps the notebook output readable.</p>
+          </Stage>
+
+          <Stage n="2" icon="layers" tag="Stage 2 · pre-trained model" id="s2"
+            title="Load DistilBERT with a fresh 2-label head" fname="cell 2 — model" code={CODE2}>
+            <p><code className="inl">from_pretrained("distilbert-base-uncased")</code> downloads weights that already understand English. DistilBERT is a smaller, faster distillation of BERT — a deliberate choice so training finishes in minutes, not hours, on a CPU.</p>
+            <p>The key argument is <code className="inl">num_labels=2</code>. The base model has <b>no classification head</b>; this attaches a fresh output layer with two slots — index 0 for negative, index 1 for positive — initialized randomly. Fine-tuning's whole job is to train that new head (and gently adjust the rest). The tokenizer must match the model so text is split into exactly the sub-word pieces DistilBERT expects.</p>
+          </Stage>
+
+          <Stage n="3" icon="db" tag="Stage 3 · data" id="s3"
+            title="Load, balance, and tokenize the reviews" fname="cell 3 — dataset" code={CODE3}>
+            <p>IMDb's training split is 25k positive and 25k negative reviews. We <code className="inl">filter</code> by label, <code className="inl">shuffle(seed=42)</code> for a reproducible sample, and <code className="inl">select(range(1000))</code> from each class. <b>Balancing matters</b>: if the data were skewed, the model could score well just by always guessing the majority class and never actually learn sentiment. Equal classes force it to learn the real signal.</p>
+            <p><code className="inl">preprocess_function</code> turns raw text into numbers. <code className="inl">max_length=256</code> caps each review at 256 tokens; <code className="inl">truncation=True</code> chops anything longer, and <code className="inl">padding="max_length"</code> pads shorter ones so every example is the same shape — a requirement for batching. The <code className="inl">.map(..., batched=True)</code> applies this across the whole set fast, and <code className="inl">remove_columns=["text"]</code> drops the raw strings once they're tokenized.</p>
+          </Stage>
+
+          <Stage n="4" icon="tune" tag="Stage 4 · hyperparameters" id="s4"
+            title="Define the training arguments" fname="cell 4 — TrainingArguments" code={CODE4}>
+            <p><code className="inl">TrainingArguments</code> is the dial board for the run. <code className="inl">eval_strategy="epoch"</code> and <code className="inl">save_strategy="epoch"</code> tell the Trainer to <b>evaluate and checkpoint after every full pass</b> over the data — so you watch validation metrics improve across the three epochs instead of waiting blind until the end.</p>
+            <p><code className="inl">learning_rate=5e-5</code> is the standard, gentle rate for fine-tuning transformers: large enough to adapt, small enough not to wreck the pre-trained knowledge. <code className="inl">batch_size=8</code> keeps memory modest for CPU. <code className="inl">weight_decay=0.01</code> is light regularization against overfitting, and <code className="inl">lr_scheduler_type="linear"</code> decays the rate to zero over training so the last steps fine-tune in small, careful nudges.</p>
+          </Stage>
+
+          <Stage n="5" icon="cpu" tag="Stage 5 · train" id="s5"
+            title="Hand it to the Trainer and run" fname="cell 5 — trainer.train()" code={CODE5}>
+            <p>The first two lines pick a device — <code className="inl">"cuda"</code> if a GPU exists, otherwise <code className="inl">"cpu"</code> — and move the model onto it. On the lab VMs there's no GPU, so this resolves to CPU, which is exactly why the run takes about 30 minutes.</p>
+            <p>The <code className="inl">Trainer</code> wraps the whole training loop for you. We split the 2,000 tokenized examples into <b>1,500 for training</b> (<code className="inl">range(1500)</code>) and <b>500 held out for evaluation</b> (<code className="inl">range(1500, 2000)</code>) — the model never trains on the eval set, so its metrics tell you how it does on text it hasn't seen. <code className="inl">trainer.train()</code> kicks off all three epochs; loss should fall and accuracy should climb each one.</p>
+          </Stage>
+
+          <Stage n="6" icon="eye" tag="Stage 6 · save + inference" id="s6"
+            title="Save the model and classify new text" fname="cell 6 — inference" code={CODE6}>
+            <p><code className="inl">save_pretrained("./fine_tuned_model")</code> writes the trained weights and the tokenizer to disk so you can reload and reuse the model without retraining.</p>
+            <p><code className="inl">classify_text</code> is the payoff. It tokenizes one sentence, moves the tensors to the same <code className="inl">device</code> as the model (a mismatch here is a common crash), and runs a forward pass. The model returns raw scores called <code className="inl">logits</code> — one per class. <code className="inl">torch.argmax</code> picks the index of the highest score; if that's <code className="inl">1</code> the sentence is <b>Positive</b>, otherwise <b>Negative</b>. That single line is your finished classifier.</p>
+          </Stage>
+        </div>
+      </section>
+
+      {/* WATCH OUT */}
+      <section>
+        <div className="wrap">
+          <Reveal><h2 className="sec disp">Watch out for</h2></Reveal>
+          <Reveal cls="">
+          <div className="warn"><div className="ic"><Icon name="cpu" size={20}/></div><div>
+            <h4>Training really does take ~30 minutes — start early</h4>
+            <p>On the CPU-only lab VMs, <code className="inl">trainer.train()</code> runs about 30 minutes. It is not frozen; let it finish. There's no GPU, so <code className="inl">device</code> falls back to CPU by design. Launch this cell, then keep reading the brief while it runs.</p>
+          </div></div>
+          <div className="warn"><div className="ic"><Icon name="eye" size={20}/></div><div>
+            <h4>Compare against the "-with-output" notebook</h4>
+            <p>The lab folder ships a second notebook with <b>"with-output"</b> in its name — the instructor's saved run. Open it side by side to confirm your loss curve and sample predictions look right while yours is still training.</p>
+          </div></div>
+          <div className="warn"><div className="ic"><Icon name="route" size={20}/></div><div>
+            <h4>Use the Conda prompt and activate the env</h4>
+            <p>Launch the pinned <b>Anaconda / Conda prompt</b> — a regular prompt has no conda on its PATH. Then <code className="inl">conda activate</code> your environment before installing packages or starting Jupyter, or things land in the wrong place.</p>
+          </div></div>
+          <div className="warn"><div className="ic"><Icon name="shield" size={20}/></div><div>
+            <h4>Run the SSL_CERT pop cell first on Windows VMs</h4>
+            <p>Stage 1 deletes stale <code className="inl">SSL_CERT_FILE</code> / <code className="inl">SSL_CERT_DIR</code> variables so HuggingFace downloads succeed. Run that cell before Stage 2 — skip it and the model download fails with a TLS error.</p>
+          </div></div>
+          </Reveal>
+        </div>
+      </section>
+
+      {/* DONE */}
+      <section>
+        <div className="wrap">
+          <Reveal>
+            <h2 className="sec disp">You're done when…</h2>
+            <ul className="checks">
+              <li><span className="ck"><Icon name="check" size={16} c="#fff"/></span>Your conda environment is active and the lab kernel is selected in Jupyter.</li>
+              <li><span className="ck"><Icon name="check" size={16} c="#fff"/></span>All three training epochs finished, with loss falling and evaluation metrics printed each epoch.</li>
+              <li><span className="ck"><Icon name="check" size={16} c="#fff"/></span><code className="inl">./fine_tuned_model</code> exists on disk with the saved weights and tokenizer.</li>
+              <li><span className="ck"><Icon name="check" size={16} c="#fff"/></span><code className="inl">classify_text</code> returns <b>Positive</b> for upbeat sentences and <b>Negative</b> for harsh ones.</li>
+            </ul>
+          </Reveal>
+        </div>
+      </section>
+
+      <footer>Protech · Introduction to Generative AI — Lab 1 brief · CETI.AI</footer>
+    </div>
+  );
+}
+ReactDOM.createRoot(document.getElementById("root")).render(<Page/>);
+</script>
+</body>
+</html>

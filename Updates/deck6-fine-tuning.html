@@ -1,0 +1,733 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>6 · Fine-Tuning and Model Adaptation · Protech GenAI</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,700;1,9..40,400&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  /* Protech — navy + signal orange (Palette A) */
+  --navy:#14304A; --navy-700:#0E2336; --navy-900:#091824;
+  --orange:#EE7124; --orange-600:#D85F16;
+  --steel:#2E6193; --teal:#1FA0A6; --amber:#E0A33E;
+  --paper:#F6F2EB; --paper-2:#FBF8F2; --card:#FFFFFF;
+  --ink:#14202B; --muted:#566270; --hair:#E4DCCE; --hair-2:#D9D0BF;
+  /* rotating accents */
+  --a1:#EE7124; --a2:#2E6193; --a3:#1FA0A6; --a4:#14304A; --a5:#E0A33E;
+  --spring:cubic-bezier(.34,1.56,.64,1);
+  --long:cubic-bezier(.16,1,.3,1);
+  --maxw:1180px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;background:var(--navy-900);color:var(--ink);font-family:"DM Sans",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+.disp{font-family:"Bricolage Grotesque",system-ui,sans-serif;font-weight:800;letter-spacing:-.02em;line-height:1.02}
+.mono{font-family:"JetBrains Mono",ui-monospace,monospace}
+a{color:inherit}
+#root{min-height:100vh}
+/* ===== Deck stage ===== */
+.stage{position:fixed;inset:0;background:var(--paper);overflow:hidden}
+.progress{position:fixed;top:0;left:0;height:3px;background:var(--orange);z-index:60;transition:width .35s var(--long)}
+.toprail{position:fixed;top:0;left:0;right:0;height:46px;display:flex;align-items:center;justify-content:space-between;padding:0 20px;z-index:55;pointer-events:none}
+.brandtag{display:flex;align-items:center;gap:9px;font-weight:700;font-size:13px;color:var(--navy);letter-spacing:.02em}
+.brandtag .whale{color:var(--orange)}
+.counter{font-size:12px;color:var(--muted);font-weight:500}
+.counter b{color:var(--navy)}
+/* slide */
+.slidewrap{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:64px 40px 70px}
+.slide{width:100%;max-width:var(--maxw);opacity:0;transform:translateY(14px);animation:rise .5s var(--long) forwards}
+@keyframes rise{to{opacity:1;transform:none}}
+.eyebrow{display:inline-flex;align-items:center;gap:8px;font-family:"JetBrains Mono",monospace;font-size:12px;font-weight:500;letter-spacing:.14em;text-transform:uppercase;color:var(--orange-600);margin:0 0 16px}
+.eyebrow .dot{width:6px;height:6px;border-radius:50%;background:var(--orange)}
+.slide-title{font-size:clamp(30px,4.6vw,58px);color:var(--navy);margin:0 0 18px}
+.dek{font-size:clamp(17px,1.7vw,22px);color:var(--ink);max-width:64ch;line-height:1.5;margin:0 0 14px}
+.lede{font-size:clamp(15px,1.4vw,18px);color:var(--muted);max-width:70ch;line-height:1.6}
+.kicker{font-size:13px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--steel);margin:0 0 10px}
+.muted{color:var(--muted)}
+/* title slide */
+.t-hero{display:grid;grid-template-columns:1.15fr .85fr;gap:40px;align-items:center}
+@media(max-width:880px){.t-hero{grid-template-columns:1fr}}
+.t-hero h1{font-size:clamp(38px,6vw,82px);color:var(--navy);margin:.1em 0 .25em}
+.t-hero .sub{font-size:clamp(17px,2vw,24px);color:var(--ink);max-width:30ch}
+.metabar{display:flex;flex-wrap:wrap;gap:10px 22px;margin-top:26px;font-size:13px;color:var(--muted)}
+.metabar b{color:var(--navy)}
+/* so-what callout */
+.sowhat{display:flex;gap:14px;align-items:flex-start;background:var(--navy);color:var(--paper-2);border-radius:16px;padding:20px 24px;max-width:62ch;margin-top:8px}
+.sowhat .lab{font-family:"JetBrains Mono",monospace;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--amber);margin-bottom:6px}
+.sowhat p{margin:0;font-size:17px;line-height:1.5}
+/* pills */
+.pillrow{display:flex;flex-wrap:wrap;gap:9px;margin-top:18px}
+.pill{display:inline-flex;align-items:center;gap:7px;font-size:13px;font-weight:600;color:var(--navy);background:var(--card);border:1px solid var(--hair-2);border-radius:999px;padding:7px 14px}
+.pill .ic{color:var(--orange-600)}
+.lab-chip{display:inline-flex;align-items:center;gap:8px;font-family:"JetBrains Mono",monospace;font-size:12px;font-weight:500;letter-spacing:.06em;text-transform:uppercase;color:#fff;background:var(--orange);border-radius:8px;padding:7px 13px}
+/* cards / grids */
+.grid{display:grid;gap:16px}
+.g2{grid-template-columns:repeat(2,1fr)}.g3{grid-template-columns:repeat(3,1fr)}.g4{grid-template-columns:repeat(4,1fr)}
+@media(max-width:880px){.g2,.g3,.g4{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--hair);border-radius:16px;padding:20px 22px}
+.card h3{font-family:"Bricolage Grotesque",sans-serif;font-weight:700;font-size:19px;color:var(--navy);margin:0 0 8px;letter-spacing:-.01em}
+.card p{margin:0;color:var(--ink);font-size:15px;line-height:1.55}
+.card .n{font-family:"JetBrains Mono",monospace;font-size:12px;color:var(--orange-600);font-weight:500}
+.card.accent{border-top:3px solid var(--accent,var(--orange))}
+.stat{font-family:"Bricolage Grotesque",sans-serif;font-weight:800;font-size:clamp(34px,4vw,52px);color:var(--navy);line-height:1}
+.stat .u{font-size:.4em;color:var(--muted);font-weight:700;margin-left:6px}
+.statlabel{font-size:13px;color:var(--muted);margin-top:6px}
+/* figure / diagram frame */
+.figure{background:var(--card);border:1px solid var(--hair);border-radius:18px;padding:8px;overflow:hidden}
+.figure .cap{font-size:13px;color:var(--muted);padding:8px 14px 6px;font-family:"JetBrains Mono",monospace;letter-spacing:.04em}
+.two{display:grid;grid-template-columns:.92fr 1.08fr;gap:30px;align-items:center}
+@media(max-width:880px){.two{grid-template-columns:1fr;gap:18px}}
+/* notes + overlay */
+.notebar{position:fixed;left:0;right:0;bottom:0;background:var(--navy-900);color:#cfe0ee;font-size:14px;line-height:1.5;padding:14px 22px;z-index:58;transform:translateY(100%);transition:transform .3s var(--long);border-top:2px solid var(--orange)}
+.notebar.on{transform:none}
+.notebar .nl{font-family:"JetBrains Mono",monospace;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--amber);margin-bottom:5px}
+.overlay{position:fixed;inset:0;background:rgba(9,24,36,.82);z-index:70;display:none;padding:40px;overflow:auto}
+.overlay.on{display:block}
+.overlay h4{color:var(--paper);font-family:"Bricolage Grotesque";font-size:14px;letter-spacing:.1em;text-transform:uppercase;margin:0 0 16px}
+.jumpgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px;max-width:980px;margin:0 auto}
+.jump{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14);border-radius:10px;padding:11px 14px;cursor:pointer;color:var(--paper);transition:.15s}
+.jump:hover{background:var(--orange);border-color:var(--orange)}
+.jump .ji{font-family:"JetBrains Mono",monospace;font-size:11px;color:var(--amber)}
+.jump:hover .ji{color:#fff}
+.jump .jt{font-size:14px;font-weight:600;margin-top:2px}
+/* hint */
+.hint{position:fixed;bottom:14px;left:50%;transform:translateX(-50%);font-size:11px;color:var(--muted);z-index:56;font-family:"JetBrains Mono",monospace;letter-spacing:.06em;opacity:.7}
+.navhalf{position:fixed;top:46px;bottom:0;width:18%;z-index:40;cursor:pointer}
+.navhalf.l{left:0}.navhalf.r{right:0}
+@media(max-width:880px){.navhalf{display:none}}
+kbd{font-family:"JetBrains Mono",monospace;font-size:.85em;background:var(--card);border:1px solid var(--hair-2);border-bottom-width:2px;border-radius:5px;padding:1px 6px;color:var(--navy)}
+@media (prefers-reduced-motion: reduce){*{animation-duration:.001ms!important;transition-duration:.001ms!important}}
+/* diagram helpers */
+.ctl{display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:4px 8px 2px}
+.ctl button{font-family:"JetBrains Mono",monospace;font-size:12px;font-weight:600;letter-spacing:.04em;color:var(--navy);background:var(--paper-2);border:1px solid var(--hair-2);border-radius:8px;padding:7px 12px;cursor:pointer;transition:.15s}
+.ctl button:hover{border-color:var(--orange)}
+.ctl button.on{background:var(--orange);border-color:var(--orange);color:#fff}
+.ctl input[type=range]{accent-color:var(--orange);width:160px}
+.ctl .lbl{font-family:"JetBrains Mono",monospace;font-size:12px;color:var(--muted);letter-spacing:.04em}
+.ctl .val{font-family:"JetBrains Mono",monospace;font-size:13px;font-weight:700;color:var(--orange-600)}
+.readout{display:flex;flex-wrap:wrap;gap:18px;padding:6px 10px 4px}
+.readout .ro{display:flex;flex-direction:column}
+.readout .ro b{font-family:"Bricolage Grotesque",sans-serif;font-weight:800;font-size:22px;color:var(--navy);line-height:1}
+.readout .ro span{font-family:"JetBrains Mono",monospace;font-size:11px;color:var(--muted);letter-spacing:.04em;margin-top:3px}
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script crossorigin src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
+<script crossorigin src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.23.5/babel.min.js"></script>
+<script type="text/babel" data-presets="react">
+const {useState,useEffect,useRef,useCallback} = React;
+
+/* ============ Protech icon set (hand-drawn line icons) ============ */
+function Icon({name,size=20,c="currentColor",sw=1.7}){
+  const p={width:size,height:size,viewBox:"0 0 24 24",fill:"none",stroke:c,strokeWidth:sw,strokeLinecap:"round",strokeLinejoin:"round"};
+  const paths={
+    brain:<><path d="M9 4a3 3 0 0 0-3 3 3 3 0 0 0-1 5.8A3 3 0 0 0 8 18a3 3 0 0 0 4 1 3 3 0 0 0 4-1 3 3 0 0 0 3-5.2A3 3 0 0 0 18 7a3 3 0 0 0-3-3 3 3 0 0 0-3 1 3 3 0 0 0-3-1Z"/><path d="M12 5v14"/></>,
+    layers:<><path d="M12 3 3 8l9 5 9-5-9-5Z"/><path d="m3 13 9 5 9-5"/></>,
+    flow:<><circle cx="5" cy="6" r="2"/><circle cx="19" cy="6" r="2"/><circle cx="12" cy="18" r="2"/><path d="M7 6h10M6 8l5 8M18 8l-5 8"/></>,
+    spark:<><path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5 18 18M18 6l-2.5 2.5M8.5 15.5 6 18"/><circle cx="12" cy="12" r="2.5"/></>,
+    token:<><rect x="3" y="9" width="4" height="6" rx="1"/><rect x="10" y="9" width="4" height="6" rx="1"/><rect x="17" y="9" width="4" height="6" rx="1"/></>,
+    target:<><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r="1"/></>,
+    db:<><ellipse cx="12" cy="6" rx="7" ry="3"/><path d="M5 6v12c0 1.7 3.1 3 7 3s7-1.3 7-3V6"/><path d="M5 12c0 1.7 3.1 3 7 3s7-1.3 7-3"/></>,
+    agent:<><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/><path d="M9 8h6"/></>,
+    tune:<><path d="M4 6h10M18 6h2M4 12h2M10 12h10M4 18h6M14 18h6"/><circle cx="16" cy="6" r="2"/><circle cx="8" cy="12" r="2"/><circle cx="12" cy="18" r="2"/></>,
+    image:<><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8.5" cy="9.5" r="1.6"/><path d="m4 17 5-5 4 4 3-3 4 4"/></>,
+    book:<><path d="M4 4h7a2 2 0 0 1 2 2v14a2 2 0 0 0-2-2H4Z"/><path d="M20 4h-7a2 2 0 0 0-2 2v14a2 2 0 0 1 2-2h7Z"/></>,
+    bolt:<><path d="M13 2 4 14h7l-1 8 9-12h-7l1-8Z"/></>,
+    shield:<><path d="M12 3 5 6v6c0 4 3 6.5 7 9 4-2.5 7-5 7-9V6l-7-3Z"/><path d="m9 12 2 2 4-4"/></>,
+    eye:<><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></>,
+    code:<><path d="m8 8-4 4 4 4M16 8l4 4-4 4M13 6l-2 12"/></>,
+    cpu:<><rect x="6" y="6" width="12" height="12" rx="2"/><path d="M9 2v3M15 2v3M9 19v3M15 19v3M2 9h3M2 15h3M19 9h3M19 15h3"/></>,
+    grid:<><rect x="4" y="4" width="7" height="7" rx="1"/><rect x="13" y="4" width="7" height="7" rx="1"/><rect x="4" y="13" width="7" height="7" rx="1"/><rect x="13" y="13" width="7" height="7" rx="1"/></>,
+    route:<><circle cx="6" cy="18" r="2"/><circle cx="18" cy="6" r="2"/><path d="M6 16V9a3 3 0 0 1 3-3h6"/><path d="m13 4 2 2-2 2"/></>,
+    chat:<><path d="M4 5h16v11H9l-4 4V5Z"/><path d="M8 10h8M8 13h5"/></>,
+    scale:<><path d="M12 3v18M5 8h14M7 21h10"/><path d="m5 8-2 5a3 3 0 0 0 6 0L7 8M19 8l-2 5a3 3 0 0 0 6 0l-2-5"/></>,
+    compass:<><circle cx="12" cy="12" r="9"/><path d="m15 9-2 5-4 1 2-5 4-1Z"/></>,
+    check:<><path d="m5 12 5 5 9-9"/></>
+  };
+  return <svg {...p} aria-hidden="true">{paths[name]||paths.spark}</svg>;
+}
+
+/* ============ Number ticker ============ */
+function Ticker({to,dur=1100,suffix="",pre="",dp=0,go}){
+  const [v,setV]=useState(0);const raf=useRef();
+  useEffect(()=>{ if(!go){setV(0);return;}
+    if(window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches){setV(to);return;}
+    let s; const step=t=>{ if(!s)s=t; const p=Math.min((t-s)/dur,1); const e=1-Math.pow(1-p,3); setV(to*e); if(p<1)raf.current=requestAnimationFrame(step); };
+    raf.current=requestAnimationFrame(step); return()=>cancelAnimationFrame(raf.current);
+  },[go,to,dur]);
+  return <span>{pre}{v.toLocaleString(undefined,{minimumFractionDigits:dp,maximumFractionDigits:dp})}{suffix}</span>;
+}
+
+/* ============ Reusable layout helpers ============ */
+const Eyebrow=({children})=> <div className="eyebrow"><span className="dot"></span>{children}</div>;
+const SoWhat=({children,label="So what"})=> <div className="sowhat"><Icon name="bolt" size={26} c="var(--amber)"/><div><div className="lab">{label}</div><p>{children}</p></div></div>;
+const Pill=({icon,children})=> <span className="pill">{icon&&<span className="ic"><Icon name={icon} size={15}/></span>}{children}</span>;
+const Card=({icon,n,title,children,accent})=> <div className="card accent" style={accent?{"--accent":accent}:null}>{n&&<div className="n">{n}</div>}<h3>{icon&&<Icon name={icon} size={18} c={accent||"var(--orange-600)"}/>} {title}</h3><p>{children}</p></div>;
+const Fig=({cap,children})=> <div className="figure"><div style={{borderRadius:12,overflow:"hidden"}}>{children}</div>{cap&&<div className="cap">{cap}</div>}</div>;
+
+/* ====== SLIDES are injected per-deck ====== */
+
+/* ============================================================
+   DIAGRAM 1 — Full fine-tuning vs PEFT (animated proportion)
+   ============================================================ */
+function UpdateProportion(){
+  const [mode,setMode]=useState("peft"); // "full" | "peft"
+  const cols=20,rows=10,total=cols*rows;
+  // PEFT: only a small slice of cells update (~3 of 200 cells = 1.5%, illustrative)
+  const peftCount=3;
+  const updated=mode==="full"?total:peftCount;
+  const cells=[];
+  for(let i=0;i<total;i++){
+    const on = mode==="full" ? true : (i%73===5 || i===131);
+    const cx=22+(i%cols)*16, cy=20+Math.floor(i/cols)*16;
+    cells.push(<rect key={i} x={cx} y={cy} width={11} height={11} rx={2}
+      fill={on?"var(--orange)":"var(--card)"} stroke={on?"var(--orange-600)":"var(--hair-2)"}
+      strokeWidth="1" style={{transition:"fill .5s var(--long), stroke .5s var(--long)"}}/>);
+  }
+  return (
+    <div>
+      <div className="ctl">
+        <button className={mode==="full"?"on":""} onClick={()=>setMode("full")}>Full fine-tuning</button>
+        <button className={mode==="peft"?"on":""} onClick={()=>setMode("peft")}>PEFT (adapters)</button>
+        <span className="lbl">cells lit = parameters that update</span>
+      </div>
+      <svg viewBox="0 0 360 192" style={{width:"100%",height:"auto",display:"block"}} role="img" aria-label="Parameter update grid">
+        {cells}
+      </svg>
+      <div className="readout">
+        <div className="ro"><b style={{color:"var(--orange-600)"}}>{updated} / {total}</b><span>cells updating</span></div>
+        <div className="ro"><b>{mode==="full"?"100%":"~1.5%"}</b><span>trainable share (illustrative)</span></div>
+        <div className="ro"><b>{mode==="full"?"frozen: none":"frozen: base"}</b><span>base weights</span></div>
+      </div>
+    </div>
+  );
+}
+
+/* ============================================================
+   DIAGRAM 2 — Supervised fine-tuning workflow stepper
+   ============================================================ */
+function SftStepper(){
+  const steps=[
+    {ic:"brain",t:"Base model",d:"Pretrained weights θ. General knowledge, instruction-tuned, frozen as the starting point."},
+    {ic:"db",t:"Labeled data",d:"Input → output pairs. Clean, consistent, no conflicting examples. The dataset is the specification."},
+    {ic:"tune",t:"Train (SFT)",d:"Minimize next-token loss on desired outputs. 'For this input, respond like this.'"},
+    {ic:"check",t:"Tuned model",d:"Adapted variant θ′. Behavior shifted persistently across prompts for the target task."}
+  ];
+  const [i,setI]=useState(0);
+  return (
+    <div>
+      <svg viewBox="0 0 360 92" style={{width:"100%",height:"auto",display:"block"}} role="img" aria-label="SFT workflow">
+        {steps.map((s,n)=>{
+          const x=24+n*104, on=n<=i, cur=n===i;
+          return <g key={n}>
+            {n<steps.length-1 && <line x1={x+30} y1={46} x2={x+74} y2={46} stroke={n<i?"var(--orange)":"var(--hair-2)"} strokeWidth="2.5" style={{transition:"stroke .4s"}}/>}
+            <circle cx={x} cy={46} r={cur?22:18} fill={on?"var(--navy)":"var(--card)"} stroke={on?"var(--orange)":"var(--hair-2)"} strokeWidth={cur?3:2} style={{transition:"all .4s var(--spring)"}}/>
+          </g>;
+        })}
+        {steps.map((s,n)=>{
+          const x=24+n*104, on=n<=i;
+          return <g key={"i"+n} transform={`translate(${x-9},${37})`} style={{color:on?"#fff":"var(--muted)",transition:"color .4s"}}>
+            <Icon name={s.ic} size={18} c={on?"#fff":"var(--muted)"}/>
+          </g>;
+        })}
+      </svg>
+      <div className="ctl">
+        {steps.map((s,n)=><button key={n} className={n===i?"on":""} onClick={()=>setI(n)}>{n+1}</button>)}
+        <span className="lbl">step through the pipeline</span>
+      </div>
+      <div style={{padding:"6px 12px 10px"}}>
+        <div style={{fontFamily:"Bricolage Grotesque",fontWeight:800,fontSize:18,color:"var(--navy)"}}>{steps[i].t}</div>
+        <div style={{color:"var(--ink)",fontSize:14.5,lineHeight:1.5,marginTop:4}}>{steps[i].d}</div>
+      </div>
+    </div>
+  );
+}
+
+/* ============================================================
+   DIAGRAM 3 — LoRA rank explorer (live param math)
+   d=2048, full = d^2, LoRA = 2*r*d ; savings live
+   ============================================================ */
+function LoraExplorer(){
+  const d=2048;
+  const [r,setR]=useState(16);
+  const full=d*d;                 // 4,194,304
+  const lora=2*r*d;               // 2*r*d
+  const share=(lora/full)*100;    // %
+  const fmt=n=>n.toLocaleString();
+  // bar widths (log-ish but keep simple linear share, clamp min for visibility)
+  const wLora=Math.max(1.5, share);
+  return (
+    <div>
+      <div className="ctl">
+        <span className="lbl">rank r</span>
+        <input type="range" min="1" max="256" step="1" value={r} onChange={e=>setR(parseInt(e.target.value))} aria-label="LoRA rank"/>
+        <span className="val">r = {r}</span>
+        <span className="lbl">on a {d}×{d} weight</span>
+      </div>
+      <svg viewBox="0 0 360 132" style={{width:"100%",height:"auto",display:"block"}} role="img" aria-label="Parameter comparison">
+        {/* full bar */}
+        <text x="14" y="30" fontFamily="JetBrains Mono" fontSize="11" fill="var(--muted)">full  d²</text>
+        <rect x="14" y="38" width="332" height="20" rx="4" fill="var(--navy)"/>
+        <text x="180" y="52" textAnchor="middle" fontFamily="JetBrains Mono" fontSize="11" fill="#fff">{fmt(full)} params · 100%</text>
+        {/* lora bar */}
+        <text x="14" y="86" fontFamily="JetBrains Mono" fontSize="11" fill="var(--muted)">LoRA  2·r·d</text>
+        <rect x="14" y="94" width="332" height="20" rx="4" fill="var(--card)" stroke="var(--hair-2)"/>
+        <rect x="14" y="94" width={332*(wLora/100)} height="20" rx="4" fill="var(--orange)" style={{transition:"width .4s var(--long)"}}/>
+        <text x="14" y="128" fontFamily="JetBrains Mono" fontSize="11" fill="var(--orange-600)">{fmt(lora)} params · {share.toFixed(2)}%</text>
+      </svg>
+      <div className="readout">
+        <div className="ro"><b style={{color:"var(--orange-600)"}}>{fmt(lora)}</b><span>trainable params (2·r·d)</span></div>
+        <div className="ro"><b>{share.toFixed(2)}%</b><span>of full d² = {fmt(full)}</span></div>
+        <div className="ro"><b>{(100-share).toFixed(2)}%</b><span>saved vs full</span></div>
+      </div>
+    </div>
+  );
+}
+
+/* ============================================================
+   DIAGRAM 4 — QLoRA: FP16 → 4-bit memory footprint shrink
+   ============================================================ */
+function QloraShrink(){
+  const [q,setQ]=useState(false); // false = FP16, true = 4-bit
+  const bits=q?4:16;
+  const bytesPer=q?0.5:2;
+  // illustrative 7B-param base model
+  const params=7e9;
+  const gib=(params*bytesPer)/(1024**3);
+  const hFull=120, h=q? hFull*(4/16):hFull;
+  return (
+    <div>
+      <div className="ctl">
+        <button className={!q?"on":""} onClick={()=>setQ(false)}>FP16 base</button>
+        <button className={q?"on":""} onClick={()=>setQ(true)}>4-bit base (QLoRA)</button>
+        <span className="lbl">adapters stay higher precision</span>
+      </div>
+      <svg viewBox="0 0 360 156" style={{width:"100%",height:"auto",display:"block"}} role="img" aria-label="Memory footprint">
+        {/* frame */}
+        <rect x="40" y="20" width="120" height="120" rx="6" fill="none" stroke="var(--hair-2)" strokeWidth="1.5" strokeDasharray="4 4"/>
+        {/* memory block grows/shrinks from bottom */}
+        <rect x="40" y={20+(hFull-h)} width="120" height={h} rx="6" fill="var(--navy)" style={{transition:"all .5s var(--long)"}}/>
+        <text x="100" y={20+(hFull-h)+h/2} textAnchor="middle" fontFamily="JetBrains Mono" fontSize="12" fill="#fff">{bits}-bit</text>
+        {/* adapter chip on top — unchanged precision */}
+        <rect x="210" y="56" width="110" height="44" rx="8" fill="var(--orange)"/>
+        <text x="265" y="74" textAnchor="middle" fontFamily="JetBrains Mono" fontSize="11" fill="#fff">LoRA adapter</text>
+        <text x="265" y="90" textAnchor="middle" fontFamily="JetBrains Mono" fontSize="10" fill="#fff">trained, hi-precision</text>
+        <line x1="160" y1="80" x2="210" y2="78" stroke="var(--steel)" strokeWidth="2"/>
+        <text x="100" y="154" textAnchor="middle" fontFamily="JetBrains Mono" fontSize="10" fill="var(--muted)">frozen base weights</text>
+      </svg>
+      <div className="readout">
+        <div className="ro"><b>{bits}-bit</b><span>base precision</span></div>
+        <div className="ro"><b style={{color:"var(--orange-600)"}}>~{gib.toFixed(1)} GiB</b><span>weights for ~7B params (illustrative)</span></div>
+        <div className="ro"><b>{q?"~4×":"baseline"}</b><span>{q?"smaller than FP16":"FP16 footprint"}</span></div>
+      </div>
+    </div>
+  );
+}
+
+/* ============================================================
+   DIAGRAM 5 — Fine-tuning end-to-end workflow (clickable rail)
+   ============================================================ */
+function E2EWorkflow(){
+  const stages=[
+    {ic:"compass",t:"Select base model",d:"Strategic decision. A weak base cannot be fixed by tuning; a strong base needs only small adaptation."},
+    {ic:"db",t:"Prepare dataset",d:"A few thousand clean examples beat 100k noisy ones. Reflect tone, structure, correctness, edge cases."},
+    {ic:"code",t:"Format examples",d:"Conversational structure and roles. Inconsistent formatting → inconsistent behavior."},
+    {ic:"token",t:"Tokenization",d:"Subwords, special tokens, sequence length. Fine-tuning cannot fix tokenization mistakes."},
+    {ic:"tune",t:"Choose method",d:"PEFT unless a strong reason not to. Freeze base, train light adapters: lower compute and risk."},
+    {ic:"spark",t:"Training config",d:"Learning rate, batch size, epochs, rank, regularization. Aim for controlled behavioral shift."},
+    {ic:"eye",t:"Evaluation",d:"Compare base vs tuned across target, general, safety, hallucination. Must be multi-dimensional."},
+    {ic:"shield",t:"Deployment",d:"Versioning, rollback, drift monitoring, inference cost and latency."}
+  ];
+  const [i,setI]=useState(0);
+  return (
+    <div>
+      <svg viewBox="0 0 360 64" style={{width:"100%",height:"auto",display:"block"}} role="img" aria-label="End-to-end workflow rail">
+        <line x1="22" y1="32" x2="338" y2="32" stroke="var(--hair-2)" strokeWidth="2"/>
+        <line x1="22" y1="32" x2={22+(316*(i/(stages.length-1)))} y2="32" stroke="var(--orange)" strokeWidth="2.5" style={{transition:"all .35s var(--long)"}}/>
+        {stages.map((s,n)=>{
+          const x=22+(316*(n/(stages.length-1))), on=n<=i, cur=n===i;
+          return <circle key={n} cx={x} cy={32} r={cur?9:6} fill={on?"var(--orange)":"var(--card)"} stroke={on?"var(--orange-600)":"var(--hair-2)"} strokeWidth="2" onClick={()=>setI(n)} style={{cursor:"pointer",transition:"all .3s var(--spring)"}}/>;
+        })}
+      </svg>
+      <div className="ctl">
+        {stages.map((s,n)=><button key={n} className={n===i?"on":""} onClick={()=>setI(n)} style={{padding:"5px 9px"}}>{n+1}</button>)}
+      </div>
+      <div style={{padding:"4px 12px 10px",display:"flex",gap:12,alignItems:"flex-start"}}>
+        <div style={{flexShrink:0,marginTop:2}}><Icon name={stages[i].ic} size={26} c="var(--orange-600)"/></div>
+        <div>
+          <div style={{fontFamily:"Bricolage Grotesque",fontWeight:800,fontSize:18,color:"var(--navy)"}}>{stages[i].t}</div>
+          <div style={{color:"var(--ink)",fontSize:14.5,lineHeight:1.5,marginTop:3}}>{stages[i].d}</div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/* ============================================================
+   DIAGRAM 6 — Evaluation gate: tuned vs base on held-out set
+   ============================================================ */
+function EvalGate(){
+  const dims=[
+    {k:"Target task",base:62,tuned:88,better:"up"},
+    {k:"General reasoning",base:80,tuned:77,better:"up"},
+    {k:"Safety behavior",base:91,tuned:90,better:"up"},
+    {k:"Hallucination rate",base:18,tuned:11,better:"down"}
+  ];
+  const [show,setShow]=useState("both"); // base | tuned | both
+  return (
+    <div>
+      <div className="ctl">
+        <button className={show==="base"?"on":""} onClick={()=>setShow("base")}>Base</button>
+        <button className={show==="tuned"?"on":""} onClick={()=>setShow("tuned")}>Tuned</button>
+        <button className={show==="both"?"on":""} onClick={()=>setShow("both")}>Compare</button>
+        <span className="lbl">held-out set · illustrative scores</span>
+      </div>
+      <svg viewBox="0 0 360 168" style={{width:"100%",height:"auto",display:"block"}} role="img" aria-label="Evaluation comparison">
+        {dims.map((dm,n)=>{
+          const y=18+n*38;
+          const showBase=show!=="tuned", showTuned=show!=="base";
+          return <g key={n}>
+            <text x="10" y={y-2} fontFamily="JetBrains Mono" fontSize="11" fill="var(--muted)">{dm.k}</text>
+            <rect x="10" y={y+3} width="340" height="22" rx="4" fill="var(--paper-2)"/>
+            {showBase && <rect x="10" y={y+3} width={340*(dm.base/100)} height={show==="both"?10:22} rx="4" fill="var(--steel)" style={{transition:"all .4s var(--long)"}}/>}
+            {showTuned && <rect x="10" y={show==="both"?y+15:y+3} width={340*(dm.tuned/100)} height={show==="both"?10:22} rx="4" fill="var(--orange)" style={{transition:"all .4s var(--long)"}}/>}
+            <text x={350} y={y+18} textAnchor="end" fontFamily="JetBrains Mono" fontSize="10" fill="var(--navy)">{show==="base"?dm.base:show==="tuned"?dm.tuned:dm.base+" → "+dm.tuned}</text>
+          </g>;
+        })}
+      </svg>
+      <div className="readout">
+        <div className="ro"><b style={{color:"var(--steel)"}}>base</b><span>before adaptation</span></div>
+        <div className="ro"><b style={{color:"var(--orange-600)"}}>tuned</b><span>after adaptation</span></div>
+        <div className="ro"><b>multi-dim</b><span>one metric can improve while another drops</span></div>
+      </div>
+    </div>
+  );
+}
+
+const SLIDES=[
+/* 01 — Title */
+{ kind:"title", title:"Title", menu:"Title",
+  note:"Welcome to module six. Fine-tuning is how we change a model's behavior at the weight level — distinct from prompting and RAG. We will cover supervised fine-tuning, PEFT, LoRA, QLoRA, the end-to-end workflow, and how to evaluate a tuned model honestly.",
+  render:()=>(<>
+    <div className="t-hero">
+      <div>
+        <div className="lab-chip"><Icon name="tune" size={15} c="#fff"/> Module 06</div>
+        <h1 className="disp">Fine-Tuning and Model Adaptation</h1>
+        <p className="sub">When prompting and retrieval are not enough, you change the weights — carefully, cheaply, and reversibly.</p>
+        <div className="metabar">
+          <span><b>SFT</b> · supervised</span>
+          <span><b>PEFT</b> · adapters</span>
+          <span><b>LoRA / QLoRA</b></span>
+          <span><b>Eval</b> · held-out</span>
+        </div>
+      </div>
+      <div><Fig cap="Full fine-tuning vs PEFT · toggle"><UpdateProportion/></Fig></div>
+    </div>
+  </>) },
+
+/* 02 — What fine-tuning is */
+{ kind:"concept", title:"What fine-tuning is", menu:"What it is",
+  note:"Formally θ′ = θ + Δθ. Theta is the original pretrained weights, delta-theta is the learned adjustment from new task-specific data, theta-prime is the adapted model. Fine-tuning changes weights, requires backpropagation, usually uses labeled data, and alters behavior persistently across all prompts.",
+  render:()=>(<>
+    <Eyebrow>Definition · 06</Eyebrow>
+    <h2 className="slide-title">Updating the weights themselves</h2>
+    <div className="two">
+      <div>
+        <p className="dek">Fine-tuning updates a pretrained model's parameters with task-specific data to modify behavior, improve performance, or adapt to a domain.</p>
+        <div className="card" style={{marginTop:6}}>
+          <div className="n">FORMALLY</div>
+          <p style={{fontFamily:"JetBrains Mono",fontSize:18,color:"var(--navy)",fontWeight:700}}>θ′ = θ + Δθ</p>
+          <p style={{marginTop:6}}><b>θ</b> original pretrained weights · <b>Δθ</b> learned adjustment · <b>θ′</b> adapted model.</p>
+        </div>
+      </div>
+      <div className="grid g2">
+        <Card icon="check" title="It changes weights" accent="var(--a1)">Requires training by backpropagation; usually uses labeled data; produces a new model variant.</Card>
+        <Card icon="route" title="Persistent shift" accent="var(--a2)">Alters behavior across all prompts — not just the one in front of it.</Card>
+      </div>
+    </div>
+  </>) },
+
+/* 03 — Distinct from prompting / RAG */
+{ kind:"concept", title:"Prompting vs RAG vs fine-tuning", menu:"Choice hierarchy",
+  note:"Start at the cheapest tier. Prompt engineering changes no weights and works for many tasks. RAG adds knowledge and reduces hallucination but still changes no weights — it only augments context. Fine-tuning changes behavior persistently at higher cost. Do not jump to fine-tuning if a cheaper tier solves the problem.",
+  render:()=>(<>
+    <Eyebrow>When to reach for it · 06</Eyebrow>
+    <h2 className="slide-title">Climb the cost ladder in order</h2>
+    <div className="grid g3">
+      <Card icon="chat" n="TIER 1 · CHEAPEST" title="Prompt engineering" accent="var(--a3)">No weight changes. Fastest, no infrastructure. Use when tasks are general-purpose and instructions suffice.</Card>
+      <Card icon="db" n="TIER 2" title="RAG" accent="var(--a2)">Adds knowledge, reduces hallucination from gaps. Still no weight changes — augments context only.</Card>
+      <Card icon="tune" n="TIER 3 · HIGHEST COST" title="Fine-tuning" accent="var(--a1)">Changes model behavior, persistent adaptation. Higher cost and complexity — justify before you reach.</Card>
+    </div>
+    <SoWhat>Fine-tuning is the last resort, not the first move. If prompting or RAG works, the cost of tuning is not justified.</SoWhat>
+  </>) },
+
+/* 04 — When tuning is justified */
+{ kind:"concept", title:"When fine-tuning is justified", menu:"Justified when",
+  note:"Fine-tuning earns its cost when behavioral inconsistency persists despite good prompts — brand voice drifts, tone varies, structured output fails too often. Also for domain adaptation like legal or medical language, for highly reliable structured output in classification and extraction pipelines, and when latency matters because a tuned model needs smaller prompts than large-prompt RAG.",
+  render:()=>(<>
+    <Eyebrow>The bar · 06</Eyebrow>
+    <h2 className="slide-title">Four signals it is worth the cost</h2>
+    <div className="grid g4">
+      <Card icon="scale" title="Behavior drifts" accent="var(--a1)">Brand voice wanders, tone varies, structured output fails too often despite clear prompts.</Card>
+      <Card icon="book" title="Domain depth" accent="var(--a2)">Legal reasoning, medical terminology, financial compliance language.</Card>
+      <Card icon="grid" title="Reliable structure" accent="var(--a3)">Classification, extraction, tool-invocation formatting that must be highly reliable.</Card>
+      <Card icon="bolt" title="Latency matters" accent="var(--a5)">A tuned model shrinks the prompt — cheaper, faster than large prompts plus RAG.</Card>
+    </div>
+  </>) },
+
+/* 05 — Supervised fine-tuning (diagram) */
+{ kind:"diagram", title:"Supervised fine-tuning", menu:"SFT workflow",
+  note:"Supervised fine-tuning trains on labeled input-output pairs. The objective is to minimize next-token prediction loss on the desired outputs — teaching the model 'for this type of input, respond like this.' Step through the four stages: base model, labeled data, training, tuned model.",
+  render:()=>(<>
+    <Eyebrow>SFT · 06</Eyebrow>
+    <h2 className="slide-title">Learning from labeled input → output pairs</h2>
+    <div className="two">
+      <div>
+        <p className="dek">SFT trains on labeled pairs to minimize next-token loss on desired outputs: "for this input, respond like this."</p>
+        <SoWhat>Works well for domain Q&A, classification, extraction, tone and style adaptation, and tool-invocation formatting.</SoWhat>
+      </div>
+      <Fig cap="Interactive · step through SFT"><SftStepper/></Fig>
+    </div>
+  </>) },
+
+/* 06 — Data quality */
+{ kind:"concept", title:"Data is the specification", menu:"Data quality",
+  note:"Quality matters more than quantity. The dataset is the specification — the model learns its patterns. Requirements: clean formatting, consistent structure, no conflicting examples, no hallucinated labels, balanced class distribution. Poor data quality causes behavior degradation. A few thousand high-quality examples can outperform 100k noisy ones.",
+  render:()=>(<>
+    <Eyebrow>Training data · 06</Eyebrow>
+    <h2 className="slide-title">Your dataset is the specification</h2>
+    <div className="two">
+      <div>
+        <p className="dek">Quality beats quantity. The model learns the patterns in your data — so the data defines the behavior you get.</p>
+        <div className="pillrow">
+          <Pill icon="check">Clean formatting</Pill>
+          <Pill icon="check">Consistent structure</Pill>
+          <Pill icon="check">No conflicting examples</Pill>
+          <Pill icon="check">No hallucinated labels</Pill>
+          <Pill icon="check">Balanced classes</Pill>
+        </div>
+      </div>
+      <div className="card accent" style={{"--accent":"var(--a1)"}}>
+        <div className="n">RULE OF THUMB</div>
+        <div className="stat"><Ticker to={1000} go={true} suffix="s" dp={0}/></div>
+        <div className="statlabel">A few thousand clean examples can outperform 100k noisy ones.</div>
+        <p style={{marginTop:12}}>Inconsistent data → inconsistent model. Biased data → amplified bias. Noisy data → degradation.</p>
+      </div>
+    </div>
+  </>) },
+
+/* 07 — Full vs PEFT */
+{ kind:"concept", title:"Full fine-tuning vs PEFT", menu:"Full vs PEFT",
+  note:"Full fine-tuning updates all parameters — high compute, high memory, risk of catastrophic forgetting. It is best suited to small models or research, rarely used for large enterprise models. PEFT is the modern standard: freeze the base, train small additional layers, lower compute and risk. It dominates production fine-tuning in 2026.",
+  render:()=>(<>
+    <Eyebrow>Two strategies · 06</Eyebrow>
+    <h2 className="slide-title">Update everything, or freeze and add</h2>
+    <div className="grid g2">
+      <div className="card accent" style={{"--accent":"var(--a4)"}}>
+        <div className="n">FULL FINE-TUNING</div>
+        <h3><Icon name="cpu" size={18} c="var(--navy)"/> Updates all parameters</h3>
+        <p>High compute and memory. Risk of catastrophic forgetting. Best for small models or research — rarely used for large enterprise models.</p>
+      </div>
+      <div className="card accent" style={{"--accent":"var(--a1)"}}>
+        <div className="n">PEFT · MODERN STANDARD</div>
+        <h3><Icon name="layers" size={18} c="var(--orange-600)"/> Freeze base, train adapters</h3>
+        <p>Train small additional layers. Lower compute, lower risk. Dominates production fine-tuning workflows in 2026.</p>
+      </div>
+    </div>
+    <SoWhat>Freezing the base preserves the pretrained intelligence — you adjust behavior instead of rebuilding it from scratch.</SoWhat>
+  </>) },
+
+/* 08 — Why freeze (risks of full) */
+{ kind:"concept", title:"Why freeze the base", menu:"Risks of full FT",
+  note:"Updating billions of parameters needs massive GPU memory and large datasets, is computationally expensive, and risks damaging general knowledge. Full fine-tuning carries three risks: catastrophic forgetting where general reasoning, safety alignment, and broad knowledge are lost; overfitting on a small domain dataset; and irreversible degradation with larger checkpoints that are hard to revert.",
+  render:()=>(<>
+    <Eyebrow>The case for adapters · 06</Eyebrow>
+    <h2 className="slide-title">Three risks of touching every weight</h2>
+    <div className="grid g3">
+      <Card icon="brain" title="Catastrophic forgetting" accent="var(--a1)">All weights shift — the model can lose general reasoning, safety alignment, and broad knowledge.</Card>
+      <Card icon="target" title="Overfitting" accent="var(--a2)">A small domain dataset over-specializes the entire model; generalization drops.</Card>
+      <Card icon="shield" title="Irreversible degradation" accent="var(--a5)">Once full weights change it is harder to revert, and checkpoints are large.</Card>
+    </div>
+    <SoWhat>PEFT reduces all three: base knowledge is frozen, changes are modular, adapters detach for easy rollback. If an adapter fails, the base stays intact.</SoWhat>
+  </>) },
+
+/* 09 — PEFT adapters / frozen expert */
+{ kind:"concept", title:"PEFT adds tiny modules", menu:"PEFT adapters",
+  note:"PEFT methods add small trainable modules injected into specific transformer components, keeping the original weights untouched. These include LoRA adapters, adapter layers, prefix embeddings, and gating vectors like IA3 — all tiny compared to the base. Think of the base as a frozen expert: instead of retraining, you attach adjustment knobs that slightly shift activations and bias outputs, while core knowledge stays intact.",
+  render:()=>(<>
+    <Eyebrow>Adjustment knobs · 06</Eyebrow>
+    <h2 className="slide-title">A frozen expert with adjustment knobs</h2>
+    <div className="two">
+      <div>
+        <p className="dek">PEFT injects small trainable modules into specific transformer components and keeps the original weights untouched.</p>
+        <div className="pillrow">
+          <Pill icon="layers">LoRA adapters</Pill>
+          <Pill icon="layers">Adapter layers</Pill>
+          <Pill icon="token">Prefix embeddings</Pill>
+          <Pill icon="tune">Gating vectors (IA3)</Pill>
+        </div>
+      </div>
+      <div className="card accent" style={{"--accent":"var(--a3)"}}>
+        <div className="n">THE MENTAL MODEL</div>
+        <h3><Icon name="brain" size={18} c="var(--teal)"/> Adjust behavior, not intelligence</h3>
+        <p>Attach knobs that slightly shift internal activations, modify attention patterns, and bias outputs toward desired behavior. The core knowledge remains intact — you are not rebuilding intelligence.</p>
+      </div>
+    </div>
+  </>) },
+
+/* 10 — LoRA fundamentals (diagram + math) */
+{ kind:"diagram", title:"LoRA rank explorer", menu:"LoRA explorer",
+  note:"LoRA — Low-Rank Adaptation — is the default fine-tuning method for most enterprise teams in 2026. Instead of modifying the full weight matrix W, we learn W′ = W + AB, where W is frozen and A and B are small trainable matrices. Move the rank slider: a rank-r adapter on a d×d weight stores 2·r·d parameters versus d² for full. At r=16, d=2048 that is 65,536 of 4,194,304, about 1.6 percent — derived live, not memorized.",
+  render:()=>(<>
+    <Eyebrow>LoRA · low-rank adaptation · 06</Eyebrow>
+    <h2 className="slide-title">Adapt a model without rewriting its weights</h2>
+    <div className="two">
+      <div>
+        <p className="dek">LoRA freezes W and learns a low-rank update: <span className="mono" style={{color:"var(--navy)",fontWeight:700}}>W′ = W + AB</span>. Only the small matrices A and B train.</p>
+        <SoWhat>A rank-r adapter on a d×d weight stores 2·r·d params instead of d². Move the slider to see trainable share and savings update live.</SoWhat>
+      </div>
+      <Fig cap="Interactive · drag the rank slider"><LoraExplorer/></Fig>
+    </div>
+  </>) },
+
+/* 11 — Why LoRA works + advantages */
+{ kind:"concept", title:"Why LoRA works", menu:"Why LoRA works",
+  note:"Large pretrained models already hold rich general knowledge. Most domain adaptation does not require rewriting all weights — only small directional shifts, slight reweighting of activations, and modified attention patterns. LoRA captures those in low-rank form. Advantages: far lower GPU memory because only small matrices need gradients and optimizer state, and faster experimentation because fewer parameters mean quicker iteration.",
+  render:()=>(<>
+    <Eyebrow>Intuition + payoff · 06</Eyebrow>
+    <h2 className="slide-title">Small directional shifts, captured cheaply</h2>
+    <div className="two">
+      <div>
+        <p className="dek">Most adaptation only needs slight reweighting of activations and modified attention — adjustments that fit naturally in low-rank form.</p>
+      </div>
+      <div className="grid g2">
+        <Card icon="cpu" title="Lower GPU memory" accent="var(--a1)">Gradients only for small matrices, tiny optimizer state, frozen base — memory drops dramatically vs storing optimizer states for billions of params.</Card>
+        <Card icon="bolt" title="Faster experiments" accent="var(--a5)">Fewer trainable params and smaller footprint mean faster gradients — train faster, iterate more, tune hyperparameters easily.</Card>
+      </div>
+    </div>
+  </>) },
+
+/* 12 — QLoRA (diagram) */
+{ kind:"diagram", title:"QLoRA", menu:"QLoRA",
+  note:"QLoRA combines quantization with LoRA adapters. The base model is compressed from 16- or 32-bit precision to 4-bit, which cuts memory dramatically while staying frozen. LoRA adapters are then trained in higher precision, with gradients flowing through the quantized weights. Only the adapters update — so very large models can be fine-tuned on modest hardware, substantially reducing cost. Toggle FP16 to 4-bit to watch the footprint shrink.",
+  render:()=>(<>
+    <Eyebrow>QLoRA · quantize then adapt · 06</Eyebrow>
+    <h2 className="slide-title">Shrink the base, train the adapter</h2>
+    <div className="two">
+      <div>
+        <p className="dek">QLoRA quantizes the frozen base to 4-bit to slash memory, then trains higher-precision LoRA adapters with gradients flowing through the quantized weights.</p>
+        <SoWhat>Only the adapters update — so very large models fine-tune on modest hardware, substantially cutting cost.</SoWhat>
+      </div>
+      <Fig cap="Interactive · toggle FP16 → 4-bit"><QloraShrink/></Fig>
+    </div>
+  </>) },
+
+/* 13 — End-to-end workflow (diagram) */
+{ kind:"diagram", title:"Fine-tuning workflow", menu:"E2E workflow",
+  note:"The end-to-end workflow runs eight stages: select base model — the key strategic call, since a weak base cannot be fixed by tuning; prepare dataset; format examples; tokenization, which fine-tuning cannot fix; choose adaptation method, defaulting to PEFT; training configuration aiming for a controlled behavioral shift; evaluation comparing base vs tuned; and deployment with versioning, rollback, and drift monitoring. Click any node to expand it.",
+  render:()=>(<>
+    <Eyebrow>Eight stages · 06</Eyebrow>
+    <h2 className="slide-title">From base model to production artifact</h2>
+    <Fig cap="Interactive · click a stage on the rail"><E2EWorkflow/></Fig>
+  </>) },
+
+/* 14 — Training config */
+{ kind:"concept", title:"Training configuration", menu:"Training config",
+  note:"Training configuration controls how aggressively parameters update. The key factors: learning rate, batch size, number of epochs, rank for LoRA, and regularization. Too aggressive leads to overfitting and catastrophic forgetting; too weak yields no improvement. The goal is a controlled behavioral shift — strong enough to adapt, gentle enough to preserve general ability.",
+  render:()=>(<>
+    <Eyebrow>The control surface · 06</Eyebrow>
+    <h2 className="slide-title">Tune the dial: controlled behavioral shift</h2>
+    <div className="grid g3">
+      <Card icon="tune" n="THE KNOBS" title="Five factors" accent="var(--a2)">Learning rate, batch size, epochs, rank (LoRA), regularization.</Card>
+      <Card icon="bolt" n="TOO AGGRESSIVE" title="Over-correction" accent="var(--a1)">Overfitting and catastrophic forgetting — the model over-specializes or loses general ability.</Card>
+      <Card icon="compass" n="TOO WEAK" title="No change" accent="var(--a5)">No measurable improvement. The behavioral shift never takes hold.</Card>
+    </div>
+    <SoWhat>The goal is a controlled behavioral shift — strong enough to adapt the target task, gentle enough to preserve everything else.</SoWhat>
+  </>) },
+
+/* 15 — Evaluation gate (diagram) */
+{ kind:"diagram", title:"Evaluation gate", menu:"Evaluation",
+  note:"Evaluation determines whether adaptation helped or harmed. Compare base vs tuned on a held-out set across the target task, general tasks, safety behaviors, and hallucination rates. Fine-tuning can improve one metric while degrading another, so evaluation must be multi-dimensional. Toggle base, tuned, or compare — notice the target task jumps while general reasoning dips slightly. Scores are illustrative.",
+  render:()=>(<>
+    <Eyebrow>The gate · 06</Eyebrow>
+    <h2 className="slide-title">Compare tuned vs base on a held-out set</h2>
+    <div className="two">
+      <div>
+        <p className="dek">Did adaptation help or harm? Compare across target task, general reasoning, safety, and hallucination — never a single number.</p>
+        <SoWhat>Fine-tuning can lift one metric while dropping another. A win on the target task can hide a regression elsewhere.</SoWhat>
+      </div>
+      <Fig cap="Interactive · base / tuned / compare"><EvalGate/></Fig>
+    </div>
+  </>) },
+
+/* 16 — Evaluation discipline + recap */
+{ kind:"recap", title:"Evaluation discipline + recap", menu:"Recap",
+  note:"Validation datasets, separate from training, detect overfitting, memorization, and instability — if performance drops outside training data you have over-specialized. Generalization checks test new phrasing, edge cases, and out-of-distribution inputs. Hallucination comparison measures unsupported claims and fabricated details, base vs tuned. Regression testing protects against silent failure: ensure previously working tasks, safety, and structured output remain stable.",
+  render:()=>(<>
+    <Eyebrow>Discipline + recap · 06</Eyebrow>
+    <h2 className="slide-title">Guard against silent regression</h2>
+    <div className="grid g4">
+      <Card icon="eye" title="Validation set" accent="var(--a2)">Held out from training; detects overfitting, memorization, instability.</Card>
+      <Card icon="route" title="Generalization" accent="var(--a3)">New phrasing, edge cases, out-of-distribution inputs.</Card>
+      <Card icon="spark" title="Hallucination" accent="var(--a1)">Unsupported claims and fabricated details, base vs tuned.</Card>
+      <Card icon="shield" title="Regression tests" accent="var(--a5)">Old tasks, safety, structured-output compliance stay stable.</Card>
+    </div>
+    <SoWhat>Adapt with the cheapest tier that works, freeze the base with PEFT, and evaluate multi-dimensionally — fine-tuning can quietly degrade what it does not target.</SoWhat>
+  </>) }
+];
+
+/* ============ Deck engine ============ */
+function Deck(){
+  const [i,setI]=useState(()=>{const h=parseInt((location.hash||"").replace("#s",""));return isNaN(h)?0:Math.max(0,Math.min(h,SLIDES.length-1));});
+  const [notes,setNotes]=useState(false);
+  const [menu,setMenu]=useState(false);
+  const go=useCallback((n)=>{setI(p=>{const x=Math.max(0,Math.min(n,SLIDES.length-1));location.hash="s"+x;return x;});},[]);
+  const next=useCallback(()=>go(i+1),[i,go]); const prev=useCallback(()=>go(i-1),[i,go]);
+  useEffect(()=>{
+    const k=(e)=>{
+      if(e.key==="ArrowRight"||e.key==="PageDown"||e.key===" "){e.preventDefault();next();}
+      else if(e.key==="ArrowLeft"||e.key==="PageUp"){e.preventDefault();prev();}
+      else if(e.key==="Home")go(0); else if(e.key==="End")go(SLIDES.length-1);
+      else if(e.key==="n"||e.key==="N")setNotes(v=>!v);
+      else if(e.key==="o"||e.key==="O")setMenu(v=>!v);
+      else if(e.key==="Escape")setMenu(false);
+    };
+    window.addEventListener("keydown",k);return()=>window.removeEventListener("keydown",k);
+  },[next,prev,go]);
+  const tx=useRef(0);
+  const ts=(e)=>{tx.current=e.touches[0].clientX;};
+  const te=(e)=>{const dx=e.changedTouches[0].clientX-tx.current; if(Math.abs(dx)>50){dx<0?next():prev();}};
+  const s=SLIDES[i];
+  const pct=((i+1)/SLIDES.length)*100;
+  return (
+    <div className="stage" onTouchStart={ts} onTouchEnd={te}>
+      <div className="progress" style={{width:pct+"%"}}></div>
+      <div className="toprail">
+        <div className="brandtag"><span className="whale">◆</span>PROTECH · Generative AI</div>
+        <div className="counter"><b>{String(i+1).padStart(2,"0")}</b> / {String(SLIDES.length).padStart(2,"0")}</div>
+      </div>
+      <div className="navhalf l" onClick={prev}></div>
+      <div className="navhalf r" onClick={next}></div>
+      <div className="slidewrap">
+        <div className="slide" key={i}>{s.render(i===i)}</div>
+      </div>
+      <div className={"notebar"+(notes?" on":"")}><div className="nl">Speaker note · slide {i+1}</div>{s.note||"—"}</div>
+      <div className={"overlay"+(menu?" on":"")} onClick={()=>setMenu(false)}>
+        <h4>Jump to slide · press O to close</h4>
+        <div className="jumpgrid">{SLIDES.map((sl,n)=>(
+          <div className="jump" key={n} onClick={(e)=>{e.stopPropagation();go(n);setMenu(false);}}>
+            <div className="ji">{String(n+1).padStart(2,"0")}</div><div className="jt">{sl.menu||sl.title||sl.kind}</div>
+          </div>))}</div>
+      </div>
+      <div className="hint">◀ ▶ navigate · <kbd>N</kbd> notes · <kbd>O</kbd> menu</div>
+    </div>
+  );
+}
+ReactDOM.createRoot(document.getElementById("root")).render(<Deck/>);
+</script>
+</body>
+</html>

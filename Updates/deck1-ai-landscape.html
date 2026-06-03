@@ -1,0 +1,735 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>1 · The AI Landscape · Protech GenAI</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,700;1,9..40,400&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  /* Protech — navy + signal orange (Palette A) */
+  --navy:#14304A; --navy-700:#0E2336; --navy-900:#091824;
+  --orange:#EE7124; --orange-600:#D85F16;
+  --steel:#2E6193; --teal:#1FA0A6; --amber:#E0A33E;
+  --paper:#F6F2EB; --paper-2:#FBF8F2; --card:#FFFFFF;
+  --ink:#14202B; --muted:#566270; --hair:#E4DCCE; --hair-2:#D9D0BF;
+  /* rotating accents */
+  --a1:#EE7124; --a2:#2E6193; --a3:#1FA0A6; --a4:#14304A; --a5:#E0A33E;
+  --spring:cubic-bezier(.34,1.56,.64,1);
+  --long:cubic-bezier(.16,1,.3,1);
+  --maxw:1180px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;background:var(--navy-900);color:var(--ink);font-family:"DM Sans",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+.disp{font-family:"Bricolage Grotesque",system-ui,sans-serif;font-weight:800;letter-spacing:-.02em;line-height:1.02}
+.mono{font-family:"JetBrains Mono",ui-monospace,monospace}
+a{color:inherit}
+#root{min-height:100vh}
+/* ===== Deck stage ===== */
+.stage{position:fixed;inset:0;background:var(--paper);overflow:hidden}
+.progress{position:fixed;top:0;left:0;height:3px;background:var(--orange);z-index:60;transition:width .35s var(--long)}
+.toprail{position:fixed;top:0;left:0;right:0;height:46px;display:flex;align-items:center;justify-content:space-between;padding:0 20px;z-index:55;pointer-events:none}
+.brandtag{display:flex;align-items:center;gap:9px;font-weight:700;font-size:13px;color:var(--navy);letter-spacing:.02em}
+.brandtag .whale{color:var(--orange)}
+.counter{font-size:12px;color:var(--muted);font-weight:500}
+.counter b{color:var(--navy)}
+/* slide */
+.slidewrap{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:64px 40px 70px}
+.slide{width:100%;max-width:var(--maxw);opacity:0;transform:translateY(14px);animation:rise .5s var(--long) forwards}
+@keyframes rise{to{opacity:1;transform:none}}
+.eyebrow{display:inline-flex;align-items:center;gap:8px;font-family:"JetBrains Mono",monospace;font-size:12px;font-weight:500;letter-spacing:.14em;text-transform:uppercase;color:var(--orange-600);margin:0 0 16px}
+.eyebrow .dot{width:6px;height:6px;border-radius:50%;background:var(--orange)}
+.slide-title{font-size:clamp(30px,4.6vw,58px);color:var(--navy);margin:0 0 18px}
+.dek{font-size:clamp(17px,1.7vw,22px);color:var(--ink);max-width:64ch;line-height:1.5;margin:0 0 14px}
+.lede{font-size:clamp(15px,1.4vw,18px);color:var(--muted);max-width:70ch;line-height:1.6}
+.kicker{font-size:13px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--steel);margin:0 0 10px}
+.muted{color:var(--muted)}
+/* title slide */
+.t-hero{display:grid;grid-template-columns:1.15fr .85fr;gap:40px;align-items:center}
+@media(max-width:880px){.t-hero{grid-template-columns:1fr}}
+.t-hero h1{font-size:clamp(38px,6vw,82px);color:var(--navy);margin:.1em 0 .25em}
+.t-hero .sub{font-size:clamp(17px,2vw,24px);color:var(--ink);max-width:30ch}
+.metabar{display:flex;flex-wrap:wrap;gap:10px 22px;margin-top:26px;font-size:13px;color:var(--muted)}
+.metabar b{color:var(--navy)}
+/* so-what callout */
+.sowhat{display:flex;gap:14px;align-items:flex-start;background:var(--navy);color:var(--paper-2);border-radius:16px;padding:20px 24px;max-width:62ch;margin-top:8px}
+.sowhat .lab{font-family:"JetBrains Mono",monospace;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--amber);margin-bottom:6px}
+.sowhat p{margin:0;font-size:17px;line-height:1.5}
+/* pills */
+.pillrow{display:flex;flex-wrap:wrap;gap:9px;margin-top:18px}
+.pill{display:inline-flex;align-items:center;gap:7px;font-size:13px;font-weight:600;color:var(--navy);background:var(--card);border:1px solid var(--hair-2);border-radius:999px;padding:7px 14px}
+.pill .ic{color:var(--orange-600)}
+.lab-chip{display:inline-flex;align-items:center;gap:8px;font-family:"JetBrains Mono",monospace;font-size:12px;font-weight:500;letter-spacing:.06em;text-transform:uppercase;color:#fff;background:var(--orange);border-radius:8px;padding:7px 13px}
+/* cards / grids */
+.grid{display:grid;gap:16px}
+.g2{grid-template-columns:repeat(2,1fr)}.g3{grid-template-columns:repeat(3,1fr)}.g4{grid-template-columns:repeat(4,1fr)}
+@media(max-width:880px){.g2,.g3,.g4{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--hair);border-radius:16px;padding:20px 22px}
+.card h3{font-family:"Bricolage Grotesque",sans-serif;font-weight:700;font-size:19px;color:var(--navy);margin:0 0 8px;letter-spacing:-.01em}
+.card p{margin:0;color:var(--ink);font-size:15px;line-height:1.55}
+.card .n{font-family:"JetBrains Mono",monospace;font-size:12px;color:var(--orange-600);font-weight:500}
+.card.accent{border-top:3px solid var(--accent,var(--orange))}
+.stat{font-family:"Bricolage Grotesque",sans-serif;font-weight:800;font-size:clamp(34px,4vw,52px);color:var(--navy);line-height:1}
+.stat .u{font-size:.4em;color:var(--muted);font-weight:700;margin-left:6px}
+.statlabel{font-size:13px;color:var(--muted);margin-top:6px}
+/* figure / diagram frame */
+.figure{background:var(--card);border:1px solid var(--hair);border-radius:18px;padding:8px;overflow:hidden}
+.figure .cap{font-size:13px;color:var(--muted);padding:8px 14px 6px;font-family:"JetBrains Mono",monospace;letter-spacing:.04em}
+.two{display:grid;grid-template-columns:.92fr 1.08fr;gap:30px;align-items:center}
+@media(max-width:880px){.two{grid-template-columns:1fr;gap:18px}}
+/* notes + overlay */
+.notebar{position:fixed;left:0;right:0;bottom:0;background:var(--navy-900);color:#cfe0ee;font-size:14px;line-height:1.5;padding:14px 22px;z-index:58;transform:translateY(100%);transition:transform .3s var(--long);border-top:2px solid var(--orange)}
+.notebar.on{transform:none}
+.notebar .nl{font-family:"JetBrains Mono",monospace;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--amber);margin-bottom:5px}
+.overlay{position:fixed;inset:0;background:rgba(9,24,36,.82);z-index:70;display:none;padding:40px;overflow:auto}
+.overlay.on{display:block}
+.overlay h4{color:var(--paper);font-family:"Bricolage Grotesque";font-size:14px;letter-spacing:.1em;text-transform:uppercase;margin:0 0 16px}
+.jumpgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px;max-width:980px;margin:0 auto}
+.jump{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14);border-radius:10px;padding:11px 14px;cursor:pointer;color:var(--paper);transition:.15s}
+.jump:hover{background:var(--orange);border-color:var(--orange)}
+.jump .ji{font-family:"JetBrains Mono",monospace;font-size:11px;color:var(--amber)}
+.jump:hover .ji{color:#fff}
+.jump .jt{font-size:14px;font-weight:600;margin-top:2px}
+/* hint */
+.hint{position:fixed;bottom:14px;left:50%;transform:translateX(-50%);font-size:11px;color:var(--muted);z-index:56;font-family:"JetBrains Mono",monospace;letter-spacing:.06em;opacity:.7}
+.navhalf{position:fixed;top:46px;bottom:0;width:18%;z-index:40;cursor:pointer}
+.navhalf.l{left:0}.navhalf.r{right:0}
+@media(max-width:880px){.navhalf{display:none}}
+kbd{font-family:"JetBrains Mono",monospace;font-size:.85em;background:var(--card);border:1px solid var(--hair-2);border-bottom-width:2px;border-radius:5px;padding:1px 6px;color:var(--navy)}
+@media (prefers-reduced-motion: reduce){*{animation-duration:.001ms!important;transition-duration:.001ms!important}}
+/* ===== diagram-local styles ===== */
+.dgwrap{padding:18px 20px 22px}
+.dg-ctrl{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px}
+.dg-btn{font-family:"JetBrains Mono",monospace;font-size:12px;font-weight:500;letter-spacing:.04em;color:var(--navy);background:var(--paper-2);border:1px solid var(--hair-2);border-radius:8px;padding:7px 13px;cursor:pointer;transition:.18s var(--long)}
+.dg-btn:hover{border-color:var(--orange)}
+.dg-btn.on{background:var(--navy);color:#fff;border-color:var(--navy)}
+.dg-slider{width:100%;accent-color:var(--orange);height:26px}
+.dg-note{font-size:14px;line-height:1.5;color:var(--ink);min-height:48px;margin-top:12px}
+.dg-note b{color:var(--navy)}
+.dg-svg{display:block;width:100%;height:auto}
+.dg-quad{cursor:pointer;transition:.2s var(--long)}
+.dg-tree-node{cursor:pointer}
+.dg-legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:12px;color:var(--muted);margin-top:10px}
+.dg-legend span{display:inline-flex;align-items:center;gap:6px}
+.dg-dot{width:9px;height:9px;border-radius:50%;display:inline-block}
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script crossorigin src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
+<script crossorigin src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.23.5/babel.min.js"></script>
+<script type="text/babel" data-presets="react">
+const {useState,useEffect,useRef,useCallback} = React;
+
+/* ============ Protech icon set (hand-drawn line icons) ============ */
+function Icon({name,size=20,c="currentColor",sw=1.7}){
+  const p={width:size,height:size,viewBox:"0 0 24 24",fill:"none",stroke:c,strokeWidth:sw,strokeLinecap:"round",strokeLinejoin:"round"};
+  const paths={
+    brain:<><path d="M9 4a3 3 0 0 0-3 3 3 3 0 0 0-1 5.8A3 3 0 0 0 8 18a3 3 0 0 0 4 1 3 3 0 0 0 4-1 3 3 0 0 0 3-5.2A3 3 0 0 0 18 7a3 3 0 0 0-3-3 3 3 0 0 0-3 1 3 3 0 0 0-3-1Z"/><path d="M12 5v14"/></>,
+    layers:<><path d="M12 3 3 8l9 5 9-5-9-5Z"/><path d="m3 13 9 5 9-5"/></>,
+    flow:<><circle cx="5" cy="6" r="2"/><circle cx="19" cy="6" r="2"/><circle cx="12" cy="18" r="2"/><path d="M7 6h10M6 8l5 8M18 8l-5 8"/></>,
+    spark:<><path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5 18 18M18 6l-2.5 2.5M8.5 15.5 6 18"/><circle cx="12" cy="12" r="2.5"/></>,
+    token:<><rect x="3" y="9" width="4" height="6" rx="1"/><rect x="10" y="9" width="4" height="6" rx="1"/><rect x="17" y="9" width="4" height="6" rx="1"/></>,
+    target:<><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r="1"/></>,
+    db:<><ellipse cx="12" cy="6" rx="7" ry="3"/><path d="M5 6v12c0 1.7 3.1 3 7 3s7-1.3 7-3V6"/><path d="M5 12c0 1.7 3.1 3 7 3s7-1.3 7-3"/></>,
+    agent:<><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/><path d="M9 8h6"/></>,
+    tune:<><path d="M4 6h10M18 6h2M4 12h2M10 12h10M4 18h6M14 18h6"/><circle cx="16" cy="6" r="2"/><circle cx="8" cy="12" r="2"/><circle cx="12" cy="18" r="2"/></>,
+    image:<><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8.5" cy="9.5" r="1.6"/><path d="m4 17 5-5 4 4 3-3 4 4"/></>,
+    book:<><path d="M4 4h7a2 2 0 0 1 2 2v14a2 2 0 0 0-2-2H4Z"/><path d="M20 4h-7a2 2 0 0 0-2 2v14a2 2 0 0 1 2-2h7Z"/></>,
+    bolt:<><path d="M13 2 4 14h7l-1 8 9-12h-7l1-8Z"/></>,
+    shield:<><path d="M12 3 5 6v6c0 4 3 6.5 7 9 4-2.5 7-5 7-9V6l-7-3Z"/><path d="m9 12 2 2 4-4"/></>,
+    eye:<><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></>,
+    code:<><path d="m8 8-4 4 4 4M16 8l4 4-4 4M13 6l-2 12"/></>,
+    cpu:<><rect x="6" y="6" width="12" height="12" rx="2"/><path d="M9 2v3M15 2v3M9 19v3M15 19v3M2 9h3M2 15h3M19 9h3M19 15h3"/></>,
+    grid:<><rect x="4" y="4" width="7" height="7" rx="1"/><rect x="13" y="4" width="7" height="7" rx="1"/><rect x="4" y="13" width="7" height="7" rx="1"/><rect x="13" y="13" width="7" height="7" rx="1"/></>,
+    route:<><circle cx="6" cy="18" r="2"/><circle cx="18" cy="6" r="2"/><path d="M6 16V9a3 3 0 0 1 3-3h6"/><path d="m13 4 2 2-2 2"/></>,
+    chat:<><path d="M4 5h16v11H9l-4 4V5Z"/><path d="M8 10h8M8 13h5"/></>,
+    scale:<><path d="M12 3v18M5 8h14M7 21h10"/><path d="m5 8-2 5a3 3 0 0 0 6 0L7 8M19 8l-2 5a3 3 0 0 0 6 0l-2-5"/></>,
+    compass:<><circle cx="12" cy="12" r="9"/><path d="m15 9-2 5-4 1 2-5 4-1Z"/></>,
+    check:<><path d="m5 12 5 5 9-9"/></>
+  };
+  return <svg {...p} aria-hidden="true">{paths[name]||paths.spark}</svg>;
+}
+
+/* ============ Number ticker ============ */
+function Ticker({to,dur=1100,suffix="",pre="",dp=0,go}){
+  const [v,setV]=useState(0);const raf=useRef();
+  useEffect(()=>{ if(!go){setV(0);return;}
+    if(window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches){setV(to);return;}
+    let s; const step=t=>{ if(!s)s=t; const p=Math.min((t-s)/dur,1); const e=1-Math.pow(1-p,3); setV(to*e); if(p<1)raf.current=requestAnimationFrame(step); };
+    raf.current=requestAnimationFrame(step); return()=>cancelAnimationFrame(raf.current);
+  },[go,to,dur]);
+  return <span>{pre}{v.toLocaleString(undefined,{minimumFractionDigits:dp,maximumFractionDigits:dp})}{suffix}</span>;
+}
+
+/* ============ Reusable layout helpers ============ */
+const Eyebrow=({children})=> <div className="eyebrow"><span className="dot"></span>{children}</div>;
+const SoWhat=({children,label="So what"})=> <div className="sowhat"><Icon name="bolt" size={26} c="var(--amber)"/><div><div className="lab">{label}</div><p>{children}</p></div></div>;
+const Pill=({icon,children})=> <span className="pill">{icon&&<span className="ic"><Icon name={icon} size={15}/></span>}{children}</span>;
+const Card=({icon,n,title,children,accent})=> <div className="card accent" style={accent?{"--accent":accent}:null}>{n&&<div className="n">{n}</div>}<h3>{icon&&<Icon name={icon} size={18} c={accent||"var(--orange-600)"}/>} {title}</h3><p>{children}</p></div>;
+const Fig=({cap,children})=> <div className="figure"><div style={{borderRadius:12,overflow:"hidden"}}>{children}</div>{cap&&<div className="cap">{cap}</div>}</div>;
+
+/* ====== SLIDES are injected per-deck ====== */
+
+/* ============================================================
+   DIAGRAM 1 — AGI ↔ ANI spectrum slider
+   ============================================================ */
+function SpectrumDiagram(){
+  const [t,setT]=useState(15);
+  const x=60+(t/100)*(560-60);
+  const stops=[
+    {p:8,lab:"Spam filter",sub:"single task"},
+    {p:30,lab:"Image classifier",sub:"single domain"},
+    {p:55,lab:"Chat assistant",sub:"broad text"},
+    {p:99,lab:"AGI",sub:"human-level breadth"}
+  ];
+  const desc = t<35 ? <span><b>Artificial narrow intelligence.</b> Built for one task, limited in scope. Everything in production today lives here.</span>
+    : t<78 ? <span><b>Broad but still narrow.</b> Capable across many text tasks, yet specialised — not human-level understanding.</span>
+    : <span><b>Artificial general intelligence.</b> Human-like breadth, learns any task, adapts without re-programming. Beyond any current capability.</span>;
+  return (
+    <div className="dgwrap">
+      <svg viewBox="0 0 620 200" className="dg-svg" role="img" aria-label="AGI to ANI spectrum">
+        <defs>
+          <linearGradient id="spg" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0" stopColor="var(--steel)"/><stop offset="1" stopColor="var(--orange)"/>
+          </linearGradient>
+        </defs>
+        <text x="60" y="34" fontFamily="JetBrains Mono" fontSize="13" fill="var(--steel)">Narrow · ANI</text>
+        <text x="560" y="34" textAnchor="end" fontFamily="JetBrains Mono" fontSize="13" fill="var(--orange-600)">General · AGI</text>
+        <rect x="60" y="92" width="500" height="10" rx="5" fill="var(--hair-2)"/>
+        <rect x="60" y="92" width={x-60} height="10" rx="5" fill="url(#spg)"/>
+        {stops.map((s,i)=>{const sx=60+(s.p/100)*500;const active=Math.abs(s.p-t)<14;return(
+          <g key={i}>
+            <line x1={sx} y1="86" x2={sx} y2="108" stroke="var(--hair-2)" strokeWidth="1.5"/>
+            <text x={sx} y="130" textAnchor="middle" fontFamily="DM Sans" fontSize="12.5" fontWeight={active?700:500} fill={active?"var(--navy)":"var(--muted)"}>{s.lab}</text>
+            <text x={sx} y="148" textAnchor="middle" fontFamily="JetBrains Mono" fontSize="10" fill="var(--muted)">{s.sub}</text>
+          </g>);})}
+        <g style={{transition:"transform .25s var(--long)"}} transform={"translate("+x+",97)"}>
+          <circle r="13" fill="var(--card)" stroke="var(--orange)" strokeWidth="3"/>
+          <circle r="4" fill="var(--orange)"/>
+        </g>
+      </svg>
+      <input className="dg-slider" type="range" min="0" max="100" value={t} aria-label="Capability breadth" onChange={e=>setT(+e.target.value)}/>
+      <div className="dg-note">{desc}</div>
+    </div>
+  );
+}
+
+/* ============================================================
+   DIAGRAM 2 — The Norvig matrix (interactive 2×2)
+   ============================================================ */
+function NorvigMatrix(){
+  const [sel,setSel]=useState(null);
+  const cells={
+    th:{t:"Think like a human",d:"Cognitive modelling — replicate the actual processes of human thought.",ex:["Cognitive architectures","Brain-inspired modelling"],col:"var(--steel)"},
+    tr:{t:"Think rationally",d:"Laws of thought — formal logic and inference that always reach correct conclusions.",ex:["Logic / theorem provers","Expert systems"],col:"var(--teal)"},
+    ah:{t:"Act like a human",d:"The Turing-test view — behave indistinguishably from a person.",ex:["Conversational agents","Turing-test bots"],col:"var(--amber)"},
+    ar:{t:"Act rationally",d:"The rational-agent view — do the right thing given goals. This is what modern AI actually does.",ex:["LLMs and ML systems","Autonomous agents"],col:"var(--orange)"}
+  };
+  const Cell=({k,x,y})=>{const c=cells[k];const on=sel===k;return(
+    <g className="dg-quad" onClick={()=>setSel(on?null:k)}>
+      <rect x={x} y={y} width="222" height="92" rx="12" fill={on?c.col:"var(--paper-2)"} stroke={on?c.col:"var(--hair-2)"} strokeWidth={on?2:1.4}/>
+      <text x={x+16} y={y+34} fontFamily="Bricolage Grotesque" fontWeight="700" fontSize="17" fill={on?"#fff":"var(--navy)"}>{c.t}</text>
+      <text x={x+16} y={y+58} fontFamily="JetBrains Mono" fontSize="11" fill={on?"rgba(255,255,255,.85)":"var(--muted)"}>{k==="ar"?"what we do today":"click to inspect"}</text>
+    </g>);};
+  const sc=sel?cells[sel]:null;
+  return(
+    <div className="dgwrap">
+      <svg viewBox="0 0 560 290" className="dg-svg" role="img" aria-label="Norvig matrix">
+        <text x="155" y="18" textAnchor="middle" fontFamily="JetBrains Mono" fontSize="11" letterSpacing="1.5" fill="var(--steel)">HUMAN</text>
+        <text x="421" y="18" textAnchor="middle" fontFamily="JetBrains Mono" fontSize="11" letterSpacing="1.5" fill="var(--orange-600)">RATIONAL</text>
+        <text x="22" y="78" fontFamily="JetBrains Mono" fontSize="11" letterSpacing="1.5" fill="var(--muted)" transform="rotate(-90 22 78)">THINKING</text>
+        <text x="22" y="190" fontFamily="JetBrains Mono" fontSize="11" letterSpacing="1.5" fill="var(--muted)" transform="rotate(-90 22 190)">ACTING</text>
+        <Cell k="th" x={44} y={30}/><Cell k="tr" x={310} y={30}/>
+        <Cell k="ah" x={44} y={142}/><Cell k="ar" x={310} y={142}/>
+      </svg>
+      <div className="dg-note">{sc
+        ? <span><b>{sc.t}.</b> {sc.d} <span className="muted">Examples: {sc.ex.join(" · ")}.</span></span>
+        : <span>Two axes: <b>think vs act</b> and <b>human vs rational</b>. The Human column is the goal of AGI — currently out of reach. The Rational column is what AI does today. <span className="muted">Click a quadrant.</span></span>}</div>
+    </div>
+  );
+}
+
+/* ============================================================
+   DIAGRAM 3 — AI timeline with winters (clickable)
+   ============================================================ */
+function AITimeline(){
+  const ev=[
+    {x:6,y:"1940s",lab:"Origins",ph:"boom",d:"AI emerges in the 1940s. Foundational ideas — neural networks proposed as early as 1947 — but hardware cannot run them."},
+    {x:24,y:"1950s–60s",lab:"First boom",ph:"boom",d:"First AI boom. Optimism and funding driven by early symbolic AI and the perceptron (1962)."},
+    {x:40,y:"1970s",lab:"First winter",ph:"winter",d:"First AI winter. Minsky's 1969 paper showed perceptrons cannot solve XOR; interest and funding collapsed."},
+    {x:58,y:"1980s",lab:"Second boom",ph:"boom",d:"Second boom. Expert systems and the 1986 revival of backpropagation renew investment."},
+    {x:74,y:"1990s",lab:"Second winter",ph:"winter",d:"Second AI winter. Methods like SVMs outperformed neural nets, which were still limited by processing power."},
+    {x:94,y:"2010s+",lab:"Deep boom",ph:"boom",d:"Third and current boom. Compute and data finally catch up — huge revival driving deep learning, LLMs and generative AI."}
+  ];
+  const [s,setS]=useState(2);
+  const px=x=>40+(x/100)*(560-40);
+  const py=ph=>ph==="winter"?150:78;
+  return(
+    <div className="dgwrap">
+      <svg viewBox="0 0 600 210" className="dg-svg" role="img" aria-label="AI timeline of booms and winters">
+        <line x1="40" y1="114" x2="560" y2="114" stroke="var(--hair-2)" strokeWidth="1.4" strokeDasharray="4 5"/>
+        <text x="40" y="200" fontFamily="JetBrains Mono" fontSize="10" fill="var(--orange-600)">▲ boom</text>
+        <text x="40" y="190" fontFamily="JetBrains Mono" fontSize="10" fill="var(--steel)">▼ winter</text>
+        <polyline fill="none" stroke="var(--navy)" strokeWidth="2" strokeLinejoin="round"
+          points={ev.map(e=>px(e.x)+","+py(e.ph)).join(" ")}/>
+        {ev.map((e,i)=>{const on=s===i;return(
+          <g key={i} className="dg-tree-node" onClick={()=>setS(i)}>
+            <circle cx={px(e.x)} cy={py(e.ph)} r={on?9:6} fill={on?(e.ph==="winter"?"var(--steel)":"var(--orange)"):"var(--card)"} stroke={e.ph==="winter"?"var(--steel)":"var(--orange)"} strokeWidth="2.5" style={{transition:"r .2s var(--long)"}}/>
+            <text x={px(e.x)} y={e.ph==="winter"?172:60} textAnchor="middle" fontFamily="DM Sans" fontSize="11.5" fontWeight={on?700:500} fill={on?"var(--navy)":"var(--muted)"}>{e.y}</text>
+          </g>);})}
+      </svg>
+      <div className="dg-note"><b>{ev[s].lab}.</b> {ev[s].d}</div>
+    </div>
+  );
+}
+
+/* ============================================================
+   DIAGRAM 4 — ML typology tree (expandable)
+   ============================================================ */
+function MLTypology(){
+  const branches=[
+    {k:"sup",lab:"Supervised",col:"var(--orange)",sub:["Labelled data","Classification & regression","E.g. spam detection, tumour detection"]},
+    {k:"uns",lab:"Unsupervised",col:"var(--steel)",sub:["No labels","Finds structure & clusters","Pattern discovery"]},
+    {k:"rl",lab:"Reinforcement",col:"var(--teal)",sub:["Learns by reward","Trial and error","Sequential decisions"]},
+    {k:"semi",lab:"Semi-supervised",col:"var(--amber)",sub:["Later addition","Mix of labelled + unlabelled","Came out of deep learning"]}
+  ];
+  const [open,setOpen]=useState("sup");
+  return(
+    <div className="dgwrap">
+      <div className="dg-ctrl">
+        {branches.map(b=>(
+          <button key={b.k} className={"dg-btn"+(open===b.k?" on":"")} onClick={()=>setOpen(b.k)}>{b.lab}</button>
+        ))}
+      </div>
+      <svg viewBox="0 0 600 180" className="dg-svg" role="img" aria-label="Machine learning typology">
+        <rect x="232" y="14" width="136" height="40" rx="10" fill="var(--navy)"/>
+        <text x="300" y="39" textAnchor="middle" fontFamily="Bricolage Grotesque" fontWeight="700" fontSize="15" fill="#fff">Classical ML</text>
+        {branches.map((b,i)=>{const bx=66+i*156;const on=open===b.k;return(
+          <g key={b.k} className="dg-tree-node" onClick={()=>setOpen(b.k)}>
+            <path d={"M300 54 C300 90,"+bx+" 70,"+bx+" 96"} fill="none" stroke={on?b.col:"var(--hair-2)"} strokeWidth={on?2.4:1.4}/>
+            <rect x={bx-58} y="96" width="116" height="38" rx="9" fill={on?b.col:"var(--paper-2)"} stroke={on?b.col:"var(--hair-2)"} strokeWidth="1.4"/>
+            <text x={bx} y="120" textAnchor="middle" fontFamily="DM Sans" fontSize="12.5" fontWeight="700" fill={on?"#fff":"var(--navy)"}>{b.lab}</text>
+          </g>);})}
+      </svg>
+      <div className="dg-note">
+        {(()=>{const b=branches.find(x=>x.k===open);return <span><b>{b.lab} learning.</b> {b.sub.join(" · ")}.</span>;})()}
+      </div>
+    </div>
+  );
+}
+
+/* ============================================================
+   DIAGRAM 5 — Neural-net family toggle (schematic swap)
+   ============================================================ */
+function NeuralFamily(){
+  const [k,setK]=useState("ff");
+  const Node=({x,y,c="var(--steel)"})=> <circle cx={x} cy={y} r="9" fill="var(--card)" stroke={c} strokeWidth="2.2"/>;
+  const ff=(
+    <g>
+      {[60,120,180].map(y=><Node key={"a"+y} x={90} y={y} c="var(--orange)"/>)}
+      {[40,90,140,200].map(y=><Node key={"b"+y} x={230} y={y}/>)}
+      {[40,90,140,200].map(y=><Node key={"c"+y} x={370} y={y}/>)}
+      {[90,150].map(y=><Node key={"d"+y} x={510} y={y} c="var(--teal)"/>)}
+      {[60,120,180].flatMap(a=>[40,90,140,200].map(b=>(
+        <line key={"l1"+a+b} x1="99" y1={a} x2="221" y2={b} stroke="var(--hair-2)" strokeWidth="1"/>)))}
+      {[40,90,140,200].flatMap(a=>[40,90,140,200].map(b=>(
+        <line key={"l2"+a+b} x1="239" y1={a} x2="361" y2={b} stroke="var(--hair-2)" strokeWidth="1"/>)))}
+      {[40,90,140,200].flatMap(a=>[90,150].map(b=>(
+        <line key={"l3"+a+b} x1="379" y1={a} x2="501" y2={b} stroke="var(--hair-2)" strokeWidth="1"/>)))}
+    </g>
+  );
+  const cnn=(
+    <g>
+      <rect x="60" y="50" width="90" height="120" rx="8" fill="none" stroke="var(--orange)" strokeWidth="2"/>
+      {[0,1,2].flatMap(r=>[0,1,2].map(c=><rect key={r+"-"+c} x={75+c*22} y={66+r*32} width="18" height="26" rx="3" fill="var(--paper-2)" stroke="var(--hair-2)"/>))}
+      <rect x="93" y="82" width="40" height="40" rx="4" fill="none" stroke="var(--teal)" strokeWidth="2.4" strokeDasharray="4 3"/>
+      <path d="M150 110 L210 110" stroke="var(--navy)" strokeWidth="2" markerEnd="url(#arr5)"/>
+      {[60,110,160].map(y=><rect key={"f"+y} x={220} y={y-16} width="70" height="32" rx="6" fill="var(--paper-2)" stroke="var(--steel)" strokeWidth="1.6"/>)}
+      <path d="M295 110 L350 110" stroke="var(--navy)" strokeWidth="2" markerEnd="url(#arr5)"/>
+      {[90,140].map(y=><Node key={"o"+y} x={400} y={y} c="var(--teal)"/>)}
+      <text x="105" y="190" textAnchor="middle" fontFamily="JetBrains Mono" fontSize="10" fill="var(--muted)">image · sliding filter</text>
+      <text x="255" y="190" textAnchor="middle" fontFamily="JetBrains Mono" fontSize="10" fill="var(--muted)">feature maps</text>
+    </g>
+  );
+  const rnn=(
+    <g>
+      {[0,1,2,3].map(i=>{const x=110+i*120;return(
+        <g key={i}>
+          <rect x={x-32} y="86" width="64" height="56" rx="10" fill="var(--paper-2)" stroke="var(--steel)" strokeWidth="1.8"/>
+          <text x={x} y="120" textAnchor="middle" fontFamily="JetBrains Mono" fontSize="12" fill="var(--navy)">h{i}</text>
+          {i<3 && <path d={"M"+(x+32)+" 114 L"+(x+88)+" 114"} stroke="var(--orange)" strokeWidth="2.2" markerEnd="url(#arr5)"/>}
+          <Node x={x} y={48} c="var(--orange)"/>
+          <line x1={x} y1="57" x2={x} y2="86" stroke="var(--hair-2)" strokeWidth="1.2"/>
+          <path d={"M"+x+" 142 C"+(x-26)+" 178,"+(x+26)+" 178,"+x+" 142"} fill="none" stroke="var(--teal)" strokeWidth="2" strokeDasharray="4 3" markerEnd="url(#arr5)"/>
+        </g>);})}
+      <text x="300" y="195" textAnchor="middle" fontFamily="JetBrains Mono" fontSize="10" fill="var(--muted)">feedback loop carries context forward</text>
+    </g>
+  );
+  const meta={
+    ff:{lab:"Feed-forward",d:"Layers of neurons, each connected to the previous layer. Information flows one way — input, hidden, output. No feedback loop, so deep learning and error correction are hard."},
+    cnn:{lab:"Convolutional",d:"Built for images. A small filter (kernel) slides across the input, detecting local features section by section. These led to generative-AI image processing."},
+    rnn:{lab:"Recurrent",d:"Adds memory via a feedback loop, feeding previous information back in to remember context. LSTM refined this with a module that can forget older information."}
+  };
+  return(
+    <div className="dgwrap">
+      <div className="dg-ctrl">
+        {Object.keys(meta).map(key=>(
+          <button key={key} className={"dg-btn"+(k===key?" on":"")} onClick={()=>setK(key)}>{meta[key].lab}</button>
+        ))}
+      </div>
+      <svg viewBox="0 0 600 210" className="dg-svg" role="img" aria-label="Neural network families">
+        <defs><marker id="arr5" markerWidth="7" markerHeight="7" refX="5" refY="3" orient="auto"><path d="M0 0L6 3L0 6Z" fill="var(--navy)"/></marker></defs>
+        {k==="ff"&&ff}{k==="cnn"&&cnn}{k==="rnn"&&rnn}
+      </svg>
+      <div className="dg-note"><b>{meta[k].lab} networks.</b> {meta[k].d}</div>
+    </div>
+  );
+}
+
+/* ============================================================
+   DIAGRAM 6 — GenAI ecosystem / frontier-labs map (nodes)
+   ============================================================ */
+function EcosystemMap(){
+  const [layer,setLayer]=useState("frontier");
+  const layers={
+    frontier:{lab:"Frontier labs",col:"var(--orange)",nodes:["OpenAI","Anthropic","Google DeepMind","Meta AI","Mistral"],
+      d:"Train state-of-the-art foundation models at massive scale. Enormous capital and specialised infrastructure — only a few organisations can afford it. They set the pace of AI capability."},
+    cloud:{lab:"Cloud & providers",col:"var(--steel)",nodes:["Microsoft Azure","Amazon Bedrock","OpenAI API","Google Cloud"],
+      d:"Compute and distribution. Embed models into enterprise stacks — Office, Copilot, Bedrock — and host models as a cloud service. The distribution layer of the ecosystem."},
+    open:{lab:"Open-source",col:"var(--teal)",nodes:["Hugging Face","LLaMA family","Stable Diffusion","Falcon · Mistral"],
+      d:"Democratisation and rapid innovation. Hugging Face is the GitHub of AI models; LLaMA and Stable Diffusion spawned thousands of derivatives and brought generative AI to the masses."}
+  };
+  const L=layers[layer];
+  const cx=300,cy=92,R=72;
+  return(
+    <div className="dgwrap">
+      <div className="dg-ctrl">
+        {Object.keys(layers).map(key=>(
+          <button key={key} className={"dg-btn"+(layer===key?" on":"")} onClick={()=>setLayer(key)}>{layers[key].lab}</button>
+        ))}
+      </div>
+      <svg viewBox="0 0 600 200" className="dg-svg" role="img" aria-label="Generative AI ecosystem map">
+        {L.nodes.map((n,i)=>{const ang=-Math.PI/2 + (i-(L.nodes.length-1)/2)*(Math.PI/3.2);
+          const nx=cx+Math.cos(ang)*(R+92),ny=cy+Math.sin(ang)*(R+26)+8;return(
+          <g key={n}>
+            <line x1={cx} y1={cy} x2={nx} y2={ny} stroke={L.col} strokeWidth="1.6" opacity="0.5"/>
+            <g style={{transition:"opacity .3s var(--long)"}}>
+              <rect x={nx-66} y={ny-15} width="132" height="30" rx="9" fill="var(--paper-2)" stroke={L.col} strokeWidth="1.6"/>
+              <text x={nx} y={ny+4} textAnchor="middle" fontFamily="DM Sans" fontSize="12.5" fontWeight="600" fill="var(--navy)">{n}</text>
+            </g>
+          </g>);})}
+        <circle cx={cx} cy={cy} r={R-14} fill={L.col}/>
+        <text x={cx} y={cy-2} textAnchor="middle" fontFamily="Bricolage Grotesque" fontWeight="800" fontSize="15" fill="#fff">{L.lab}</text>
+        <text x={cx} y={cy+16} textAnchor="middle" fontFamily="JetBrains Mono" fontSize="9.5" fill="rgba(255,255,255,.85)">{L.nodes.length} players</text>
+      </svg>
+      <div className="dg-legend">
+        <span><span className="dg-dot" style={{background:"var(--orange)"}}></span>Labs build models</span>
+        <span><span className="dg-dot" style={{background:"var(--steel)"}}></span>Cloud distributes</span>
+        <span><span className="dg-dot" style={{background:"var(--teal)"}}></span>Open-source drives adoption</span>
+      </div>
+      <div className="dg-note">{L.d}</div>
+    </div>
+  );
+}
+
+/* ====================== SLIDES ====================== */
+const SLIDES=[
+  /* 01 — TITLE */
+  { kind:"title", title:"The AI Landscape", menu:"Title",
+    note:"Open the module. This is the first of the Protech Generative AI course. We map the whole territory — from classical machine learning through to today's frontier labs — so every later module has a shared vocabulary.",
+    render:()=>(<div className="t-hero">
+      <div>
+        <Eyebrow>Protech · Introduction to Generative AI</Eyebrow>
+        <div className="lab-chip"><Icon name="compass" size={15} c="#fff"/> Module 1</div>
+        <h1 className="disp">The AI Landscape</h1>
+        <p className="sub">A field guide to AI — from classical machine learning to transformers, foundation models, and the labs that build them.</p>
+        <div className="metabar">
+          <span><b>7</b> module topics</span><span><b>3</b> AI booms &amp; winters</span><span><b>2026</b> · Protech enterprise IT</span>
+        </div>
+      </div>
+      <Fig cap="Interactive · drag the slider"><SpectrumDiagram/></Fig>
+    </div>) },
+
+  /* 02 — AGENDA */
+  { kind:"agenda", title:"Module topics", menu:"Agenda",
+    note:"Walk the seven topics. Recent history, classical ML, neural nets and deep learning, transformers and LLMs, foundation models, the major industry players, and trends to watch. We move from foundations toward the frontier.",
+    render:()=>(<>
+      <Eyebrow>The AI landscape · 02</Eyebrow>
+      <h2 className="slide-title">What this module covers</h2>
+      <div className="grid g3">
+        <Card n="01" icon="book" title="Recent history of AI">Booms, winters, and the drivers that finally made modern AI possible.</Card>
+        <Card n="02" icon="tune" title="Classical machine learning" accent="var(--steel)">Statistical models trained on data — supervised, unsupervised, reinforcement.</Card>
+        <Card n="03" icon="brain" title="Neural nets &amp; deep learning" accent="var(--teal)">Feed-forward, convolutional, recurrent — and backpropagation.</Card>
+        <Card n="04" icon="layers" title="Transformers &amp; LLMs" accent="var(--amber)">Attention, self-attention, and large language models.</Card>
+        <Card n="05" icon="db" title="Foundation models">Large multi-modal models adapted to many downstream tasks.</Card>
+        <Card n="06" icon="grid" title="Players &amp; trends" accent="var(--orange-600)">Frontier labs, providers, open-source — and where it is heading.</Card>
+      </div>
+    </>) },
+
+  /* 03 — DEFINING AI */
+  { kind:"concept", title:"Defining AI", menu:"Defining AI",
+    note:"Set the framing: AI is a family of fields, not one thing. Machine learning — which includes LLMs and generative AI — is today's focus, but it sits alongside other branches like expert systems and evolutionary computing.",
+    render:()=>(<div className="two">
+      <div>
+        <Eyebrow>The AI landscape · 03</Eyebrow>
+        <h2 className="slide-title">AI is a family of fields</h2>
+        <p className="dek">The current focus is machine learning — which includes LLMs and generative AI. But other branches of AI are not machine learning at all.</p>
+        <div className="pillrow">
+          <Pill icon="cpu">Cognitive computing</Pill>
+          <Pill icon="flow">Artificial life · swarms</Pill>
+          <Pill icon="spark">Evolutionary computing</Pill>
+          <Pill icon="book">Expert systems</Pill>
+        </div>
+        <div style={{marginTop:18}}><SoWhat>When someone says "AI," ask which branch. Most enterprise value today flows from machine learning — but it is one room in a much larger house.</SoWhat></div>
+      </div>
+      <div className="grid">
+        <Card icon="tune" title="Machine learning (today's focus)" accent="var(--orange)">Models built from data using training algorithms. Includes LLMs and generative AI — the centre of gravity for current investment.</Card>
+        <Card icon="spark" title="Evolutionary computing" accent="var(--teal)">Algorithms modelled on natural selection. PostgreSQL even uses genetic computation to optimise queries. Good for constraint-based problems too costly to solve directly.</Card>
+        <Card icon="flow" title="Swarm intelligence" accent="var(--steel)">Intelligence emerges from many simple agents following local rules — decentralised, adaptive, fault-tolerant. Aligns with multi-agent AI.</Card>
+      </div>
+    </div>) },
+
+  /* 04 — AGI vs ANI */
+  { kind:"diagram", title:"AGI vs ANI", menu:"AGI vs ANI",
+    note:"Make the point that everything shipping today is narrow AI. ANI solves one task and is limited in scope. AGI — strong AI, human-level breadth that adapts without re-programming — is beyond any current capability. Drag the slider live.",
+    render:()=>(<><Eyebrow>The AI landscape · 04</Eyebrow>
+      <h2 className="slide-title">Everything shipping today is narrow</h2>
+      <div className="two"><div>
+        <p className="dek"><b>ANI</b> is built for specific tasks — specialised and limited in scope. <b>AGI</b> would understand and learn any intellectual task a human can, adapting without being explicitly programmed.</p>
+        <div className="pillrow"><Pill icon="target">Narrow · ANI</Pill><Pill icon="brain">General · AGI</Pill></div>
+        <div style={{marginTop:16}}><SoWhat>Treat "AI will replace everything" claims with skepticism — AGI does not yet exist. Today's systems are specialists doing one thing well.</SoWhat></div>
+      </div>
+      <Fig cap="Interactive · drag the slider"><SpectrumDiagram/></Fig></div></>) },
+
+  /* 05 — NORVIG MATRIX */
+  { kind:"diagram", title:"The Norvig matrix", menu:"Norvig matrix",
+    note:"Classify AI by its goals across two axes — think vs act, human vs rational. The Human column is the goal of AGI, currently unattainable because we do not understand human cognition well enough to simulate it. The Rational column is what AI does today. Click each quadrant.",
+    render:()=>(<><Eyebrow>The AI landscape · 05</Eyebrow>
+      <h2 className="slide-title">Four goals, two of them today</h2>
+      <div className="two"><div>
+        <p className="dek">The Norvig matrix sorts AI by its goals. The <b>Human</b> column — thinking and acting like people — is the goal of AGI, still out of reach. The <b>Rational</b> column is what we actually build.</p>
+        <p className="lede">Rational systems reach human-acceptable results, but not by human processes.</p>
+        <div style={{marginTop:16}}><SoWhat>We do not need to copy human cognition to be useful. Modern AI acts rationally — doing the right thing for the goal — which is enough for enterprise value.</SoWhat></div>
+      </div>
+      <Fig cap="Interactive · click a quadrant"><NorvigMatrix/></Fig></div></>) },
+
+  /* 06 — AI CYCLES / TIMELINE */
+  { kind:"diagram", title:"AI booms &amp; winters", menu:"Booms & winters",
+    note:"AI has been around since the 1940s. Three booms — each enabled by hardware, compute and funding — and each followed by a winter when companies could not deliver and funding dried up. Research continued through the winters. Click the line to walk the cycles.",
+    render:()=>(<><Eyebrow>The AI landscape · 06</Eyebrow>
+      <h2 className="slide-title">Three booms, two winters, one survivor</h2>
+      <div className="two"><div>
+        <p className="dek">AI dates to the 1940s. Three booms — driven by hardware, compute and investment — were each followed by a winter when promises went unmet and funding collapsed.</p>
+        <div className="pillrow"><Pill icon="bolt">Boom: compute + funding</Pill><Pill icon="shield">Winter: research survives</Pill></div>
+        <div style={{marginTop:16}}><SoWhat>The ideas outlived the hype every time. When this boom's froth clears, the durable techniques will remain — plan for the technology, not the cycle.</SoWhat></div>
+      </div>
+      <Fig cap="Interactive · click a point"><AITimeline/></Fig></div></>) },
+
+  /* 07 — DRIVERS */
+  { kind:"concept", title:"Two drivers of AI", menu:"Drivers",
+    note:"Why now? Two enablers had to arrive. Compute: many modern ideas — neural networks in 1947 — were unbuildable until hardware caught up; today resource usage is itself the hot issue. Mathematics: the tools to implement the ideas, gradient descent for ML and backpropagation for training neural nets.",
+    render:()=>(<>
+      <Eyebrow>The AI landscape · 07</Eyebrow>
+      <h2 className="slide-title">Why modern AI works now</h2>
+      <p className="lede" style={{marginBottom:22}}>Many ideas of modern AI are old — neural networks were proposed in 1947. Two things had to catch up before they could be built.</p>
+      <div className="grid g2">
+        <Card n="Driver 01" icon="cpu" title="Compute" accent="var(--orange)">Enough computing power to build the models and systems. The main enabler of modern LLM and generative-AI development — and now the hot issue, as resource usage threatens whether progress can be sustained.</Card>
+        <Card n="Driver 02" icon="scale" title="Mathematics" accent="var(--steel)">The mathematical tools to turn ideas into working models. Machine learning depends on gradient descent; training neural networks depends on the backpropagation algorithm.</Card>
+      </div>
+      <div className="pillrow"><Pill icon="cpu">Compute caught up</Pill><Pill icon="tune">Gradient descent</Pill><Pill icon="flow">Backpropagation</Pill></div>
+    </>) },
+
+  /* 08 — CLASSICAL ML */
+  { kind:"diagram", title:"Classical ML", menu:"Classical ML",
+    note:"Classical ML means statistical models built with training algorithms drawn from statistics and data analysis — gradient descent to converge on an answer, measures to test accuracy. Generally applied to one problem: spam detection, tumour detection. Three main types plus semi-supervised. Click the branches.",
+    render:()=>(<><Eyebrow>The AI landscape · 08</Eyebrow>
+      <h2 className="slide-title">Classical machine learning</h2>
+      <div className="two"><div>
+        <p className="dek">Statistical models built with training algorithms on large data sets — using gradient descent to converge, and measures to test accuracy. Usually applied to a single problem.</p>
+        <div className="pillrow"><Pill icon="chat">Spam detection</Pill><Pill icon="shield">Tumour detection</Pill></div>
+        <div style={{marginTop:16}}><SoWhat>Classical ML still wins when the problem is narrow. Small data, limited compute, far cheaper than neural nets — do not reach for an LLM when a trained classifier will do.</SoWhat></div>
+      </div>
+      <Fig cap="Interactive · click a branch"><MLTypology/></Fig></div></>) },
+
+  /* 09 — NEURAL NETWORKS INTRO */
+  { kind:"concept", title:"Neural networks", menu:"Neural networks",
+    note:"Artificial neural nets are the core of deep learning — powerful, scalable, able to classify billions of images. Inspired by neurons in the human brain; first theorised in the 1940s, first working models in the 1960s. They no longer try to simulate real neurons — they are just an architectural model.",
+    render:()=>(<div className="two">
+      <div>
+        <Eyebrow>The AI landscape · 09</Eyebrow>
+        <h2 className="slide-title">The core of deep learning</h2>
+        <p className="dek">Artificial neural networks are powerful and scalable — capable of complex problems like classifying billions of images. Inspired by neurons in the brain, but no longer trying to simulate them.</p>
+        <div className="pillrow"><Pill icon="brain">Inspired by neurons</Pill><Pill icon="layers">Architectural model</Pill></div>
+      </div>
+      <div className="grid">
+        <Card n="1940s" icon="book" title="Theory" accent="var(--steel)">Original theoretical formulation — McCulloch &amp; Pitts propose the neural model in 1943.</Card>
+        <Card n="1960s" icon="cpu" title="First working models" accent="var(--amber)">Very limited in power, could not simulate real neurons — but gave deep learning its architectural blueprint.</Card>
+        <Card n="2010s" icon="spark" title="The revival" accent="var(--orange)">Compute and data finally catch up; a huge revival turns neural nets into today's deep learning.</Card>
+      </div>
+    </div>) },
+
+  /* 10 — DEEP LEARNING TIMELINE */
+  { kind:"concept", title:"Deep learning history", menu:"DL milestones",
+    note:"The neural-net story maps onto the AI winters. 1943 McCulloch-Pitts model; 1962 Rosenblatt's perceptron; 1969 Minsky's paper killed interest by showing nets cannot solve XOR; 1970s first winter; 1986 Rumelhart's backpropagation; 1990s second winter as SVMs won; 2010s huge revival. Backpropagation is the basis for training: compute a result, compare to truth, tweak layers back to front.",
+    render:()=>(<>
+      <Eyebrow>The AI landscape · 10</Eyebrow>
+      <h2 className="slide-title">Backpropagation: train from the back forward</h2>
+      <div className="two"><div>
+        <p className="dek">Backpropagation is the basis for training neural nets: compute a result, compare it to the right answer, then tweak the last layer's inputs to get closer — and ripple that correction back to front through every layer.</p>
+        <p className="lede">Very computationally expensive and time-consuming — which is why it had to wait for compute.</p>
+        <div className="pillrow"><Pill icon="route">Forward pass</Pill><Pill icon="scale">Compare to truth</Pill><Pill icon="tune">Tweak back to front</Pill></div>
+      </div>
+      <div className="grid">
+        <Card n="1943 · 1962" icon="book" title="Model &amp; perceptron" accent="var(--steel)">McCulloch-Pitts neuron, then Rosenblatt's perceptron in 1962.</Card>
+        <Card n="1969 · 1970s" icon="shield" title="XOR &amp; first winter" accent="var(--muted)">Minsky shows nets cannot solve XOR; interest collapses into the first AI winter.</Card>
+        <Card n="1986 · 2010s" icon="spark" title="Backprop &amp; revival" accent="var(--orange)">Rumelhart's backpropagation (1986); a second winter as SVMs win; then the 2010s revival.</Card>
+      </div>
+      </div>
+    </>) },
+
+  /* 11 — NEURAL NET FAMILIES (diagram) */
+  { kind:"diagram", title:"Neural-net families", menu:"NN families",
+    note:"Three architectures. Feed-forward: layers flow one way, no feedback, so deep learning is hard. Convolutional: built for images, a filter slides across the input detecting local features — these led to generative image processing. Recurrent: adds a feedback loop for memory; LSTM refined it with a module that can forget. Toggle the schematic.",
+    render:()=>(<><Eyebrow>The AI landscape · 11</Eyebrow>
+      <h2 className="slide-title">Three shapes of neural network</h2>
+      <div className="two"><div>
+        <p className="dek">Architecture follows the problem. Feed-forward nets flow one way with no feedback. Convolutional nets slide a filter across images. Recurrent nets add a memory loop to carry context forward.</p>
+        <div className="pillrow"><Pill icon="layers">Feed-forward</Pill><Pill icon="image">Convolutional</Pill><Pill icon="route">Recurrent</Pill></div>
+        <div style={{marginTop:16}}><SoWhat>Each family solved a different limit. CNNs unlocked vision and generative images; recurrent memory was the bridge that led toward attention and transformers.</SoWhat></div>
+      </div>
+      <Fig cap="Interactive · toggle the architecture"><NeuralFamily/></Fig></div></>) },
+
+  /* 12 — ATTENTION & TRANSFORMERS */
+  { kind:"concept", title:"Attention &amp; transformers", menu:"Transformers",
+    note:"Text is harder than images — the system must remember context for disambiguation and anaphora. Recurrent nets and LSTM used memory; that led to attention — paying more weight to the words that matter. Transformers read a whole sentence or paragraph at once and figure out which words relate, regardless of position, using attention.",
+    render:()=>(<div className="two">
+      <div>
+        <Eyebrow>The AI landscape · 12</Eyebrow>
+        <h2 className="slide-title">Attention, then transformers</h2>
+        <p className="dek">Not all words matter equally. Attention lets a model weigh the important words — and transformers read an entire passage at once, figuring out which words relate no matter where they appear.</p>
+        <div className="pillrow"><Pill icon="eye">Attention</Pill><Pill icon="layers">Reads all at once</Pill><Pill icon="route">Long-range links</Pill></div>
+        <div style={{marginTop:16}}><SoWhat>Transformers solved the text-memory problem that stumped recurrent nets — and became the architecture under every large language model.</SoWhat></div>
+      </div>
+      <div className="grid">
+        <Card icon="chat" title="Why text is hard" accent="var(--steel)">To understand text the system must remember what it read — for disambiguation (a drink or a tool?) and anaphora (who does "he" refer to?).</Card>
+        <Card icon="route" title="From memory to attention" accent="var(--teal)">Recurrent nets used a feedback loop; LSTM added a module that could forget. That led to "pay attention to what matters in context."</Card>
+        <Card icon="layers" title="Transformers" accent="var(--orange)">Read a whole sentence at once and connect related words — "bank" to "approved," "excellent credit" to the reason — unfazed by re-ordering.</Card>
+      </div>
+    </div>) },
+
+  /* 13 — LLMs & FOUNDATION MODELS */
+  { kind:"concept", title:"LLMs &amp; foundation models", menu:"LLMs & foundations",
+    note:"An LLM is a transformer-based neural network trained on massive text to predict and generate language — billions to trillions of dimensions, specialised hardware, parallel processing. It combines transformer architecture, large-scale pretraining, next-token prediction, and fine-tuning. A foundation model is the broader, multi-modal version adaptable to many tasks; the term LLM is often used for it. Multi-modal training adds images, audio, video via shared embeddings and cross-modal attention.",
+    render:()=>(<>
+      <Eyebrow>The AI landscape · 13</Eyebrow>
+      <h2 className="slide-title">From transformer to foundation model</h2>
+      <p className="lede" style={{marginBottom:22}}>A large language model is a transformer-based network trained on massive text to predict the next token. A foundation model is the broader, multi-modal version — adaptable to many downstream tasks.</p>
+      <div className="grid g3">
+        <Card n="01" icon="chat" title="Large language model" accent="var(--orange)">Transformer architecture + large-scale pretraining + next-token prediction + fine-tuning and alignment. Billions to trillions of dimensions; specialised hardware.</Card>
+        <Card n="02" icon="image" title="Multi-modal" accent="var(--teal)">Trained on text, images, audio and video together. Separate encoders, a shared embedding space, and cross-modal attention — powering captioning, visual Q&amp;A, text-to-image.</Card>
+        <Card n="03" icon="db" title="Foundation model" accent="var(--steel)">Large-scale, broad, general-purpose rather than task-specific. Fine-tuned to many tasks — the base others build on. "LLM" is often used to mean this.</Card>
+      </div>
+      <div style={{marginTop:18}}><SoWhat>One base model, many products. The shift from one-model-per-task to one foundation fine-tuned everywhere is what makes generative AI an enterprise platform, not a feature.</SoWhat></div>
+    </>) },
+
+  /* 14 — ECOSYSTEM MAP (diagram) */
+  { kind:"diagram", title:"GenAI ecosystem", menu:"Ecosystem",
+    note:"Generative AI today is shaped by three forces: frontier labs that train foundation models, cloud and infrastructure providers that supply compute and distribution, and open-source communities that drive democratisation. Labs build, cloud distributes, open-source drives adoption. Toggle the three layers.",
+    render:()=>(<><Eyebrow>The AI landscape · 14</Eyebrow>
+      <h2 className="slide-title">Who builds, who distributes, who opens</h2>
+      <div className="two"><div>
+        <p className="dek">Three interconnected forces. <b>Frontier labs</b> train the models. <b>Cloud providers</b> supply compute and distribution. <b>Open-source</b> drives experimentation and adoption.</p>
+        <div className="pillrow"><Pill icon="cpu">Frontier labs</Pill><Pill icon="db">Cloud &amp; providers</Pill><Pill icon="grid">Open-source</Pill></div>
+        <div style={{marginTop:16}}><SoWhat>Few labs can train a trillion-parameter model — the frontier is oligopolistic. But open-weights and cloud distribution decide who actually gets to use them.</SoWhat></div>
+      </div>
+      <Fig cap="Interactive · toggle a layer"><EcosystemMap/></Fig></div></>) },
+
+  /* 15 — WHY SO FEW LABS / DOMINANCE */
+  { kind:"concept", title:"Industry dominance", menu:"Dominance",
+    note:"Frontier labs are few because training requires massive GPU clusters, distributed systems, specialised researchers, large datasets, and billions in funding. They matter because they set the pace, define benchmarks, influence regulation, and provide the foundations others build on. The landscape is oligopolistic at the frontier, competitive in open-weights, dependent on cloud, and shaped by safety and geopolitics.",
+    render:()=>(<>
+      <Eyebrow>The AI landscape · 15</Eyebrow>
+      <h2 className="slide-title">Oligopolistic at the frontier</h2>
+      <div className="two"><div>
+        <p className="dek">Only a handful of organisations can train frontier models — GPU clusters, distributed systems, specialised researchers, large datasets, and billions in funding. That makes the frontier oligopolistic.</p>
+        <div className="pillrow"><Pill icon="bolt">Few can train</Pill><Pill icon="grid">Open-weights compete</Pill><Pill icon="db">Cloud-dependent</Pill><Pill icon="shield">Safety &amp; geopolitics</Pill></div>
+      </div>
+      <div className="grid">
+        <Card icon="target" title="Why so few" accent="var(--orange)">Massive GPU clusters, advanced distributed systems, specialised ML researchers, large-scale datasets, and billions in funding. Few can afford it.</Card>
+        <Card icon="compass" title="Why they matter" accent="var(--steel)">They set the pace of capability, define benchmarks, influence regulation and safety, and provide the foundation models everyone else builds upon.</Card>
+      </div>
+      </div>
+    </>) },
+
+  /* 16 — TRENDS / BRIDGE */
+  { kind:"bridge", title:"Trends to watch", menu:"Trends ahead",
+    note:"Close the module by pointing forward. Near-term trends: smaller but more capable models run on-prem, native multimodal, structured tool-first output, agentic systems with guardrails, RAG 2.0, model routing and MoE, and observability — AI treated like production software, not magic. Long-term: quantum, neuromorphic, photonic, collective AI. Hand off to Module 2 on LLM internals.",
+    render:()=>(<>
+      <Eyebrow>The AI landscape · 16</Eyebrow>
+      <h2 className="slide-title">Where this is heading</h2>
+      <p className="lede" style={{marginBottom:22}}>Near-term trends already reshaping enterprise architecture — and the through-line for the rest of the course.</p>
+      <div className="grid g4">
+        <Card icon="cpu" title="Smaller, capable" accent="var(--orange)">3B–15B models, distillation and MoE close the gap. On-prem and cheap LoRA fine-tuning cut vendor lock-in.</Card>
+        <Card icon="image" title="Native multimodal" accent="var(--teal)">Not stitched pipelines. Video understanding, speech-to-action, and multimodal RAG mature.</Card>
+        <Card icon="code" title="Tool-first output" accent="var(--steel)">Function calling and JSON-schema enforcement turn LLMs into planners, not just text generators.</Card>
+        <Card icon="agent" title="Guarded agents" accent="var(--amber)">Constrained, observable orchestration with retry and self-correction — not autonomous AGI.</Card>
+      </div>
+      <div style={{marginTop:18}}><SoWhat>AI is becoming production software, not magic — evaluation, routing, and observability become mandatory. Next module: inside the LLM itself.</SoWhat></div>
+    </>) }
+];
+
+/* ============ Deck engine ============ */
+function Deck(){
+  const [i,setI]=useState(()=>{const h=parseInt((location.hash||"").replace("#s",""));return isNaN(h)?0:Math.max(0,Math.min(h,SLIDES.length-1));});
+  const [notes,setNotes]=useState(false);
+  const [menu,setMenu]=useState(false);
+  const go=useCallback((n)=>{setI(p=>{const x=Math.max(0,Math.min(n,SLIDES.length-1));location.hash="s"+x;return x;});},[]);
+  const next=useCallback(()=>go(i+1),[i,go]); const prev=useCallback(()=>go(i-1),[i,go]);
+  useEffect(()=>{
+    const k=(e)=>{
+      if(e.key==="ArrowRight"||e.key==="PageDown"||e.key===" "){e.preventDefault();next();}
+      else if(e.key==="ArrowLeft"||e.key==="PageUp"){e.preventDefault();prev();}
+      else if(e.key==="Home")go(0); else if(e.key==="End")go(SLIDES.length-1);
+      else if(e.key==="n"||e.key==="N")setNotes(v=>!v);
+      else if(e.key==="o"||e.key==="O")setMenu(v=>!v);
+      else if(e.key==="Escape")setMenu(false);
+    };
+    window.addEventListener("keydown",k);return()=>window.removeEventListener("keydown",k);
+  },[next,prev,go]);
+  const tx=useRef(0);
+  const ts=(e)=>{tx.current=e.touches[0].clientX;};
+  const te=(e)=>{const dx=e.changedTouches[0].clientX-tx.current; if(Math.abs(dx)>50){dx<0?next():prev();}};
+  const s=SLIDES[i];
+  const pct=((i+1)/SLIDES.length)*100;
+  return (
+    <div className="stage" onTouchStart={ts} onTouchEnd={te}>
+      <div className="progress" style={{width:pct+"%"}}></div>
+      <div className="toprail">
+        <div className="brandtag"><span className="whale">◆</span>PROTECH · Generative AI</div>
+        <div className="counter"><b>{String(i+1).padStart(2,"0")}</b> / {String(SLIDES.length).padStart(2,"0")}</div>
+      </div>
+      <div className="navhalf l" onClick={prev}></div>
+      <div className="navhalf r" onClick={next}></div>
+      <div className="slidewrap">
+        <div className="slide" key={i}>{s.render(i===i)}</div>
+      </div>
+      <div className={"notebar"+(notes?" on":"")}><div className="nl">Speaker note · slide {i+1}</div>{s.note||"—"}</div>
+      <div className={"overlay"+(menu?" on":"")} onClick={()=>setMenu(false)}>
+        <h4>Jump to slide · press O to close</h4>
+        <div className="jumpgrid">{SLIDES.map((sl,n)=>(
+          <div className="jump" key={n} onClick={(e)=>{e.stopPropagation();go(n);setMenu(false);}}>
+            <div className="ji">{String(n+1).padStart(2,"0")}</div><div className="jt">{sl.menu||sl.title||sl.kind}</div>
+          </div>))}</div>
+      </div>
+      <div className="hint">◀ ▶ navigate · <kbd>N</kbd> notes · <kbd>O</kbd> menu</div>
+    </div>
+  );
+}
+ReactDOM.createRoot(document.getElementById("root")).render(<Deck/>);
+</script>
+</body>
+</html>

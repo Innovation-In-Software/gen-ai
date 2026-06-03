@@ -1,0 +1,592 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Lab 5 · Retrieval-Augmented Generation · Protech GenAI</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,700;1,9..40,400&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --navy:#14304A; --navy-700:#0E2336; --navy-900:#091824;
+  --orange:#EE7124; --orange-600:#D85F16;
+  --steel:#2E6193; --teal:#1FA0A6; --amber:#E0A33E;
+  --paper:#F6F2EB; --paper-2:#FBF8F2; --card:#FFFFFF;
+  --ink:#14202B; --muted:#566270; --hair:#E4DCCE; --hair-2:#D9D0BF;
+  --a1:#EE7124; --a2:#2E6193; --a3:#1FA0A6; --a4:#14304A; --a5:#E0A33E;
+  --spring:cubic-bezier(.34,1.56,.64,1);
+  --long:cubic-bezier(.16,1,.3,1);
+  --maxw:1080px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;background:var(--paper);color:var(--ink);font-family:"DM Sans",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+.disp{font-family:"Bricolage Grotesque",system-ui,sans-serif;font-weight:800;letter-spacing:-.02em;line-height:1.02}
+.mono{font-family:"JetBrains Mono",ui-monospace,monospace}
+a{color:var(--orange-600)}
+img{max-width:100%}
+.toprail{position:sticky;top:0;z-index:60;height:44px;display:flex;align-items:center;justify-content:space-between;padding:0 22px;background:rgba(246,242,235,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--hair)}
+.brandtag{display:flex;align-items:center;gap:9px;font-weight:700;font-size:13px;color:var(--navy);letter-spacing:.02em}
+.brandtag .whale{color:var(--orange)}
+.toprail .lab{font-family:"JetBrains Mono",monospace;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.progress{position:fixed;top:0;left:0;height:3px;background:var(--orange);z-index:70;width:0}
+.wrap{max-width:var(--maxw);margin:0 auto;padding:0 24px}
+section{padding:54px 0;border-bottom:1px solid var(--hair)}
+section:last-child{border-bottom:none}
+.eyebrow{display:inline-flex;align-items:center;gap:8px;font-family:"JetBrains Mono",monospace;font-size:12px;font-weight:500;letter-spacing:.14em;text-transform:uppercase;color:var(--orange-600);margin:0 0 14px}
+.eyebrow .dot{width:6px;height:6px;border-radius:50%;background:var(--orange)}
+h1.title{font-size:clamp(33px,6vw,64px);color:var(--navy);margin:.1em 0 .2em}
+h2.sec{font-size:clamp(26px,3.6vw,40px);color:var(--navy);margin:0 0 14px}
+.dek{font-size:clamp(17px,1.7vw,21px);color:var(--ink);max-width:62ch;line-height:1.5}
+.lede{font-size:clamp(15px,1.4vw,17px);color:var(--muted);max-width:68ch;line-height:1.6}
+.kicker{font-size:13px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--steel);margin:0 0 8px}
+.muted{color:var(--muted)}
+.pillrow{display:flex;flex-wrap:wrap;gap:9px;margin-top:20px}
+.pill{display:inline-flex;align-items:center;gap:7px;font-size:13px;font-weight:600;color:var(--navy);background:var(--card);border:1px solid var(--hair-2);border-radius:999px;padding:7px 14px}
+.pill .ic{color:var(--orange-600);display:flex}
+.pill b{color:var(--navy)}
+.pill .k{color:var(--muted);font-weight:500}
+.build{display:inline-flex;align-items:flex-start;gap:9px;margin-top:20px;font-size:15px;color:var(--ink);background:var(--paper-2);border:1px dashed var(--hair-2);border-radius:12px;padding:11px 16px}
+.build b{color:var(--navy)}
+.grid{display:grid;gap:16px}
+.g2{grid-template-columns:repeat(2,1fr)}.g3{grid-template-columns:repeat(3,1fr)}
+@media(max-width:820px){.g2,.g3{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--hair);border-radius:16px;padding:20px 22px}
+.card h3{font-family:"Bricolage Grotesque",sans-serif;font-weight:700;font-size:18px;color:var(--navy);margin:0 0 8px;letter-spacing:-.01em;display:flex;align-items:center;gap:8px}
+.card p{margin:0;color:var(--ink);font-size:15px;line-height:1.55}
+/* CODE STAGE layout */
+.stage-block{padding:30px 0;border-top:1px solid var(--hair)}
+.stage-block:first-of-type{border-top:none}
+.stage-head{display:flex;align-items:flex-start;gap:16px;margin-bottom:16px}
+.stage-badge{flex:none;width:48px;height:48px;border-radius:13px;background:var(--navy);color:#fff;display:flex;align-items:center;justify-content:center;font-family:"Bricolage Grotesque";font-weight:800;font-size:20px;position:relative}
+.stage-badge .ico{position:absolute;right:-7px;bottom:-7px;width:24px;height:24px;border-radius:8px;background:var(--orange);display:flex;align-items:center;justify-content:center;border:2px solid var(--paper)}
+.stage-head h3{font-family:"Bricolage Grotesque",sans-serif;font-weight:800;font-size:clamp(20px,2.5vw,25px);color:var(--navy);margin:4px 0 4px;letter-spacing:-.01em}
+.stage-head .tag{font-family:"JetBrains Mono",monospace;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--orange-600);font-weight:500}
+.codecard{background:var(--navy-900);border-radius:14px;border:1px solid var(--navy-700);overflow:hidden;margin-bottom:16px}
+.codebar{display:flex;align-items:center;justify-content:space-between;padding:8px 14px;background:var(--navy-700);border-bottom:1px solid rgba(255,255,255,.06)}
+.codebar .fname{font-family:"JetBrains Mono",monospace;font-size:11px;color:#9fb3c8;letter-spacing:.04em}
+.copybtn{font-family:"JetBrains Mono",monospace;font-size:11px;font-weight:500;letter-spacing:.04em;color:#cfe0ee;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);border-radius:7px;padding:4px 11px;cursor:pointer;display:inline-flex;align-items:center;gap:6px;transition:.15s}
+.copybtn:hover{background:var(--orange);border-color:var(--orange);color:#fff}
+pre{margin:0;padding:16px 18px;overflow-x:auto}
+pre code{font-family:"JetBrains Mono",monospace;font-size:12.5px;line-height:1.65;color:#dbe7f2;white-space:pre;display:block}
+.explain{display:grid;grid-template-columns:1fr;gap:14px}
+.explain .why{background:var(--card);border:1px solid var(--hair);border-radius:14px;border-left:4px solid var(--steel);padding:16px 18px}
+.explain .why h4{margin:0 0 6px;font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--steel);font-family:"JetBrains Mono",monospace;font-weight:500}
+.explain .why p{margin:0 0 9px;font-size:15.5px;line-height:1.55;color:var(--ink)}
+.explain .why p:last-child{margin-bottom:0}
+.explain .why p b{color:var(--navy)}
+code.inl{font-family:"JetBrains Mono",monospace;font-size:.86em;background:var(--paper-2);border:1px solid var(--hair);border-radius:5px;padding:1px 6px;color:var(--navy)}
+.warn{display:grid;grid-template-columns:34px 1fr;gap:14px;background:var(--card);border:1px solid var(--hair);border-left:4px solid var(--amber);border-radius:12px;padding:16px 18px;margin-bottom:13px}
+.warn .ic{color:var(--orange-600);margin-top:2px}
+.warn h4{margin:0 0 4px;font-size:15.5px;color:var(--navy);font-weight:700}
+.warn p{margin:0;font-size:14.5px;color:var(--ink);line-height:1.5}
+.checks{list-style:none;padding:0;margin:18px 0 0}
+.checks li{display:flex;align-items:flex-start;gap:12px;padding:12px 0;border-top:1px solid var(--hair);font-size:16px;color:var(--ink)}
+.checks li:first-child{border-top:none}
+.checks .ck{flex:none;width:26px;height:26px;border-radius:8px;background:var(--teal);color:#fff;display:flex;align-items:center;justify-content:center}
+.figure{background:var(--card);border:1px solid var(--hair);border-radius:18px;padding:10px;overflow:hidden}
+.figure .cap{font-size:12.5px;color:var(--muted);padding:8px 12px 4px;font-family:"JetBrains Mono",monospace;letter-spacing:.03em}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:24px;align-items:start}
+@media(max-width:820px){.two{grid-template-columns:1fr}}
+.diag-ctrl{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 4px}
+.tbtn{font-family:"DM Sans";font-size:13.5px;font-weight:600;border:1px solid var(--hair-2);background:var(--card);color:var(--navy);border-radius:9px;padding:8px 13px;cursor:pointer;transition:.15s}
+.tbtn:hover{border-color:var(--orange)}
+.tbtn.on{background:var(--navy);color:#fff;border-color:var(--navy)}
+.runbtn{font-family:"DM Sans";font-size:14px;font-weight:700;border:none;background:var(--orange);color:#fff;border-radius:10px;padding:10px 18px;cursor:pointer;display:inline-flex;align-items:center;gap:8px}
+.runbtn:hover{background:var(--orange-600)}
+.ftstatus{margin-top:16px;background:var(--card);border:1px solid var(--hair);border-radius:14px;padding:16px 18px}
+.ftrow{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.ftphase{font-family:"JetBrains Mono",monospace;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);padding:4px 11px;border-radius:8px;background:var(--paper)}
+.ftphase.fwd{color:var(--steel);background:rgba(46,97,147,.12)}
+.ftphase.bwd{color:var(--orange-600);background:rgba(238,113,36,.14)}
+.ftpct{font-size:13.5px;color:var(--muted)}
+.ftpct b{font-family:"Bricolage Grotesque",sans-serif;font-weight:800;font-size:18px;color:var(--navy)}
+.ftbar{height:10px;border-radius:6px;background:var(--paper);border:1px solid var(--hair);margin:11px 0 0;overflow:hidden}
+.ftbarfill{height:100%;background:var(--orange);transition:width .4s var(--long)}
+.ftdesc{margin:11px 0 0;font-size:15px;line-height:1.5;color:var(--ink)}
+.ftlegend{display:flex;flex-wrap:wrap;gap:16px;margin-top:12px;font-size:12.5px;color:var(--muted)}
+.ftlegend span{display:inline-flex;align-items:center;gap:7px}
+.ftlegend i{width:13px;height:13px;border-radius:4px;display:inline-block}
+.reveal{opacity:0;transform:translateY(16px);transition:opacity .6s var(--long),transform .6s var(--long)}
+.reveal.in{opacity:1;transform:none}
+.toc{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+.toc a{font-family:"JetBrains Mono",monospace;font-size:12px;font-weight:500;color:var(--navy);background:var(--card);border:1px solid var(--hair-2);border-radius:8px;padding:6px 11px;text-decoration:none;transition:.15s}
+.toc a:hover{border-color:var(--orange);color:var(--orange-600)}
+footer{padding:40px 0 60px;text-align:center;color:var(--muted);font-size:13px}
+@media (prefers-reduced-motion: reduce){*{animation-duration:.001ms!important;transition-duration:.001ms!important}.reveal{opacity:1;transform:none}}
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script crossorigin src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
+<script crossorigin src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.23.5/babel.min.js"></script>
+<script type="text/babel" data-presets="react">
+const {useState,useEffect,useRef,useCallback} = React;
+
+/* ============ Protech icon set (lifted from deck template) ============ */
+function Icon({name,size=20,c="currentColor",sw=1.7}){
+  const p={width:size,height:size,viewBox:"0 0 24 24",fill:"none",stroke:c,strokeWidth:sw,strokeLinecap:"round",strokeLinejoin:"round"};
+  const paths={
+    brain:<><path d="M9 4a3 3 0 0 0-3 3 3 3 0 0 0-1 5.8A3 3 0 0 0 8 18a3 3 0 0 0 4 1 3 3 0 0 0 4-1 3 3 0 0 0 3-5.2A3 3 0 0 0 18 7a3 3 0 0 0-3-3 3 3 0 0 0-3 1 3 3 0 0 0-3-1Z"/><path d="M12 5v14"/></>,
+    layers:<><path d="M12 3 3 8l9 5 9-5-9-5Z"/><path d="m3 13 9 5 9-5"/></>,
+    flow:<><circle cx="5" cy="6" r="2"/><circle cx="19" cy="6" r="2"/><circle cx="12" cy="18" r="2"/><path d="M7 6h10M6 8l5 8M18 8l-5 8"/></>,
+    spark:<><path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5 18 18M18 6l-2.5 2.5M8.5 15.5 6 18"/><circle cx="12" cy="12" r="2.5"/></>,
+    token:<><rect x="3" y="9" width="4" height="6" rx="1"/><rect x="10" y="9" width="4" height="6" rx="1"/><rect x="17" y="9" width="4" height="6" rx="1"/></>,
+    target:<><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r="1"/></>,
+    db:<><ellipse cx="12" cy="6" rx="7" ry="3"/><path d="M5 6v12c0 1.7 3.1 3 7 3s7-1.3 7-3V6"/><path d="M5 12c0 1.7 3.1 3 7 3s7-1.3 7-3"/></>,
+    agent:<><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/><path d="M9 8h6"/></>,
+    tune:<><path d="M4 6h10M18 6h2M4 12h2M10 12h10M4 18h6M14 18h6"/><circle cx="16" cy="6" r="2"/><circle cx="8" cy="12" r="2"/><circle cx="12" cy="18" r="2"/></>,
+    image:<><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8.5" cy="9.5" r="1.6"/><path d="m4 17 5-5 4 4 3-3 4 4"/></>,
+    book:<><path d="M4 4h7a2 2 0 0 1 2 2v14a2 2 0 0 0-2-2H4Z"/><path d="M20 4h-7a2 2 0 0 0-2 2v14a2 2 0 0 1 2-2h7Z"/></>,
+    bolt:<><path d="M13 2 4 14h7l-1 8 9-12h-7l1-8Z"/></>,
+    shield:<><path d="M12 3 5 6v6c0 4 3 6.5 7 9 4-2.5 7-5 7-9V6l-7-3Z"/><path d="m9 12 2 2 4-4"/></>,
+    eye:<><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></>,
+    code:<><path d="m8 8-4 4 4 4M16 8l4 4-4 4M13 6l-2 12"/></>,
+    cpu:<><rect x="6" y="6" width="12" height="12" rx="2"/><path d="M9 2v3M15 2v3M9 19v3M15 19v3M2 9h3M2 15h3M19 9h3M19 15h3"/></>,
+    grid:<><rect x="4" y="4" width="7" height="7" rx="1"/><rect x="13" y="4" width="7" height="7" rx="1"/><rect x="4" y="13" width="7" height="7" rx="1"/><rect x="13" y="13" width="7" height="7" rx="1"/></>,
+    route:<><circle cx="6" cy="18" r="2"/><circle cx="18" cy="6" r="2"/><path d="M6 16V9a3 3 0 0 1 3-3h6"/><path d="m13 4 2 2-2 2"/></>,
+    chat:<><path d="M4 5h16v11H9l-4 4V5Z"/><path d="M8 10h8M8 13h5"/></>,
+    scale:<><path d="M12 3v18M5 8h14M7 21h10"/><path d="m5 8-2 5a3 3 0 0 0 6 0L7 8M19 8l-2 5a3 3 0 0 0 6 0l-2-5"/></>,
+    compass:<><circle cx="12" cy="12" r="9"/><path d="m15 9-2 5-4 1 2-5 4-1Z"/></>,
+    check:<><path d="m5 12 5 5 9-9"/></>
+  };
+  return <svg {...p} aria-hidden="true">{paths[name]||paths.spark}</svg>;
+}
+
+/* ============ scroll reveal ============ */
+function Reveal({children,tag="div",cls=""}){
+  const ref=useRef();
+  useEffect(()=>{
+    const el=ref.current; if(!el)return;
+    if(window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches){el.classList.add("in");return;}
+    const io=new IntersectionObserver((es)=>{es.forEach(e=>{if(e.isIntersecting){e.target.classList.add("in");io.unobserve(e.target);}});},{threshold:.12});
+    io.observe(el); return()=>io.disconnect();
+  },[]);
+  const T=tag;
+  return <T ref={ref} className={"reveal "+cls}>{children}</T>;
+}
+
+/* ============ progress bar ============ */
+function Progress(){
+  const [w,setW]=useState(0);
+  useEffect(()=>{
+    const on=()=>{const h=document.documentElement;const sc=h.scrollHeight-h.clientHeight;setW(sc>0?(h.scrollTop/sc)*100:0);};
+    window.addEventListener("scroll",on,{passive:true});on();return()=>window.removeEventListener("scroll",on);
+  },[]);
+  return <div className="progress" style={{width:w+"%"}}/>;
+}
+
+/* ============ copy-able code block ============ */
+function Code({fname,children}){
+  const [copied,setCopied]=useState(false);
+  const copy=()=>{
+    try{navigator.clipboard.writeText(children);setCopied(true);setTimeout(()=>setCopied(false),1400);}catch(e){}
+  };
+  return (
+    <div className="codecard">
+      <div className="codebar">
+        <span className="fname">{fname}</span>
+        <button className="copybtn" onClick={copy}><Icon name={copied?"check":"code"} size={13} c="currentColor"/>{copied?"copied":"copy"}</button>
+      </div>
+      <pre><code>{children}</code></pre>
+    </div>
+  );
+}
+
+/* ============ a single walkthrough stage ============ */
+function Stage({n,icon,tag,title,id,fname,code,children}){
+  return (
+    <Reveal cls="">
+      <div className="stage-block" id={id}>
+        <div className="stage-head">
+          <div className="stage-badge">{n}<span className="ico"><Icon name={icon} size={13} c="#fff"/></span></div>
+          <div>
+            <div className="tag">{tag}</div>
+            <h3>{title}</h3>
+          </div>
+        </div>
+        <Code fname={fname}>{code}</Code>
+        <div className="explain"><div className="why"><h4>What it does · why it matters</h4>{children}</div></div>
+      </div>
+    </Reveal>
+  );
+}
+
+/* ============ TOP SIGNATURE INTERACTIVE: with-RAG vs without-RAG pipeline ============ */
+/* The CloudVault knowledge base — same facts the lab indexes */
+const KB=[
+  {id:"kb-0", text:"Protech CloudVault is a secure file-storage service for enterprise teams."},
+  {id:"kb-1", text:"Each user account allows a maximum single file size of 5 GB."},
+  {id:"kb-2", text:"CloudVault retains deleted files in the recycle bin for 90 days before permanent deletion."},
+  {id:"kb-3", text:"Admins can extend retention to 365 days on the Enterprise plan."},
+  {id:"kb-4", text:"CloudVault encrypts all files at rest using AES-256 and in transit using TLS 1.3."},
+  {id:"kb-5", text:"Enterprise customers may bring customer-managed encryption keys."}
+];
+/* preset questions, the chunks they retrieve, and illustrative canned answers */
+const RAG_Q=[
+  {
+    q:"What is the maximum file size in CloudVault?",
+    hits:["kb-1","kb-0"],
+    without:"CloudVault probably caps uploads around 2 GB on standard plans, with larger limits on paid tiers — but check your admin settings to be sure.",
+    with:"The maximum single file size is 5 GB per user account. (kb-1)",
+    grounded:true
+  },
+  {
+    q:"How long are deleted files kept?",
+    hits:["kb-2","kb-3"],
+    without:"Deleted files are typically held in a trash folder for about 30 days before they're purged.",
+    with:"Deleted files stay in the recycle bin for 90 days before permanent deletion; admins can extend this to 365 days on the Enterprise plan. (kb-2, kb-3)",
+    grounded:true
+  },
+  {
+    q:"What encryption does CloudVault use?",
+    hits:["kb-4","kb-5"],
+    without:"It almost certainly uses industry-standard encryption — likely something like AES with TLS for transport.",
+    with:"Files are encrypted at rest with AES-256 and in transit with TLS 1.3; Enterprise customers may bring their own keys. (kb-4, kb-5)",
+    grounded:true
+  },
+  {
+    q:"Does CloudVault integrate with Slack?",
+    hits:["kb-0","kb-4"],
+    without:"Yes — CloudVault offers a Slack app so you can share files and get upload notifications right in your channels.",
+    with:"I don't know — the provided context doesn't mention any Slack integration.",
+    grounded:false
+  }
+];
+
+function RagExplorer(){
+  const reduce=typeof window!=="undefined"&&window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const [qi,setQi]=useState(0);
+  const [phase,setPhase]=useState("idle"); // idle | embed | retrieve | stuff | answer
+  const timers=useRef([]);
+  const Q=RAG_Q[qi];
+  const lit=new Set(Q.hits);
+
+  function clearTimers(){timers.current.forEach(clearTimeout);timers.current=[];}
+  useEffect(()=>()=>clearTimers(),[]);
+
+  function pick(n){clearTimers();setQi(n);setPhase("idle");}
+  function run(){
+    clearTimers();
+    if(reduce){setPhase("answer");return;}
+    setPhase("embed");
+    const seq=[["retrieve",700],["stuff",1500],["answer",2300]];
+    seq.forEach(([p,t])=>{timers.current.push(setTimeout(()=>setPhase(p),t));});
+  }
+  function reset(){clearTimers();setPhase("idle");}
+
+  const order=["embed","retrieve","stuff","answer"];
+  const reached=(p)=>order.indexOf(phase)>=order.indexOf(p);
+  const stepStyle=(p)=>({opacity:reached(p)?1:.34,transition:"opacity .45s var(--long)"});
+
+  // pipeline svg coordinates
+  return (
+    <div>
+      <div className="diag-ctrl" style={{marginTop:0}}>
+        {RAG_Q.map((x,n)=>(
+          <button key={n} className={"tbtn"+(n===qi?" on":"")} onClick={()=>pick(n)}>{x.q.replace(/ in CloudVault\??| CloudVault\??|\?/g,"").trim()}</button>
+        ))}
+      </div>
+
+      <div className="two" style={{marginTop:14,gap:18}}>
+        {/* WITHOUT RAG */}
+        <div className="figure" style={{padding:"16px 18px",borderTop:"3px solid var(--orange)"}}>
+          <div style={{display:"flex",alignItems:"center",gap:8,marginBottom:10}}>
+            <Icon name="brain" size={17} c="var(--orange-600)"/>
+            <span style={{fontFamily:"Bricolage Grotesque",fontWeight:800,fontSize:15,color:"var(--navy)"}}>Without RAG</span>
+            <span className="mono" style={{fontSize:10.5,color:"var(--muted)"}}>llm.invoke(question)</span>
+          </div>
+          <div style={{fontSize:13.5,color:"var(--muted)",fontStyle:"italic",marginBottom:8}}>“{Q.q}”</div>
+          <div style={{background:"rgba(238,113,36,.06)",border:"1px solid rgba(238,113,36,.22)",borderRadius:10,padding:"11px 13px",fontSize:14,lineHeight:1.5,color:"var(--ink)"}}>{Q.without}</div>
+          <div style={{marginTop:9,fontSize:12,color:"var(--orange-600)",fontWeight:600,display:"flex",alignItems:"center",gap:6}}>
+            <Icon name="eye" size={13} c="var(--orange-600)"/>{Q.grounded?"plausible-sounding guess — never trained on CloudVault":"confidently wrong — there is no such feature"}
+          </div>
+        </div>
+
+        {/* WITH RAG pipeline */}
+        <div className="figure" style={{padding:"16px 18px",borderTop:"3px solid var(--teal)"}}>
+          <div style={{display:"flex",alignItems:"center",gap:8,marginBottom:6}}>
+            <Icon name="db" size={17} c="var(--teal)"/>
+            <span style={{fontFamily:"Bricolage Grotesque",fontWeight:800,fontSize:15,color:"var(--navy)"}}>With RAG</span>
+            <span className="mono" style={{fontSize:10.5,color:"var(--muted)"}}>retrieve → stuff → generate</span>
+          </div>
+
+          {/* pipeline mini-steps */}
+          <div style={{display:"flex",alignItems:"center",gap:0,margin:"6px 0 4px",fontFamily:"JetBrains Mono",fontSize:10,letterSpacing:".02em"}}>
+            <span style={{...stepStyle("embed"),padding:"3px 7px",borderRadius:6,background:"rgba(46,97,147,.1)",color:"var(--steel)"}}>embed q</span>
+            <span style={{color:"var(--hair-2)",padding:"0 4px"}}>→</span>
+            <span style={{...stepStyle("retrieve"),padding:"3px 7px",borderRadius:6,background:"rgba(31,160,166,.12)",color:"var(--teal)"}}>retrieve k</span>
+            <span style={{color:"var(--hair-2)",padding:"0 4px"}}>→</span>
+            <span style={{...stepStyle("stuff"),padding:"3px 7px",borderRadius:6,background:"rgba(224,163,62,.16)",color:"var(--amber)"}}>stuff prompt</span>
+            <span style={{color:"var(--hair-2)",padding:"0 4px"}}>→</span>
+            <span style={{...stepStyle("answer"),padding:"3px 7px",borderRadius:6,background:"rgba(238,113,36,.12)",color:"var(--orange-600)"}}>answer</span>
+          </div>
+
+          {/* knowledge base chunks lighting up */}
+          <div className="mono" style={{fontSize:10,color:"var(--muted)",margin:"8px 0 5px",letterSpacing:".06em"}}>CLOUDVAULT KNOWLEDGE BASE · vector_store.similarity_search</div>
+          <div style={{display:"grid",gap:5}}>
+            {KB.map((c)=>{
+              const on=reached("retrieve")&&lit.has(c.id);
+              return (
+                <div key={c.id} style={{
+                  display:"grid",gridTemplateColumns:"46px 1fr",gap:8,alignItems:"start",
+                  background:on?"rgba(31,160,166,.1)":"var(--paper-2)",
+                  border:"1px solid "+(on?"var(--teal)":"var(--hair)"),
+                  borderRadius:8,padding:"6px 9px",
+                  transition:"background .4s var(--long), border-color .4s var(--long), opacity .4s",
+                  opacity:reached("retrieve")?(on?1:.4):.78
+                }}>
+                  <span className="mono" style={{fontSize:10,fontWeight:700,color:on?"var(--teal)":"var(--muted)"}}>{c.id}</span>
+                  <span style={{fontSize:11.5,lineHeight:1.4,color:"var(--ink)"}}>{c.text}</span>
+                </div>
+              );
+            })}
+          </div>
+
+          {/* grounded answer */}
+          <div style={{
+            marginTop:10,
+            background:reached("answer")?(Q.grounded?"rgba(31,160,166,.1)":"rgba(86,98,112,.08)"):"var(--paper-2)",
+            border:"1px solid "+(reached("answer")?(Q.grounded?"var(--teal)":"var(--hair-2)"):"var(--hair)"),
+            borderRadius:10,padding:"11px 13px",
+            opacity:reached("answer")?1:.34,transition:"opacity .45s var(--long), background .45s, border-color .45s"
+          }}>
+            <div className="mono" style={{fontSize:10,color:Q.grounded?"var(--teal)":"var(--muted)",letterSpacing:".06em",marginBottom:4}}>{reached("answer")?(Q.grounded?"GROUNDED ANSWER":"HONEST DECLINE"):"awaiting run…"}</div>
+            <div style={{fontSize:14,lineHeight:1.5,color:"var(--ink)"}}>{reached("answer")?Q.with:"Run the pipeline to retrieve facts and answer from them."}</div>
+          </div>
+        </div>
+      </div>
+
+      <div className="diag-ctrl">
+        <button className="runbtn" onClick={run}><Icon name="bolt" size={16} c="#fff"/>{phase==="idle"?"Run retrieval":phase==="answer"?"Re-run":"Retrieving…"}</button>
+        {phase!=="idle"&&<button className="tbtn" onClick={reset}>Reset</button>}
+      </div>
+      <p className="lede" style={{marginTop:6}}>Illustrative — answers are canned strings keyed to each question, not a live API call. The teaching point is real: without RAG the model <b>guesses</b> about CloudVault (which it never saw in training); with RAG it answers from <b>retrieved facts</b> and cites the chunk ids. For “Slack”, the honest move is to <b>decline</b> — that fact isn't in the docs.</p>
+    </div>
+  );
+}
+
+const C=({name,c})=> <span className="ic"><Icon name={name} size={18} c={c||"var(--orange-600)"}/></span>;
+
+/* ============ exact lab code, stored as template literals (brace/quote safe) ============ */
+const CODE0=`%pip install --quiet "langchain-core>=1,<2" "langchain-openai>=1,<2" "langchain-text-splitters>=1,<2"
+
+import os, getpass
+from langchain_openai import ChatOpenAI, OpenAIEmbeddings
+from langchain_core.documents import Document
+from langchain_core.vectorstores import InMemoryVectorStore
+from langchain_core.prompts import ChatPromptTemplate
+from langchain_text_splitters import RecursiveCharacterTextSplitter
+
+if not os.environ.get("OPENAI_API_KEY"):
+    os.environ["OPENAI_API_KEY"] = getpass.getpass("Paste your OpenAI API key (hidden): ")
+
+llm        = ChatOpenAI(model="gpt-4.1-mini", temperature=0)
+embeddings = OpenAIEmbeddings(model="text-embedding-3-small")`;
+
+const CODE1=`print(llm.invoke("What is the maximum file size allowed in Protech CloudVault?").content)`;
+
+const CODE2=`knowledge_base = [
+    "Protech CloudVault is a secure file-storage service for enterprise teams.",
+    "Each user account allows a maximum single file size of 5 GB.",
+    "CloudVault retains deleted files in the recycle bin for 90 days before permanent deletion.",
+    "Admins can extend retention to 365 days on the Enterprise plan.",
+    "CloudVault encrypts all files at rest using AES-256 and in transit using TLS 1.3.",
+    # ... more facts (support tiers, customer-managed keys)
+]
+docs = [Document(page_content=t, metadata={"source": f"kb-{i}"}) for i, t in enumerate(knowledge_base)]
+splitter = RecursiveCharacterTextSplitter(chunk_size=300, chunk_overlap=50)
+chunks = splitter.split_documents(docs)`;
+
+const CODE3=`vector_store = InMemoryVectorStore.from_documents(chunks, embeddings)`;
+
+const CODE4=`question = "What is the maximum file size in CloudVault?"
+results = vector_store.similarity_search(question, k=2)
+for i, doc in enumerate(results, 1):
+    print(f"[{i}] ({doc.metadata['source']}) {doc.page_content}")`;
+
+const CODE5=`prompt = ChatPromptTemplate.from_messages([
+    ("system", "You answer questions using ONLY the provided context. "
+     "If the answer is not in the context, say you don't know. Be concise and cite the source ids."),
+    ("human", "Context:\\n{context}\\n\\nQuestion: {question}"),
+])
+context = "\\n\\n".join(f"({d.metadata['source']}) {d.page_content}" for d in results)
+chain = prompt | llm
+answer = chain.invoke({"context": context, "question": question})`;
+
+const CODE6=`def rag(question, k=3):
+    docs = vector_store.similarity_search(question, k=k)
+    context = "\\n\\n".join(f"({d.metadata['source']}) {d.page_content}" for d in docs)
+    return chain.invoke({"context": context, "question": question}).content
+
+print(rag("How long are deleted files kept in CloudVault?"))
+print(rag("Does CloudVault integrate with Slack?"))   # not in the docs → declines`;
+
+const CODE7=`print("CloudVault assistant — ask about the docs (type 'quit' to stop)")
+while True:
+    q = input("\\nYou: ")
+    if q.strip().lower() in {"quit", "exit"}:
+        break
+    print("Assistant:", rag(q))`;
+
+function Page(){
+  return (
+    <div>
+      <Progress/>
+      <div className="toprail">
+        <div className="brandtag"><span className="whale">◆</span>Protech · Generative AI · Lab 5</div>
+        <div className="lab">RAG · LangChain v1</div>
+      </div>
+
+      {/* HERO */}
+      <section>
+        <div className="wrap">
+          <div className="eyebrow"><span className="dot"></span>Lab 05 · Hands-on</div>
+          <h1 className="title disp">Retrieval-Augmented Generation</h1>
+          <p className="dek">Give an LLM <b>your</b> documents so it answers from facts it was never trained on — instead of hallucinating. We build a CloudVault knowledge base, retrieve the right chunks for each question, and stuff them into a grounded prompt. Taught through the real LangChain code, stage by stage.</p>
+          <div className="pillrow">
+            <span className="pill"><C name="route"/><span className="k">Framework</span> <b>LangChain v1</b></span>
+            <span className="pill"><C name="brain"/><span className="k">Provider</span> <b>OpenAI</b></span>
+            <span className="pill"><C name="chat"/><span className="k">Chat</span> <b>gpt-4.1-mini</b></span>
+            <span className="pill"><C name="token"/><span className="k">Embeddings</span> <b>text-embedding-3-small</b></span>
+            <span className="pill"><C name="db"/><span className="k">Store</span> <b>InMemoryVectorStore</b></span>
+          </div>
+          <div className="build"><Icon name="target" size={18} c="var(--orange-600)"/><span>What you'll build: a document-grounded <code className="inl">rag()</code> function over a private <b>CloudVault</b> knowledge base — and a small chatbot that answers from the docs and <b>declines</b> what the docs don't cover. CloudVault is fictional on purpose: the model has never seen it, so any correct answer can only come from retrieval.</span></div>
+        </div>
+      </section>
+
+      {/* TOP SIGNATURE INTERACTIVE */}
+      <section>
+        <div className="wrap">
+          <Reveal>
+            <div className="eyebrow"><span className="dot"></span>The whole lab in one picture</div>
+            <h2 className="sec disp">With RAG vs without RAG</h2>
+            <p className="dek" style={{marginBottom:6}}>Pick a CloudVault question. On the left the model answers <b>from memory alone</b> — and guesses, because CloudVault isn't in its training data. On the right, run the pipeline: it <b>embeds</b> the question, <b>retrieves</b> the closest chunks from the knowledge base (watch which light up), <b>stuffs</b> them into the prompt, and answers <b>only from those facts</b> — citing the chunk ids.</p>
+          </Reveal>
+          <Reveal cls="">
+            <div style={{marginTop:20}}><RagExplorer/></div>
+          </Reveal>
+          <Reveal>
+            <div className="build" style={{marginTop:20}}><Icon name="shield" size={18} c="var(--orange-600)"/><span>Try the <b>Slack</b> question. There's no Slack fact in the docs, so RAG <b>says it doesn't know</b> rather than inventing one. That refusal — grounded honesty over fluent guessing — is the entire point of retrieval.</span></div>
+          </Reveal>
+        </div>
+      </section>
+
+      {/* CODE WALKTHROUGH */}
+      <section>
+        <div className="wrap">
+          <Reveal>
+            <div className="eyebrow"><span className="dot"></span>The centerpiece</div>
+            <h2 className="sec disp">The code, walked stage by stage</h2>
+            <p className="lede">Setup plus seven stages — the exact code you'll run in the RAG notebook. Read the code, then the box below it tells you what it does and why it's written that way. The shape is always the same: <b>index</b> your docs once, then <b>retrieve + generate</b> for every question.</p>
+            <div className="toc">
+              <a href="#s0">00 · setup</a>
+              <a href="#s1">01 · the problem</a>
+              <a href="#s2">02 · load + split</a>
+              <a href="#s3">03 · embed + store</a>
+              <a href="#s4">04 · retrieve</a>
+              <a href="#s5">05 · generate</a>
+              <a href="#s6">06 · rag() function</a>
+              <a href="#s7">07 · chatbot</a>
+            </div>
+          </Reveal>
+
+          <Stage n="0" icon="shield" tag="Setup · keys + models" id="s0"
+            title="Install LangChain, wire up the OpenAI models" fname="cell 0 — setup" code={CODE0}>
+            <p>Same key handling as Labs 3–4: if <code className="inl">OPENAI_API_KEY</code> isn't already in the environment, <code className="inl">getpass.getpass</code> prompts for it <b>without echoing it to the screen</b> — so your key never lands in the notebook output you might share.</p>
+            <p>Two models are created. <code className="inl">ChatOpenAI("gpt-4.1-mini", temperature=0)</code> is the chat model that writes the final answer — <code className="inl">temperature=0</code> makes it as deterministic and faithful as possible. <code className="inl">OpenAIEmbeddings("text-embedding-3-small")</code> is the <b>embedding</b> model: it turns text into a vector of numbers so we can measure how close two pieces of text are in meaning. RAG uses both — embeddings to find facts, chat to phrase the answer.</p>
+          </Stage>
+
+          <Stage n="1" icon="eye" tag="Stage 1 · the problem" id="s1"
+            title="Ask without RAG — and watch it guess" fname="cell 1 — no context" code={CODE1}>
+            <p>Before building anything, ask the bare model a CloudVault question. It answers <b>fluently and confidently</b> — and probably wrongly. CloudVault is a fictional product, so there's no fact about it anywhere in the model's training data.</p>
+            <p>This is the failure RAG fixes. The model has no way to say “I don't have that information,” so it <b>hallucinates</b> a plausible-sounding number. Establishing this baseline first makes the payoff obvious once retrieval is wired in.</p>
+          </Stage>
+
+          <Stage n="2" icon="layers" tag="Stage 2 · index, part 1" id="s2"
+            title="Load the knowledge base and split into chunks" fname="cell 2 — load + split" code={CODE2}>
+            <p>Each CloudVault fact becomes a <code className="inl">Document</code> with a <code className="inl">source</code> tag like <code className="inl">kb-1</code> — that id is what the model will <b>cite</b> later, and what lets you trace any answer back to its source.</p>
+            <p><code className="inl">RecursiveCharacterTextSplitter</code> breaks long text into <b>overlapping chunks</b>. <code className="inl">chunk_size=300</code> keeps each piece small enough that retrieval stays precise — you fetch just the relevant passage, not a whole page. <code className="inl">chunk_overlap=50</code> repeats 50 characters between neighbours so a fact that straddles a boundary isn't sliced in half and lost. (Here the facts are already short, so most become a single chunk — but the splitter is exactly what you'd run on real documents.)</p>
+          </Stage>
+
+          <Stage n="3" icon="db" tag="Stage 3 · index, part 2" id="s3"
+            title="Embed every chunk and store the vectors" fname="cell 3 — vector store" code={CODE3}>
+            <p><code className="inl">from_documents</code> runs every chunk through the embedding model and stores the resulting vectors. An <b>embedding</b> is a list of numbers that captures meaning: text with <b>similar meaning lands close together</b> in that vector space, even when the words differ. “max file size” and “largest single upload” end up near each other.</p>
+            <p><code className="inl">InMemoryVectorStore</code> keeps those vectors in RAM — perfect for a lab, zero setup. In production you'd swap in a persistent store like <b>Chroma, pgvector, or Pinecone</b>; the rest of the RAG code stays identical, which is the point of using LangChain's interface.</p>
+          </Stage>
+
+          <Stage n="4" icon="compass" tag="Stage 4 · retrieve" id="s4"
+            title="Find the chunks closest to the question" fname="cell 4 — similarity_search" code={CODE4}>
+            <p><code className="inl">similarity_search(question, k=2)</code> embeds the question with the <b>same</b> model, then returns the <code className="inl">k</code> stored chunks whose vectors are nearest to it. “Nearest” means <b>closest in meaning</b>, not closest in spelling — this is how you retrieve the file-size fact even if the question words it differently.</p>
+            <p>Printing the results with their <code className="inl">source</code> ids lets you <b>see what the model will be handed</b> before it answers. If retrieval pulls the wrong chunks, no prompt can save the answer — so this step is where most RAG debugging happens.</p>
+          </Stage>
+
+          <Stage n="5" icon="chat" tag="Stage 5 · generate" id="s5"
+            title="Stuff the chunks into a grounded prompt" fname="cell 5 — prompt | llm" code={CODE5}>
+            <p>The system prompt is the safety rail: <b>answer using ONLY the provided context</b>, and <b>if the answer isn't there, say you don't know</b>. That single instruction is what turns a confident guesser into an honest, source-bound assistant — and asking it to <b>cite the source ids</b> makes every answer auditable.</p>
+            <p>We join the retrieved chunks into one <code className="inl">context</code> string and compose <code className="inl">chain = prompt | llm</code>. That <code className="inl">|</code> is LangChain's <b>LCEL pipe</b>: it wires the prompt's output straight into the model as one callable. Calling <code className="inl">chain.invoke(...)</code> fills the <code className="inl">{`{context}`}</code> and <code className="inl">{`{question}`}</code> slots, sends the finished prompt to the model, and returns the grounded answer.</p>
+          </Stage>
+
+          <Stage n="6" icon="route" tag="Stage 6 · wrap up" id="s6"
+            title="Package it as a reusable rag() function" fname="cell 6 — rag()" code={CODE6}>
+            <p><code className="inl">rag()</code> bundles the whole flow — retrieve <code className="inl">k</code> chunks, build the context, run the chain — into one call. Now any question is one line, and <code className="inl">k</code> is exposed as a dial: raise it to pull more context, lower it to stay focused.</p>
+            <p>Run it on a question the docs <b>do</b> cover and it answers with the fact and a citation. Run it on the <b>Slack</b> question and it <b>declines</b> — the docs say nothing about Slack, so the system prompt makes it admit that. A RAG system that knows what it doesn't know is the whole goal; that's what makes it trustworthy in front of real users.</p>
+          </Stage>
+
+          <Stage n="7" icon="agent" tag="Stage 7 · chatbot" id="s7"
+            title="Wrap rag() in a chat loop" fname="cell 7 — chatbot (blocks the kernel)" code={CODE7}>
+            <p>A simple <code className="inl">while True</code> loop reads a question with <code className="inl">input()</code>, passes it to <code className="inl">rag()</code>, and prints the grounded answer — a tiny CloudVault help desk. Type <code className="inl">quit</code> or <code className="inl">exit</code> to leave the loop.</p>
+            <p>Note: <code className="inl">input()</code> <b>blocks the kernel</b> while it waits for you. The cell shows as running until you type <code className="inl">quit</code> — that's expected, not a hang. Don't run other cells while it's active; press <b>Stop</b> to interrupt if you need to.</p>
+          </Stage>
+        </div>
+      </section>
+
+      {/* WATCH OUT */}
+      <section>
+        <div className="wrap">
+          <Reveal><h2 className="sec disp">Watch out for</h2></Reveal>
+          <Reveal cls="">
+          <div className="warn"><div className="ic"><Icon name="agent" size={20}/></div><div>
+            <h4>The chatbot loop blocks the kernel — type quit to release it</h4>
+            <p>Cell 7's <code className="inl">input()</code> holds the kernel until you respond. While it's active, other cells won't run — that's not a crash. Type <code className="inl">quit</code> to exit cleanly, or press <b>Stop</b> (the interrupt button) to break out.</p>
+          </div></div>
+          <div className="warn"><div className="ic"><Icon name="db" size={20}/></div><div>
+            <h4>InMemoryVectorStore lives in RAM only</h4>
+            <p>The index isn't saved to disk. If the kernel restarts, the vectors are gone — <b>re-run the indexing cells (2 and 3)</b> before retrieving again, or every <code className="inl">similarity_search</code> comes back empty.</p>
+          </div></div>
+          <div className="warn"><div className="ic"><Icon name="shield" size={20}/></div><div>
+            <h4>Both embeddings and chat call the OpenAI API</h4>
+            <p>You need a valid <code className="inl">OPENAI_API_KEY</code>, and each indexing run and each question spends a little credit — embeddings to index, chat to answer. Costs are small for this lab, but they're not zero.</p>
+          </div></div>
+          <div className="warn"><div className="ic"><Icon name="tune" size={20}/></div><div>
+            <h4>chunk_size and k are your main quality dials</h4>
+            <p>If answers miss facts, the cause is almost always retrieval, not the model. Tune <code className="inl">chunk_size</code> (smaller = more precise chunks) and <code className="inl">k</code> (larger = more context retrieved) before you touch the prompt.</p>
+          </div></div>
+          </Reveal>
+        </div>
+      </section>
+
+      {/* DONE */}
+      <section>
+        <div className="wrap">
+          <Reveal>
+            <h2 className="sec disp">You're done when…</h2>
+            <ul className="checks">
+              <li><span className="ck"><Icon name="check" size={16} c="#fff"/></span>The no-RAG answer in Stage 1 was <b>wrong or unsure</b> — the model guessed about CloudVault.</li>
+              <li><span className="ck"><Icon name="check" size={16} c="#fff"/></span><code className="inl">similarity_search</code> returned the <b>right chunks</b> (e.g. the 5 GB file-size fact) with their <code className="inl">kb-</code> source ids.</li>
+              <li><span className="ck"><Icon name="check" size={16} c="#fff"/></span><code className="inl">rag()</code> answers a grounded question with the correct fact <b>and a citation</b>.</li>
+              <li><span className="ck"><Icon name="check" size={16} c="#fff"/></span><code className="inl">rag()</code> <b>declines</b> a question the docs don't cover — like the Slack integration — instead of inventing an answer.</li>
+            </ul>
+          </Reveal>
+        </div>
+      </section>
+
+      <footer>Protech · Introduction to Generative AI — Lab 5 brief · CETI.AI</footer>
+    </div>
+  );
+}
+ReactDOM.createRoot(document.getElementById("root")).render(<Page/>);
+</script>
+</body>
+</html>

@@ -1,0 +1,786 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>7 · AI Agents and Tool-Using Models · Protech GenAI</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,700;1,9..40,400&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  /* Protech — navy + signal orange (Palette A) */
+  --navy:#14304A; --navy-700:#0E2336; --navy-900:#091824;
+  --orange:#EE7124; --orange-600:#D85F16;
+  --steel:#2E6193; --teal:#1FA0A6; --amber:#E0A33E;
+  --paper:#F6F2EB; --paper-2:#FBF8F2; --card:#FFFFFF;
+  --ink:#14202B; --muted:#566270; --hair:#E4DCCE; --hair-2:#D9D0BF;
+  /* rotating accents */
+  --a1:#EE7124; --a2:#2E6193; --a3:#1FA0A6; --a4:#14304A; --a5:#E0A33E;
+  --spring:cubic-bezier(.34,1.56,.64,1);
+  --long:cubic-bezier(.16,1,.3,1);
+  --maxw:1180px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;background:var(--navy-900);color:var(--ink);font-family:"DM Sans",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+.disp{font-family:"Bricolage Grotesque",system-ui,sans-serif;font-weight:800;letter-spacing:-.02em;line-height:1.02}
+.mono{font-family:"JetBrains Mono",ui-monospace,monospace}
+a{color:inherit}
+#root{min-height:100vh}
+/* ===== Deck stage ===== */
+.stage{position:fixed;inset:0;background:var(--paper);overflow:hidden}
+.progress{position:fixed;top:0;left:0;height:3px;background:var(--orange);z-index:60;transition:width .35s var(--long)}
+.toprail{position:fixed;top:0;left:0;right:0;height:46px;display:flex;align-items:center;justify-content:space-between;padding:0 20px;z-index:55;pointer-events:none}
+.brandtag{display:flex;align-items:center;gap:9px;font-weight:700;font-size:13px;color:var(--navy);letter-spacing:.02em}
+.brandtag .whale{color:var(--orange)}
+.counter{font-size:12px;color:var(--muted);font-weight:500}
+.counter b{color:var(--navy)}
+/* slide */
+.slidewrap{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:64px 40px 70px}
+.slide{width:100%;max-width:var(--maxw);opacity:0;transform:translateY(14px);animation:rise .5s var(--long) forwards}
+@keyframes rise{to{opacity:1;transform:none}}
+.eyebrow{display:inline-flex;align-items:center;gap:8px;font-family:"JetBrains Mono",monospace;font-size:12px;font-weight:500;letter-spacing:.14em;text-transform:uppercase;color:var(--orange-600);margin:0 0 16px}
+.eyebrow .dot{width:6px;height:6px;border-radius:50%;background:var(--orange)}
+.slide-title{font-size:clamp(30px,4.6vw,58px);color:var(--navy);margin:0 0 18px}
+.dek{font-size:clamp(17px,1.7vw,22px);color:var(--ink);max-width:64ch;line-height:1.5;margin:0 0 14px}
+.lede{font-size:clamp(15px,1.4vw,18px);color:var(--muted);max-width:70ch;line-height:1.6}
+.kicker{font-size:13px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--steel);margin:0 0 10px}
+.muted{color:var(--muted)}
+/* title slide */
+.t-hero{display:grid;grid-template-columns:1.15fr .85fr;gap:40px;align-items:center}
+@media(max-width:880px){.t-hero{grid-template-columns:1fr}}
+.t-hero h1{font-size:clamp(38px,6vw,82px);color:var(--navy);margin:.1em 0 .25em}
+.t-hero .sub{font-size:clamp(17px,2vw,24px);color:var(--ink);max-width:30ch}
+.metabar{display:flex;flex-wrap:wrap;gap:10px 22px;margin-top:26px;font-size:13px;color:var(--muted)}
+.metabar b{color:var(--navy)}
+/* so-what callout */
+.sowhat{display:flex;gap:14px;align-items:flex-start;background:var(--navy);color:var(--paper-2);border-radius:16px;padding:20px 24px;max-width:62ch;margin-top:8px}
+.sowhat .lab{font-family:"JetBrains Mono",monospace;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--amber);margin-bottom:6px}
+.sowhat p{margin:0;font-size:17px;line-height:1.5}
+/* pills */
+.pillrow{display:flex;flex-wrap:wrap;gap:9px;margin-top:18px}
+.pill{display:inline-flex;align-items:center;gap:7px;font-size:13px;font-weight:600;color:var(--navy);background:var(--card);border:1px solid var(--hair-2);border-radius:999px;padding:7px 14px}
+.pill .ic{color:var(--orange-600)}
+.lab-chip{display:inline-flex;align-items:center;gap:8px;font-family:"JetBrains Mono",monospace;font-size:12px;font-weight:500;letter-spacing:.06em;text-transform:uppercase;color:#fff;background:var(--orange);border-radius:8px;padding:7px 13px}
+/* cards / grids */
+.grid{display:grid;gap:16px}
+.g2{grid-template-columns:repeat(2,1fr)}.g3{grid-template-columns:repeat(3,1fr)}.g4{grid-template-columns:repeat(4,1fr)}
+@media(max-width:880px){.g2,.g3,.g4{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--hair);border-radius:16px;padding:20px 22px}
+.card h3{font-family:"Bricolage Grotesque",sans-serif;font-weight:700;font-size:19px;color:var(--navy);margin:0 0 8px;letter-spacing:-.01em}
+.card p{margin:0;color:var(--ink);font-size:15px;line-height:1.55}
+.card .n{font-family:"JetBrains Mono",monospace;font-size:12px;color:var(--orange-600);font-weight:500}
+.card.accent{border-top:3px solid var(--accent,var(--orange))}
+.stat{font-family:"Bricolage Grotesque",sans-serif;font-weight:800;font-size:clamp(34px,4vw,52px);color:var(--navy);line-height:1}
+.stat .u{font-size:.4em;color:var(--muted);font-weight:700;margin-left:6px}
+.statlabel{font-size:13px;color:var(--muted);margin-top:6px}
+/* figure / diagram frame */
+.figure{background:var(--card);border:1px solid var(--hair);border-radius:18px;padding:8px;overflow:hidden}
+.figure .cap{font-size:13px;color:var(--muted);padding:8px 14px 6px;font-family:"JetBrains Mono",monospace;letter-spacing:.04em}
+.two{display:grid;grid-template-columns:.92fr 1.08fr;gap:30px;align-items:center}
+@media(max-width:880px){.two{grid-template-columns:1fr;gap:18px}}
+/* notes + overlay */
+.notebar{position:fixed;left:0;right:0;bottom:0;background:var(--navy-900);color:#cfe0ee;font-size:14px;line-height:1.5;padding:14px 22px;z-index:58;transform:translateY(100%);transition:transform .3s var(--long);border-top:2px solid var(--orange)}
+.notebar.on{transform:none}
+.notebar .nl{font-family:"JetBrains Mono",monospace;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--amber);margin-bottom:5px}
+.overlay{position:fixed;inset:0;background:rgba(9,24,36,.82);z-index:70;display:none;padding:40px;overflow:auto}
+.overlay.on{display:block}
+.overlay h4{color:var(--paper);font-family:"Bricolage Grotesque";font-size:14px;letter-spacing:.1em;text-transform:uppercase;margin:0 0 16px}
+.jumpgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px;max-width:980px;margin:0 auto}
+.jump{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14);border-radius:10px;padding:11px 14px;cursor:pointer;color:var(--paper);transition:.15s}
+.jump:hover{background:var(--orange);border-color:var(--orange)}
+.jump .ji{font-family:"JetBrains Mono",monospace;font-size:11px;color:var(--amber)}
+.jump:hover .ji{color:#fff}
+.jump .jt{font-size:14px;font-weight:600;margin-top:2px}
+/* hint */
+.hint{position:fixed;bottom:14px;left:50%;transform:translateX(-50%);font-size:11px;color:var(--muted);z-index:56;font-family:"JetBrains Mono",monospace;letter-spacing:.06em;opacity:.7}
+.navhalf{position:fixed;top:46px;bottom:0;width:18%;z-index:40;cursor:pointer}
+.navhalf.l{left:0}.navhalf.r{right:0}
+@media(max-width:880px){.navhalf{display:none}}
+kbd{font-family:"JetBrains Mono",monospace;font-size:.85em;background:var(--card);border:1px solid var(--hair-2);border-bottom-width:2px;border-radius:5px;padding:1px 6px;color:var(--navy)}
+@media (prefers-reduced-motion: reduce){*{animation-duration:.001ms!important;transition-duration:.001ms!important}}
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script crossorigin src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
+<script crossorigin src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.23.5/babel.min.js"></script>
+<script type="text/babel" data-presets="react">
+const {useState,useEffect,useRef,useCallback} = React;
+
+/* ============ Protech icon set (hand-drawn line icons) ============ */
+function Icon({name,size=20,c="currentColor",sw=1.7}){
+  const p={width:size,height:size,viewBox:"0 0 24 24",fill:"none",stroke:c,strokeWidth:sw,strokeLinecap:"round",strokeLinejoin:"round"};
+  const paths={
+    brain:<><path d="M9 4a3 3 0 0 0-3 3 3 3 0 0 0-1 5.8A3 3 0 0 0 8 18a3 3 0 0 0 4 1 3 3 0 0 0 4-1 3 3 0 0 0 3-5.2A3 3 0 0 0 18 7a3 3 0 0 0-3-3 3 3 0 0 0-3 1 3 3 0 0 0-3-1Z"/><path d="M12 5v14"/></>,
+    layers:<><path d="M12 3 3 8l9 5 9-5-9-5Z"/><path d="m3 13 9 5 9-5"/></>,
+    flow:<><circle cx="5" cy="6" r="2"/><circle cx="19" cy="6" r="2"/><circle cx="12" cy="18" r="2"/><path d="M7 6h10M6 8l5 8M18 8l-5 8"/></>,
+    spark:<><path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5 18 18M18 6l-2.5 2.5M8.5 15.5 6 18"/><circle cx="12" cy="12" r="2.5"/></>,
+    token:<><rect x="3" y="9" width="4" height="6" rx="1"/><rect x="10" y="9" width="4" height="6" rx="1"/><rect x="17" y="9" width="4" height="6" rx="1"/></>,
+    target:<><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r="1"/></>,
+    db:<><ellipse cx="12" cy="6" rx="7" ry="3"/><path d="M5 6v12c0 1.7 3.1 3 7 3s7-1.3 7-3V6"/><path d="M5 12c0 1.7 3.1 3 7 3s7-1.3 7-3"/></>,
+    agent:<><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/><path d="M9 8h6"/></>,
+    tune:<><path d="M4 6h10M18 6h2M4 12h2M10 12h10M4 18h6M14 18h6"/><circle cx="16" cy="6" r="2"/><circle cx="8" cy="12" r="2"/><circle cx="12" cy="18" r="2"/></>,
+    image:<><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8.5" cy="9.5" r="1.6"/><path d="m4 17 5-5 4 4 3-3 4 4"/></>,
+    book:<><path d="M4 4h7a2 2 0 0 1 2 2v14a2 2 0 0 0-2-2H4Z"/><path d="M20 4h-7a2 2 0 0 0-2 2v14a2 2 0 0 1 2-2h7Z"/></>,
+    bolt:<><path d="M13 2 4 14h7l-1 8 9-12h-7l1-8Z"/></>,
+    shield:<><path d="M12 3 5 6v6c0 4 3 6.5 7 9 4-2.5 7-5 7-9V6l-7-3Z"/><path d="m9 12 2 2 4-4"/></>,
+    eye:<><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></>,
+    code:<><path d="m8 8-4 4 4 4M16 8l4 4-4 4M13 6l-2 12"/></>,
+    cpu:<><rect x="6" y="6" width="12" height="12" rx="2"/><path d="M9 2v3M15 2v3M9 19v3M15 19v3M2 9h3M2 15h3M19 9h3M19 15h3"/></>,
+    grid:<><rect x="4" y="4" width="7" height="7" rx="1"/><rect x="13" y="4" width="7" height="7" rx="1"/><rect x="4" y="13" width="7" height="7" rx="1"/><rect x="13" y="13" width="7" height="7" rx="1"/></>,
+    route:<><circle cx="6" cy="18" r="2"/><circle cx="18" cy="6" r="2"/><path d="M6 16V9a3 3 0 0 1 3-3h6"/><path d="m13 4 2 2-2 2"/></>,
+    chat:<><path d="M4 5h16v11H9l-4 4V5Z"/><path d="M8 10h8M8 13h5"/></>,
+    scale:<><path d="M12 3v18M5 8h14M7 21h10"/><path d="m5 8-2 5a3 3 0 0 0 6 0L7 8M19 8l-2 5a3 3 0 0 0 6 0l-2-5"/></>,
+    compass:<><circle cx="12" cy="12" r="9"/><path d="m15 9-2 5-4 1 2-5 4-1Z"/></>,
+    check:<><path d="m5 12 5 5 9-9"/></>
+  };
+  return <svg {...p} aria-hidden="true">{paths[name]||paths.spark}</svg>;
+}
+
+/* ============ Number ticker ============ */
+function Ticker({to,dur=1100,suffix="",pre="",dp=0,go}){
+  const [v,setV]=useState(0);const raf=useRef();
+  useEffect(()=>{ if(!go){setV(0);return;}
+    if(window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches){setV(to);return;}
+    let s; const step=t=>{ if(!s)s=t; const p=Math.min((t-s)/dur,1); const e=1-Math.pow(1-p,3); setV(to*e); if(p<1)raf.current=requestAnimationFrame(step); };
+    raf.current=requestAnimationFrame(step); return()=>cancelAnimationFrame(raf.current);
+  },[go,to,dur]);
+  return <span>{pre}{v.toLocaleString(undefined,{minimumFractionDigits:dp,maximumFractionDigits:dp})}{suffix}</span>;
+}
+
+/* ============ Reusable layout helpers ============ */
+const Eyebrow=({children})=> <div className="eyebrow"><span className="dot"></span>{children}</div>;
+const SoWhat=({children,label="So what"})=> <div className="sowhat"><Icon name="bolt" size={26} c="var(--amber)"/><div><div className="lab">{label}</div><p>{children}</p></div></div>;
+const Pill=({icon,children})=> <span className="pill">{icon&&<span className="ic"><Icon name={icon} size={15}/></span>}{children}</span>;
+const Card=({icon,n,title,children,accent})=> <div className="card accent" style={accent?{"--accent":accent}:null}>{n&&<div className="n">{n}</div>}<h3>{icon&&<Icon name={icon} size={18} c={accent||"var(--orange-600)"}/>} {title}</h3><p>{children}</p></div>;
+const Fig=({cap,children})=> <div className="figure"><div style={{borderRadius:12,overflow:"hidden"}}>{children}</div>{cap&&<div className="cap">{cap}</div>}</div>;
+
+/* ====== SLIDES are injected per-deck ====== */
+/* ============================================================
+   INTERACTIVE DIAGRAMS — Deck 7 · AI Agents and Tool-Using Models
+   ============================================================ */
+
+/* shared SVG helpers */
+const FRAME={width:"100%",viewBox:"0 0 560 360",style:{display:"block",background:"var(--paper-2)",borderRadius:12}};
+function Node({x,y,w,h,fill,stroke,label,sub,active,onClick,tc}){
+  return (
+    <g style={{cursor:onClick?"pointer":"default"}} onClick={onClick}>
+      <rect x={x} y={y} width={w} height={h} rx="11"
+        fill={active?fill:"#fff"} stroke={active?stroke:"var(--hair-2)"} strokeWidth={active?2.2:1.4}
+        style={{transition:"fill .3s var(--long), stroke .3s var(--long)"}}/>
+      <text x={x+w/2} y={y+(sub?h/2-4:h/2+5)} textAnchor="middle"
+        fontFamily="DM Sans" fontSize="14" fontWeight="700"
+        fill={active?(tc||"#fff"):"var(--navy)"} style={{transition:"fill .3s"}}>{label}</text>
+      {sub&&<text x={x+w/2} y={y+h/2+13} textAnchor="middle" fontFamily="JetBrains Mono" fontSize="9.5"
+        fill={active?(tc||"#fff"):"var(--muted)"} style={{transition:"fill .3s"}}>{sub}</text>}
+    </g>
+  );
+}
+
+/* ---- 1 · Agent anatomy: perceive -> plan -> act around an environment ---- */
+function AgentAnatomyDiagram(){
+  const steps=[
+    {k:"perceive",label:"Perceive",sub:"observe context",c:"var(--a2)",
+     txt:"The agent reads its inputs: the user request, current memory, and the results of any earlier tool calls."},
+    {k:"plan",label:"Plan",sub:"reason about goal",c:"var(--a1)",
+     txt:"Using the LLM as a reasoning core, the agent decides what to do next to advance the goal."},
+    {k:"act",label:"Act",sub:"select tool",c:"var(--a3)",
+     txt:"The agent selects and invokes a tool or returns a response — then observes the result and loops."}
+  ];
+  const [sel,setSel]=useState(0);
+  const cx=280,cy=170,R=98;
+  const pts=steps.map((_,i)=>{const a=-Math.PI/2+i*2*Math.PI/3;return {x:cx+R*Math.cos(a),y:cy+R*Math.sin(a)};});
+  return (
+    <div>
+      <svg {...FRAME}>
+        <circle cx={cx} cy={cy} r="150" fill="none" stroke="var(--hair)" strokeDasharray="3 6"/>
+        <text x={cx} y="34" textAnchor="middle" fontFamily="JetBrains Mono" fontSize="10"
+          fill="var(--muted)" letterSpacing="1">ENVIRONMENT</text>
+        {pts.map((p,i)=>{const n=pts[(i+1)%3];return (
+          <line key={i} x1={p.x} y1={p.y} x2={n.x} y2={n.y}
+            stroke={sel===i?steps[i].c:"var(--hair-2)"} strokeWidth={sel===i?2.6:1.6}
+            markerEnd="url(#aa-arrow)" style={{transition:"stroke .3s"}}/>);})}
+        <defs><marker id="aa-arrow" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto">
+          <path d="M0 0L9 4.5L0 9z" fill="var(--muted)"/></marker></defs>
+        <circle cx={cx} cy={cy} r="30" fill="var(--navy)"/>
+        <text x={cx} y={cy-2} textAnchor="middle" fontFamily="DM Sans" fontSize="11" fontWeight="700" fill="#fff">LLM</text>
+        <text x={cx} y={cy+11} textAnchor="middle" fontFamily="JetBrains Mono" fontSize="7.5" fill="var(--amber)">reasoning core</text>
+        {steps.map((s,i)=>(
+          <g key={i} onClick={()=>setSel(i)} style={{cursor:"pointer"}}>
+            <circle cx={pts[i].x} cy={pts[i].y} r="40"
+              fill={sel===i?s.c:"#fff"} stroke={s.c} strokeWidth={sel===i?2.4:1.6}
+              style={{transition:"fill .3s"}}/>
+            <text x={pts[i].x} y={pts[i].y-2} textAnchor="middle" fontFamily="DM Sans" fontSize="13" fontWeight="700"
+              fill={sel===i?"#fff":"var(--navy)"} style={{transition:"fill .3s"}}>{s.label}</text>
+            <text x={pts[i].x} y={pts[i].y+12} textAnchor="middle" fontFamily="JetBrains Mono" fontSize="8"
+              fill={sel===i?"#fff":"var(--muted)"} style={{transition:"fill .3s"}}>{s.sub}</text>
+          </g>
+        ))}
+      </svg>
+      <div style={{display:"flex",gap:8,padding:"4px 10px 2px",flexWrap:"wrap"}}>
+        {steps.map((s,i)=>(
+          <button key={i} onClick={()=>setSel(i)} style={{cursor:"pointer",border:"none",borderRadius:8,
+            padding:"7px 13px",fontFamily:"DM Sans",fontWeight:700,fontSize:13,
+            background:sel===i?s.c:"#fff",color:sel===i?"#fff":"var(--navy)",
+            boxShadow:sel===i?"none":"inset 0 0 0 1px var(--hair-2)",transition:"all .2s"}}>{s.label}</button>
+        ))}
+      </div>
+      <p style={{margin:"8px 12px 4px",fontSize:14,lineHeight:1.5,color:"var(--ink)"}}>{steps[sel].txt}</p>
+    </div>
+  );
+}
+
+/* ---- 2 · RL agent vs LLM agent: toggle structural comparison ---- */
+function RLvsLLMDiagram(){
+  const [mode,setMode]=useState("rl");
+  const rl=mode==="rl";
+  const rows=[
+    {l:"Learning",rl:"Updates policy weights during interaction",llm:"Fixed weights — no online learning"},
+    {l:"Improvement",rl:"Gradient descent to raise expected reward",llm:"Happens in pretraining and RLHF, before deploy"},
+    {l:"Signal",rl:"Explicit numeric reward from environment",llm:"Language reasoning, tool calls, reflection"},
+    {l:"Role at run time",rl:"A learning agent",llm:"An inference-time controller"}
+  ];
+  return (
+    <div>
+      <div style={{display:"flex",gap:6,padding:"6px 10px",justifyContent:"center"}}>
+        {[["rl","RL agent","var(--a2)"],["llm","LLM agent","var(--a1)"]].map(([k,t,c])=>(
+          <button key={k} onClick={()=>setMode(k)} style={{cursor:"pointer",border:"none",borderRadius:999,
+            padding:"8px 18px",fontFamily:"DM Sans",fontWeight:700,fontSize:14,
+            background:mode===k?c:"#fff",color:mode===k?"#fff":"var(--navy)",
+            boxShadow:mode===k?"none":"inset 0 0 0 1px var(--hair-2)",transition:"all .2s"}}>{t}</button>
+        ))}
+      </div>
+      <svg {...FRAME} viewBox="0 0 560 200">
+        <Node x={40} y={70} w={150} h={60} fill={rl?"var(--a2)":"var(--a1)"} stroke={rl?"var(--a2)":"var(--a1)"}
+          label="Agent" sub={rl?"chooses action":"chooses action"} active={true}/>
+        <Node x={370} y={70} w={150} h={60} fill="var(--navy)" stroke="var(--navy)"
+          label="Environment" sub={rl?"state + reward":"tools + memory"} active={true}/>
+        <line x1="190" y1="90" x2="370" y2="90" stroke="var(--ink)" strokeWidth="2" markerEnd="url(#rl-a)"/>
+        <text x="280" y="83" textAnchor="middle" fontFamily="JetBrains Mono" fontSize="10" fill="var(--muted)">action</text>
+        <line x1="370" y1="112" x2="190" y2="112" stroke={rl?"var(--a2)":"var(--a1)"} strokeWidth="2" markerEnd="url(#rl-b)"/>
+        <text x="280" y="128" textAnchor="middle" fontFamily="JetBrains Mono" fontSize="10"
+          fill={rl?"var(--a2)":"var(--a1)"} style={{transition:"fill .3s"}}>{rl?"reward + next state":"observation"}</text>
+        <text x="115" y="150" textAnchor="middle" fontFamily="JetBrains Mono" fontSize="9" fill="var(--muted)">
+          {rl?"weights update ↺":"weights frozen ✕"}</text>
+        <defs>
+          <marker id="rl-a" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="var(--ink)"/></marker>
+          <marker id="rl-b" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill={rl?"var(--a2)":"var(--a1)"}/></marker>
+        </defs>
+      </svg>
+      <div style={{padding:"2px 12px 6px"}}>
+        {rows.map((r,i)=>(
+          <div key={i} style={{display:"grid",gridTemplateColumns:"118px 1fr",gap:10,padding:"6px 0",
+            borderTop:i?"1px solid var(--hair)":"none",alignItems:"center"}}>
+            <span style={{fontFamily:"JetBrains Mono",fontSize:11,color:"var(--muted)",textTransform:"uppercase"}}>{r.l}</span>
+            <span style={{fontSize:14,fontWeight:600,color:rl?"var(--a2)":"var(--a1)",transition:"color .3s"}}>{rl?r.rl:r.llm}</span>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+/* ---- 3 · ReAct loop: step through Reason -> Act -> Observe with worked example ---- */
+function ReactLoopDiagram(){
+  const trace=[
+    {ph:"Thought",c:"var(--a1)",t:"I need financial data for the last 3 quarters."},
+    {ph:"Action",c:"var(--a3)",t:"query_database(\"revenue_last_3_quarters\")"},
+    {ph:"Observation",c:"var(--a2)",t:"Q1: 100M · Q2: 108M · Q3: 117M"},
+    {ph:"Thought",c:"var(--a1)",t:"Now calculate percentage growth."},
+    {ph:"Action",c:"var(--a3)",t:"calculate_growth([100,108,117])"},
+    {ph:"Observation",c:"var(--a2)",t:"[8%, 8.3%]"},
+    {ph:"Final answer",c:"var(--navy)",t:"Average growth was about 8.15 percent."}
+  ];
+  const [step,setStep]=useState(0);
+  const cur=trace[step];
+  const phase=cur.ph==="Final answer"?"final":cur.ph.toLowerCase();
+  const ring=[{k:"thought",label:"Reason",x:280,y:80},{k:"action",label:"Act",x:430,y:230},{k:"observation",label:"Observe",x:130,y:230}];
+  return (
+    <div>
+      <svg {...FRAME} viewBox="0 0 560 320">
+        <path d="M280 120 A95 95 0 0 1 392 232" fill="none" stroke="var(--hair-2)" strokeWidth="2" markerEnd="url(#rc-a)"/>
+        <path d="M392 268 A95 95 0 0 1 168 268" fill="none" stroke="var(--hair-2)" strokeWidth="2" markerEnd="url(#rc-a)"/>
+        <path d="M168 232 A95 95 0 0 1 248 124" fill="none" stroke="var(--hair-2)" strokeWidth="2" markerEnd="url(#rc-a)"/>
+        <defs><marker id="rc-a" markerWidth="9" markerHeight="9" refX="6" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="var(--muted)"/></marker></defs>
+        {ring.map((r,i)=>{const on=phase===r.k||(phase==="final"&&r.k==="thought");return (
+          <g key={i}>
+            <circle cx={r.x} cy={r.y} r="44" fill={on?["var(--a1)","var(--a3)","var(--a2)"][i]:"#fff"}
+              stroke={["var(--a1)","var(--a3)","var(--a2)"][i]} strokeWidth={on?2.4:1.6} style={{transition:"fill .3s"}}/>
+            <text x={r.x} y={r.y+5} textAnchor="middle" fontFamily="DM Sans" fontSize="14" fontWeight="700"
+              fill={on?"#fff":"var(--navy)"} style={{transition:"fill .3s"}}>{r.label}</text>
+          </g>);})}
+      </svg>
+      <div style={{margin:"2px 12px 6px",background:"var(--navy-900)",borderRadius:10,padding:"12px 14px"}}>
+        <div style={{fontFamily:"JetBrains Mono",fontSize:11,letterSpacing:"1px",textTransform:"uppercase",color:cur.c==="var(--navy)"?"var(--amber)":cur.c,marginBottom:5,fontWeight:700}}>{cur.ph}</div>
+        <div style={{fontFamily:"JetBrains Mono",fontSize:13,color:"#cfe0ee",lineHeight:1.5}}>{cur.t}</div>
+      </div>
+      <div style={{display:"flex",gap:8,padding:"2px 12px 4px",alignItems:"center"}}>
+        <button onClick={()=>setStep(s=>Math.max(0,s-1))} disabled={step===0} style={{cursor:step===0?"default":"pointer",
+          border:"none",borderRadius:8,padding:"7px 14px",fontWeight:700,fontFamily:"DM Sans",
+          background:"#fff",color:"var(--navy)",opacity:step===0?.4:1,boxShadow:"inset 0 0 0 1px var(--hair-2)"}}>Back</button>
+        <button onClick={()=>setStep(s=>Math.min(trace.length-1,s+1))} disabled={step===trace.length-1} style={{cursor:step===trace.length-1?"default":"pointer",
+          border:"none",borderRadius:8,padding:"7px 14px",fontWeight:700,fontFamily:"DM Sans",
+          background:"var(--orange)",color:"#fff",opacity:step===trace.length-1?.4:1}}>Step the loop</button>
+        <span style={{marginLeft:"auto",fontFamily:"JetBrains Mono",fontSize:12,color:"var(--muted)"}}>{step+1} / {trace.length}</span>
+      </div>
+    </div>
+  );
+}
+
+/* ---- 4 · Agent architectures: single vs multi / orchestrator selector ---- */
+function ArchitectureDiagram(){
+  const [arch,setArch]=useState("single");
+  const single=arch==="single";
+  return (
+    <div>
+      <div style={{display:"flex",gap:6,padding:"6px 10px",justifyContent:"center"}}>
+        {[["single","Single agent"],["multi","Orchestrator + workers"]].map(([k,t])=>(
+          <button key={k} onClick={()=>setArch(k)} style={{cursor:"pointer",border:"none",borderRadius:999,
+            padding:"8px 16px",fontFamily:"DM Sans",fontWeight:700,fontSize:13,
+            background:arch===k?"var(--orange)":"#fff",color:arch===k?"#fff":"var(--navy)",
+            boxShadow:arch===k?"none":"inset 0 0 0 1px var(--hair-2)",transition:"all .2s"}}>{t}</button>
+        ))}
+      </div>
+      <svg {...FRAME} viewBox="0 0 560 260">
+        <defs><marker id="ar-a" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="var(--muted)"/></marker></defs>
+        {single?(
+          <g>
+            <Node x={205} y={28} w={150} h={54} fill="var(--a1)" stroke="var(--a1)" label="Agent" sub="one control loop" active/>
+            {[["search",90],["query",230],["compute",370]].map(([t,x],i)=>(
+              <g key={i}>
+                <line x1="280" y1="82" x2={x+45} y2="160" stroke="var(--hair-2)" strokeWidth="1.6" markerEnd="url(#ar-a)"/>
+                <Node x={x} y={160} w={90} h={48} fill="var(--a3)" stroke="var(--a3)" label={t} sub="tool" active/>
+              </g>
+            ))}
+            <text x="280" y="238" textAnchor="middle" fontFamily="JetBrains Mono" fontSize="10" fill="var(--muted)">one reasoning core selects from many tools</text>
+          </g>
+        ):(
+          <g>
+            <Node x={205} y={22} w={150} h={52} fill="var(--navy)" stroke="var(--navy)" label="Orchestrator" sub="plans & routes" active tc="#fff"/>
+            {[["Research",60,"var(--a2)"],["Drafting",235,"var(--a1)"],["Review",410,"var(--a3)"]].map(([t,x,c],i)=>(
+              <g key={i}>
+                <line x1="280" y1="74" x2={x+45} y2="135" stroke="var(--hair-2)" strokeWidth="1.6" markerEnd="url(#ar-a)"/>
+                <Node x={x} y={135} w={90} h={50} fill={c} stroke={c} label={t} sub="sub-agent" active/>
+                <line x1={x+45} y1="185" x2={x+45} y2="210" stroke="var(--hair-2)" strokeWidth="1.4" markerEnd="url(#ar-a)"/>
+                <rect x={x+18} y="210" width="54" height="30" rx="7" fill="#fff" stroke="var(--hair-2)"/>
+                <text x={x+45} y="229" textAnchor="middle" fontFamily="JetBrains Mono" fontSize="9" fill="var(--muted)">tools</text>
+              </g>
+            ))}
+          </g>
+        )}
+      </svg>
+      <p style={{margin:"6px 12px 6px",fontSize:14,lineHeight:1.5,color:"var(--ink)"}}>
+        {single?"A single agent runs one structured control loop, choosing the next tool each turn. Simple to reason about; the loop is the whole architecture."
+        :"An orchestrator decomposes the goal and routes sub-tasks to scoped worker agents, each with its own tools. More capacity, more coordination to manage."}
+      </p>
+    </div>
+  );
+}
+
+/* ---- 5 · Memory integration: short-term context vs long-term store ---- */
+function MemoryDiagram(){
+  const [view,setView]=useState("short");
+  const short=view==="short";
+  const shortItems=["Conversation history","Tool call history","Observations","Current plan","Active constraints","Partial outputs"];
+  const longItems=[["Semantic","facts & knowledge"],["Episodic","what happened before"],["User","preferences"]];
+  return (
+    <div>
+      <div style={{display:"flex",gap:6,padding:"6px 10px",justifyContent:"center"}}>
+        {[["short","Short-term","var(--a3)"],["long","Long-term","var(--a2)"]].map(([k,t,c])=>(
+          <button key={k} onClick={()=>setView(k)} style={{cursor:"pointer",border:"none",borderRadius:999,
+            padding:"8px 16px",fontFamily:"DM Sans",fontWeight:700,fontSize:13,
+            background:view===k?c:"#fff",color:view===k?"#fff":"var(--navy)",
+            boxShadow:view===k?"none":"inset 0 0 0 1px var(--hair-2)",transition:"all .2s"}}>{t}</button>
+        ))}
+      </div>
+      <svg {...FRAME} viewBox="0 0 560 150">
+        <defs><marker id="mm-a" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="var(--muted)"/></marker></defs>
+        <Node x={210} y={50} w={140} h={56} fill="var(--a1)" stroke="var(--a1)" label="Agent loop" sub="plan · act · observe" active/>
+        {short?(
+          <g>
+            <rect x="30" y="40" width="150" height="76" rx="11" fill="var(--a3)" stroke="var(--a3)"/>
+            <text x="105" y="66" textAnchor="middle" fontFamily="DM Sans" fontSize="13" fontWeight="700" fill="#fff">Context window</text>
+            <text x="105" y="84" textAnchor="middle" fontFamily="JetBrains Mono" fontSize="9" fill="#fff">active, ephemeral</text>
+            <text x="105" y="100" textAnchor="middle" fontFamily="JetBrains Mono" fontSize="9" fill="#fff">limited tokens</text>
+            <line x1="180" y1="78" x2="210" y2="78" stroke="var(--a3)" strokeWidth="2" markerEnd="url(#mm-a)"/>
+            <line x1="350" y1="92" x2="180" y2="116" stroke="var(--hair-2)" strokeWidth="1.6" markerEnd="url(#mm-a)" strokeDasharray="3 4"/>
+          </g>
+        ):(
+          <g>
+            <ellipse cx="105" cy="50" rx="58" ry="12" fill="var(--a2)"/>
+            <path d="M47 50 v52 c0 9 26 16 58 16 s58-7 58-16 V50" fill="var(--a2)" opacity=".85"/>
+            <text x="105" y="80" textAnchor="middle" fontFamily="DM Sans" fontSize="13" fontWeight="700" fill="#fff">Long-term store</text>
+            <text x="105" y="96" textAnchor="middle" fontFamily="JetBrains Mono" fontSize="8.5" fill="#fff">vectors · SQL · docs</text>
+            <line x1="163" y1="78" x2="210" y2="78" stroke="var(--a2)" strokeWidth="2" markerEnd="url(#mm-a)"/>
+            <text x="186" y="70" textAnchor="middle" fontFamily="JetBrains Mono" fontSize="8" fill="var(--muted)">retrieve</text>
+          </g>
+        )}
+      </svg>
+      {short?(
+        <div style={{display:"flex",flexWrap:"wrap",gap:6,padding:"2px 12px 8px"}}>
+          {shortItems.map((it,i)=>(
+            <span key={i} style={{fontFamily:"JetBrains Mono",fontSize:11,fontWeight:500,color:"var(--navy)",
+              background:"#fff",border:"1px solid var(--hair-2)",borderRadius:7,padding:"5px 10px"}}>{it}</span>
+          ))}
+        </div>
+      ):(
+        <div style={{display:"grid",gridTemplateColumns:"1fr 1fr 1fr",gap:8,padding:"2px 12px 8px"}}>
+          {longItems.map(([t,s],i)=>(
+            <div key={i} style={{background:"#fff",border:"1px solid var(--hair-2)",borderRadius:9,padding:"8px 10px"}}>
+              <div style={{fontFamily:"DM Sans",fontWeight:700,fontSize:13,color:"var(--a2)"}}>{t}</div>
+              <div style={{fontFamily:"JetBrains Mono",fontSize:10,color:"var(--muted)",marginTop:2}}>{s}</div>
+            </div>
+          ))}
+        </div>
+      )}
+      <p style={{margin:"0 12px 4px",fontSize:14,lineHeight:1.5,color:"var(--ink)"}}>
+        {short?"Short-term memory is the live context inside the loop — it carries state across iterations but vanishes when the loop ends."
+        :"Long-term memory persists across sessions in an external store and is retrieved by relevance, so the agent does not start every session from zero."}
+      </p>
+    </div>
+  );
+}
+
+/* ---- 6 · Guardrails: input/output checks wrapping the agent ---- */
+function GuardrailsDiagram(){
+  const layers=[
+    {k:"input",label:"Input validation",c:"var(--a2)",txt:"Separate system instructions, user input, and tool outputs. Tag context and sanitize before the agent reasons."},
+    {k:"tool",label:"Tool validation",c:"var(--a1)",txt:"Allow-listed registry, strict JSON schema and type checks. The model may only select defined tools."},
+    {k:"exec",label:"Execution isolation",c:"var(--a3)",txt:"Run code in sandboxes with scoped credentials and least privilege. Confirm or simulate destructive actions."},
+    {k:"output",label:"Output filtering",c:"var(--a5)",txt:"Verify decisions deterministically and escalate high-impact actions to a human before they take effect."}
+  ];
+  const [sel,setSel]=useState(0);
+  return (
+    <div>
+      <svg {...FRAME} viewBox="0 0 560 240">
+        {layers.map((l,i)=>{const inset=i*26,on=sel===i;return (
+          <rect key={i} x={40+inset} y={20+inset} width={480-inset*2} height={200-inset*2} rx="14"
+            fill={on?l.c:"none"} fillOpacity={on?.1:0} stroke={l.c} strokeWidth={on?2.6:1.6}
+            onClick={()=>setSel(i)} style={{cursor:"pointer",transition:"all .3s"}}/>);})}
+        <circle cx="280" cy="120" r="34" fill="var(--navy)"/>
+        <text x="280" y="116" textAnchor="middle" fontFamily="DM Sans" fontSize="12" fontWeight="700" fill="#fff">Agent</text>
+        <text x="280" y="130" textAnchor="middle" fontFamily="JetBrains Mono" fontSize="7.5" fill="var(--amber)">suggests</text>
+        {layers.map((l,i)=>(
+          <text key={i} x={52+i*26} y={36+i*26} fontFamily="JetBrains Mono" fontSize="9" fontWeight={sel===i?700:400}
+            fill={l.c} onClick={()=>setSel(i)} style={{cursor:"pointer"}}>{i+1}</text>
+        ))}
+      </svg>
+      <div style={{display:"flex",gap:6,padding:"2px 10px 4px",flexWrap:"wrap"}}>
+        {layers.map((l,i)=>(
+          <button key={i} onClick={()=>setSel(i)} style={{cursor:"pointer",border:"none",borderRadius:8,
+            padding:"7px 11px",fontFamily:"DM Sans",fontWeight:700,fontSize:12.5,
+            background:sel===i?l.c:"#fff",color:sel===i?"#fff":"var(--navy)",
+            boxShadow:sel===i?"none":"inset 0 0 0 1px var(--hair-2)",transition:"all .2s"}}>{l.label}</button>
+        ))}
+      </div>
+      <p style={{margin:"6px 12px 4px",fontSize:14,lineHeight:1.5,color:"var(--ink)"}}>{layers[sel].txt}</p>
+    </div>
+  );
+}
+
+const SLIDES=[
+  /* 1 · title */
+  { kind:"title", title:"AI Agents and Tool-Using Models", menu:"Title",
+    note:"Set the frame: this module is about LLMs that do not just generate text — they decide, act, and loop. Five threads: agents, tool use, architectures, memory, guardrails.",
+    render:()=>(<div className="t-hero">
+      <div>
+        <div className="lab-chip"><Icon name="agent" size={15} c="#fff"/> Module 07</div>
+        <h1 className="disp">AI Agents and Tool-Using Models</h1>
+        <p className="sub">When an LLM stops answering and starts acting — deciding, calling tools, and looping toward a goal.</p>
+        <div className="metabar">
+          <span><b>Protech</b> · Introduction to Generative AI</span>
+          <span><b>5</b> threads</span>
+          <span><b>6</b> interactive diagrams</span>
+        </div>
+        <div className="pillrow">
+          <Pill icon="agent">Agents</Pill><Pill icon="code">Tool use</Pill>
+          <Pill icon="route">Architectures</Pill><Pill icon="db">Memory</Pill><Pill icon="shield">Guardrails</Pill>
+        </div>
+      </div>
+      <Fig cap="Interactive · click a phase"><AgentAnatomyDiagram/></Fig>
+    </div>) },
+
+  /* 2 · what is an agent */
+  { kind:"diagram", title:"What is an AI agent", menu:"What is an agent",
+    note:"Definition: a system that uses an LLM to decide what actions to take to achieve a goal. The LLM generates text; the agent makes decisions and executes them. The LLM is the reasoning core inside a larger control system.",
+    render:()=>(<><Eyebrow>Agents · 01</Eyebrow><h2 className="slide-title">An agent decides, then acts</h2>
+      <div className="two">
+        <div>
+          <p className="dek">An AI agent is a system that uses an LLM to decide what actions to take in order to achieve a goal.</p>
+          <p className="lede">It has a goal, reasons about it, selects tools, takes actions, observes results, and iterates until the task is complete.</p>
+          <SoWhat>The LLM only generates text. The agent is the control system that turns that text into decisions and executed actions.</SoWhat>
+        </div>
+        <Fig cap="Interactive · perceive, plan, act"><AgentAnatomyDiagram/></Fig>
+      </div></>) },
+
+  /* 3 · core characteristics */
+  { kind:"cards", title:"Core characteristics", menu:"Core characteristics",
+    note:"Walk the six characteristics. Emphasize iteration — a single response is not an agent. The loop is what distinguishes an agent from a chatbot.",
+    render:()=>(<><Eyebrow>Agents · 02</Eyebrow><h2 className="slide-title">Six things every agent does</h2>
+      <div className="grid g3">
+        <Card icon="target" n="01" title="Has a goal" accent="var(--a1)">A concrete objective the work is aimed at.</Card>
+        <Card icon="brain" n="02" title="Uses reasoning" accent="var(--a2)">Thinks about how to advance toward the goal.</Card>
+        <Card icon="code" n="03" title="Selects tools" accent="var(--a3)">Chooses which operation to invoke next.</Card>
+        <Card icon="bolt" n="04" title="Takes actions" accent="var(--a5)">Executes the chosen tool or response.</Card>
+        <Card icon="eye" n="05" title="Observes results" accent="var(--a2)">Reads what the action returned.</Card>
+        <Card icon="route" n="06" title="Iterates" accent="var(--a1)">Loops until the task is complete.</Card>
+      </div></>) },
+
+  /* 4 · RL vs LLM agents */
+  { kind:"diagram", title:"RL agent vs LLM agent", menu:"RL vs LLM agent",
+    note:"Classical RL agents interact with an environment, receive reward, and update policy weights via gradient descent. LLM agents follow a structurally similar loop but do not learn online. Toggle the diagram to compare.",
+    render:()=>(<><Eyebrow>Agents · 03</Eyebrow><h2 className="slide-title">Same loop, different engine</h2>
+      <div className="two">
+        <div>
+          <p className="dek">A classical reinforcement-learning agent interacts with an environment over time — observing state, choosing actions, receiving reward.</p>
+          <p className="lede">LLM agents follow a superficially similar loop, but there is usually no online learning. The structure matches; the learning does not.</p>
+          <SoWhat>RL agents learn during interaction. LLM agents are inference-time controllers running on fixed, pre-trained weights.</SoWhat>
+        </div>
+        <Fig cap="Interactive · toggle the agent type"><RLvsLLMDiagram/></Fig>
+      </div></>) },
+
+  /* 5 · structural similarity */
+  { kind:"cards", title:"Structural similarity", menu:"Structural similarity",
+    note:"The similarity is only architectural. The real difference is learning versus inference. LLM agents simulate planning through chain-of-thought, tool calls, and reflection rather than learning a value function. RLHF happens before deployment, not during execution.",
+    render:()=>(<><Eyebrow>Agents · 04</Eyebrow><h2 className="slide-title">Learning versus inference</h2>
+      <p className="lede" style={{marginBottom:18}}>The resemblance between RL and LLM agents is architectural only. What separates them is whether the policy changes while the task runs.</p>
+      <div className="grid g2">
+        <Card icon="tune" title="RL agent learns" accent="var(--a2)">Updates policy weights during interaction, optimizing a learned value function to maximize expected reward.</Card>
+        <Card icon="brain" title="LLM agent infers" accent="var(--a1)">Uses fixed weights. It simulates planning with chain-of-thought, tool calls, reflection, and planning prompts — it does not learn the plan.</Card>
+        <Card icon="layers" title="When LLMs improve" accent="var(--a3)">During pretraining and RLHF fine-tuning (PPO or DPO) — offline, before deployment. Not during task execution.</Card>
+        <Card icon="compass" title="Role at run time" accent="var(--a5)">The LLM agent is an inference-time controller, approximating optimal behavior without updating its policy.</Card>
+      </div></>) },
+
+  /* 6 · tool use — the core problem */
+  { kind:"split", title:"Why free-form text fails", menu:"Why text fails",
+    note:"LLMs naturally output free-form text that is not actionable. To act on it you must parse, infer intent, extract parameters, and hope the format is consistent. That introduces ambiguity, fragility, hallucinated formats, and parsing errors. Free-form text is not a reliable control signal.",
+    render:()=>(<><Eyebrow>Tool use · 05</Eyebrow><h2 className="slide-title">Free-form text is not a control signal</h2>
+      <div className="two">
+        <div>
+          <p className="dek">Left to itself, a model says: "You should call the weather API with Berlin as the city parameter."</p>
+          <p className="lede">To act on that, an agent must parse the text, infer intent, extract parameters, and hope the format stays consistent.</p>
+          <SoWhat>Ambiguity, fragility, hallucinated formats, and parsing errors all follow. Prose cannot be a reliable control signal.</SoWhat>
+        </div>
+        <div className="grid" style={{gap:12}}>
+          <Card icon="chat" title="Parse text" accent="var(--a2)">Read prose that was never meant to be machine-readable.</Card>
+          <Card icon="brain" title="Infer intent" accent="var(--a1)">Guess what action the sentence actually means.</Card>
+          <Card icon="token" title="Extract parameters" accent="var(--a3)">Pull arguments out of an inconsistent format.</Card>
+          <Card icon="spark" title="Hope it holds" accent="var(--a5)">Fragility, ambiguity, and hallucinated formats follow.</Card>
+        </div>
+      </div></>) },
+
+  /* 7 · function calling */
+  { kind:"split", title:"Function calling", menu:"Function calling",
+    note:"Function calling constrains the model to produce structured output matching a predefined schema — a function invocation. You provide tool definitions: name, parameter types, required fields, descriptions. The output is constrained to match. This turns a text generator into a controllable decision engine.",
+    render:()=>(<><Eyebrow>Tool use · 06</Eyebrow><h2 className="slide-title">Constrain the model to a schema</h2>
+      <div className="two">
+        <div>
+          <p className="dek">Instead of arbitrary text, the model is constrained to produce structured output matching a predefined schema — a function invocation.</p>
+          <p className="lede">You provide a list of functions with parameter types, required fields, and descriptions. Modern LLM APIs do automatic argument extraction against that schema.</p>
+          <SoWhat>Function calling turns a text generator into a controllable decision engine. It is the foundation of reliable agents.</SoWhat>
+        </div>
+        <div className="grid" style={{gap:12}}>
+          <Card icon="code" title="Tool definitions" accent="var(--a1)">Name plus JSON schema for every available function.</Card>
+          <Card icon="grid" title="Structured output" accent="var(--a2)">Output constrained to valid, machine-readable shape.</Card>
+          <Card icon="check" title="Required fields" accent="var(--a3)">Parameter types and required fields declared up front.</Card>
+          <Card icon="tune" title="Auto extraction" accent="var(--a5)">The API extracts arguments to match the schema.</Card>
+        </div>
+      </div></>) },
+
+  /* 8 · execution pipeline / ReAct loop */
+  { kind:"diagram", title:"The agent loop emerges", menu:"ReAct loop",
+    note:"Walk the worked example. User goal becomes a tool call, the system validates JSON and types, deterministic code executes, the observation returns to the model, and the model decides: stop, confirm, or act again. Step the class through reason, act, observe. This is where the agent loop emerges.",
+    render:()=>(<><Eyebrow>Tool use · 07</Eyebrow><h2 className="slide-title">Reason, act, observe — repeat</h2>
+      <div className="two">
+        <div>
+          <p className="dek">An LLM agent loops: think, call a tool, read the result, decide again. The ReAct pattern interleaves reasoning steps with actions.</p>
+          <p className="lede">Tool output returns to the model, which then decides whether to stop, confirm to the user, or take another action.</p>
+          <SoWhat>The loop is what turns a chat model into something that gets work done. Real observations keep the agent grounded.</SoWhat>
+        </div>
+        <Fig cap="Interactive · step the loop"><ReactLoopDiagram/></Fig>
+      </div></>) },
+
+  /* 9 · validation + why function calling matters */
+  { kind:"cards", title:"Why function calling matters", menu:"Why it matters",
+    note:"Function calling constrains the output space, reduces hallucinated actions, enables deterministic execution, and makes agents programmable. The system validates JSON, checks required fields, verifies types, applies security checks. The LLM decides; software executes. That clean separation is the whole point.",
+    render:()=>(<><Eyebrow>Tool use · 08</Eyebrow><h2 className="slide-title">The LLM decides, software executes</h2>
+      <div className="grid g2">
+        <Card icon="target" title="Constrains output space" accent="var(--a1)">Valid structured outputs only — less entropy, fewer formatting hallucinations, more reliability.</Card>
+        <Card icon="shield" title="Reduces hallucinated actions" accent="var(--a2)">The model can only select from defined tools. Invalid tools are impossible. Behavior is bounded.</Card>
+        <Card icon="cpu" title="Deterministic execution" accent="var(--a3)">Reasoning is probabilistic; execution is deterministic. A hybrid of both, cleanly separated.</Card>
+        <Card icon="tune" title="Programmable agents" accent="var(--a5)">Add or restrict tools, apply permissions, log actions, enforce policy — the system becomes engineerable.</Card>
+      </div></>) },
+
+  /* 10 · agent architectures */
+  { kind:"diagram", title:"Agent architectures", menu:"Architectures",
+    note:"Architectures define how reasoning, decision-making, and tool execution are organized. The conceptual shift is from single-response generation to structured control loops. Toggle between a single agent and an orchestrator routing to scoped sub-agents.",
+    render:()=>(<><Eyebrow>Architectures · 09</Eyebrow><h2 className="slide-title">From one response to a control loop</h2>
+      <div className="two">
+        <div>
+          <p className="dek">Architectures define how reasoning, decision-making, and tool execution are organized. Agents are not prompted once — they operate through structured interaction patterns.</p>
+          <p className="lede">A single agent runs one loop over many tools. An orchestrator decomposes the goal and routes sub-tasks to scoped worker agents.</p>
+          <SoWhat>The conceptual shift is from single-response generation to structured control loops.</SoWhat>
+        </div>
+        <Fig cap="Interactive · single vs orchestrator"><ArchitectureDiagram/></Fig>
+      </div></>) },
+
+  /* 11 · stopping criteria */
+  { kind:"cards", title:"Stopping criteria", menu:"Stopping criteria",
+    note:"Practical stopping criteria matter in real agents. Without them, an agent can get stuck repeating similar failed queries — a classic stuck loop. Define a progress metric and stop when it stops improving: for example, stop after 3 consecutive tool calls with no new high-confidence source or filled field.",
+    render:()=>(<><Eyebrow>Architectures · 10</Eyebrow><h2 className="slide-title">Knowing when to stop</h2>
+      <p className="lede" style={{marginBottom:18}}>The ReAct loop continues until the goal is satisfied, a stopping condition triggers, or a human is required. Without real limits, agents fall into stuck loops repeating similar failed queries.</p>
+      <div className="grid g3">
+        <Card icon="bolt" title="Max tool calls" accent="var(--a1)">A hard ceiling, for example eight calls, caps runaway loops.</Card>
+        <Card icon="token" title="Budget reached" accent="var(--a2)">Max total tokens or a time budget bounds cost.</Card>
+        <Card icon="target" title="Confidence threshold" accent="var(--a3)">Stop once the answer is confident enough.</Card>
+        <Card icon="route" title="No progress detected" accent="var(--a5)">Stop after 3 consecutive calls without new high-confidence info.</Card>
+        <Card icon="shield" title="Retry budget exceeded" accent="var(--a2)">Tool failures beyond a limit end the loop.</Card>
+        <Card icon="agent" title="Human required" accent="var(--a1)">Hand off when the agent cannot make progress alone.</Card>
+      </div></>) },
+
+  /* 12 · memory integration */
+  { kind:"diagram", title:"Memory integration", menu:"Memory",
+    note:"Without memory, agents repeat tool calls, forget intermediate results, lose track of constraints, and contradict earlier decisions. Memory is how the agent carries state across iterations. Toggle between short-term context and the long-term store.",
+    render:()=>(<><Eyebrow>Memory · 11</Eyebrow><h2 className="slide-title">Carrying state across the loop</h2>
+      <div className="two">
+        <div>
+          <p className="dek">Each iteration produces new state — tool outputs, partial conclusions, updated plans, user corrections. Memory carries that state forward.</p>
+          <p className="lede">Without it, an agent repeats tool calls, forgets results, loses constraints, and contradicts its earlier decisions.</p>
+          <SoWhat>Short-term memory makes a single run coherent. Long-term memory makes the agent consistent across sessions.</SoWhat>
+        </div>
+        <Fig cap="Interactive · short-term vs long-term"><MemoryDiagram/></Fig>
+      </div></>) },
+
+  /* 13 · context window / state summarization */
+  { kind:"cards", title:"Context window pressure", menu:"State summarization",
+    note:"The context window is limited. Dumping raw tool outputs causes context dilution, attention overload, and signal-to-noise collapse — all of which degrade reasoning and raise hallucination risk. State summarization converts raw outputs into compact, structured, goal-relevant memory. Store conclusions, not raw data.",
+    render:()=>(<><Eyebrow>Memory · 12</Eyebrow><h2 className="slide-title">Store conclusions, not raw data</h2>
+      <p className="lede" style={{marginBottom:18}}>Appending large, unstructured tool outputs into the prompt degrades reasoning. State summarization keeps working memory clean and focused.</p>
+      <div className="grid g3">
+        <Card icon="layers" title="Context dilution" accent="var(--a1)">Big JSON blobs push important earlier information further away and make it less salient.</Card>
+        <Card icon="brain" title="Attention overload" accent="var(--a2)">More tokens spread attention thinner, reducing reasoning precision and raising uncertainty.</Card>
+        <Card icon="spark" title="Signal-to-noise collapse" accent="var(--a3)">Noisy context makes models overgeneralize and fill gaps — that filling-in is hallucination.</Card>
+        <Card icon="check" title="State summarization" accent="var(--a5)">After each step, extract structured state and retain only durable, goal-relevant facts.</Card>
+        <Card icon="db" title="Hybrid extraction" accent="var(--a2)">Parse known fields programmatically; use the LLM only for free-text sections, then validate.</Card>
+        <Card icon="route" title="State compression" accent="var(--a1)">Periodically merge facts and drop resolved questions — garbage collection for agent memory.</Card>
+      </div></>) },
+
+  /* 14 · long-term memory types */
+  { kind:"cards", title:"Long-term memory", menu:"Long-term memory",
+    note:"Long-term memory persists across sessions — the agent's database of experience and knowledge. Without it, every session starts from zero and the agent behaves like a first-day intern. Three types: semantic (what is true in general), episodic (what happened before), user (how to behave for this user). Implemented with vector DBs, structured DBs, and document stores.",
+    render:()=>(<><Eyebrow>Memory · 13</Eyebrow><h2 className="slide-title">Memory that outlives the loop</h2>
+      <p className="lede" style={{marginBottom:18}}>Short-term memory disappears when the loop ends. Long-term memory persists across sessions. Without it, the agent is a first-day intern every time.</p>
+      <div className="grid g3">
+        <Card icon="book" title="Semantic" accent="var(--a2)">Stable domain knowledge — docs, policies, FAQs. Answers "what is true in general?"</Card>
+        <Card icon="eye" title="Episodic" accent="var(--a1)">Records of prior interactions and outcomes. Answers "what happened before?"</Card>
+        <Card icon="agent" title="User" accent="var(--a3)">Stable preferences and personalization. Answers "how should I behave for this user?"</Card>
+        <Card icon="db" title="Vector databases" accent="var(--a5)">Embed text, store with metadata, retrieve by semantic similarity, inject into context.</Card>
+        <Card icon="grid" title="Structured stores" accent="var(--a2)">SQL or key-value for known schemas — deterministic, easy to validate, lower hallucination risk.</Card>
+        <Card icon="scale" title="Memory tradeoffs" accent="var(--a1)">More cost, complexity, and security surface. Memory is not free — it must be governed.</Card>
+      </div></>) },
+
+  /* 15 · guardrails — failure modes + layered model */
+  { kind:"diagram", title:"Guardrails for agents", menu:"Guardrails",
+    note:"Agents select tools probabilistically, which creates risk vectors: wrong tool, wrong parameters, over-calling, wrong sequence, unintended side effects — for example calling close_account instead of get_account_summary. Tool output can also carry prompt injection. Safety is a layered architecture, not a single feature. Click each layer.",
+    render:()=>(<><Eyebrow>Guardrails · 14</Eyebrow><h2 className="slide-title">Safety is a layered architecture</h2>
+      <div className="two">
+        <div>
+          <p className="dek">Agents pick tools by probabilistic reasoning, so they can call the wrong tool, pass bad parameters, or follow malicious instructions injected through tool output.</p>
+          <p className="lede">The agent suggests; the system verifies. Treat tool output as data, not instructions, and validate every decision deterministically.</p>
+          <SoWhat>Input validation, tool validation, execution isolation, output filtering — safety is layered, never a single feature.</SoWhat>
+        </div>
+        <Fig cap="Interactive · click each layer"><GuardrailsDiagram/></Fig>
+      </div></>) },
+
+  /* 16 · mitigation strategies */
+  { kind:"cards", title:"Mitigation strategies", menu:"Mitigations",
+    note:"Concrete mitigations: schema validation, allow-listed tool registry, confirmation for destructive actions, least-privilege scoped credentials, human-in-the-loop for high-impact actions, and sandboxed execution for code interpreters and web-browsing agents. A mature agent system layers all of these.",
+    render:()=>(<><Eyebrow>Guardrails · 15</Eyebrow><h2 className="slide-title">The mature safety stack</h2>
+      <div className="grid g3">
+        <Card icon="check" n="01" title="Schema validation" accent="var(--a2)">Strict JSON schema and parameter type checking on every tool call.</Card>
+        <Card icon="grid" n="02" title="Allow-listed registry" accent="var(--a1)">Agents may only call tools on an explicit allow list.</Card>
+        <Card icon="agent" n="03" title="Human in the loop" accent="var(--a3)">Require approval for financial, irreversible, or low-confidence actions.</Card>
+        <Card icon="shield" n="04" title="Least privilege" accent="var(--a5)">Scoped credentials — a research agent has no payment rights.</Card>
+        <Card icon="cpu" n="05" title="Sandboxed execution" accent="var(--a2)">Isolated runtimes and restricted file and network access for code agents.</Card>
+        <Card icon="eye" n="06" title="Monitoring and logging" accent="var(--a1)">Log actions and provide explainability with escalation paths.</Card>
+      </div></>) },
+
+  /* 17 · close */
+  { kind:"close", title:"The control system wins", menu:"Recap",
+    note:"Recap the throughline: an LLM only generates text; the engineering around it — tool schemas, loops, memory, and guardrails — is what makes a trustworthy agent. The model suggests; the system decides what actually executes.",
+    render:()=>(<><Eyebrow>Recap · 16</Eyebrow><h2 className="slide-title">The model suggests, the system decides</h2>
+      <div className="two">
+        <div>
+          <p className="dek">An LLM generates text. Everything that makes it a dependable agent lives in the control system wrapped around it.</p>
+          <div className="pillrow">
+            <Pill icon="agent">Decide and loop</Pill><Pill icon="code">Constrain with schemas</Pill>
+            <Pill icon="db">Summarize state</Pill><Pill icon="shield">Layer the guardrails</Pill>
+          </div>
+          <SoWhat label="Takeaway">Tool schemas, control loops, memory discipline, and deterministic validation are what turn a probabilistic model into an engineerable system.</SoWhat>
+        </div>
+        <div className="grid" style={{gap:12}}>
+          <div className="card" style={{borderTop:"3px solid var(--a1)"}}>
+            <div className="stat"><Ticker to={6} go={true}/><span className="u">diagrams</span></div>
+            <div className="statlabel">Interactive models built across this module</div>
+          </div>
+          <div className="card" style={{borderTop:"3px solid var(--a3)"}}>
+            <div className="stat"><Ticker to={5} go={true}/><span className="u">threads</span></div>
+            <div className="statlabel">Agents · tool use · architectures · memory · guardrails</div>
+          </div>
+        </div>
+      </div></>) }
+];
+
+/* ============ Deck engine ============ */
+function Deck(){
+  const [i,setI]=useState(()=>{const h=parseInt((location.hash||"").replace("#s",""));return isNaN(h)?0:Math.max(0,Math.min(h,SLIDES.length-1));});
+  const [notes,setNotes]=useState(false);
+  const [menu,setMenu]=useState(false);
+  const go=useCallback((n)=>{setI(p=>{const x=Math.max(0,Math.min(n,SLIDES.length-1));location.hash="s"+x;return x;});},[]);
+  const next=useCallback(()=>go(i+1),[i,go]); const prev=useCallback(()=>go(i-1),[i,go]);
+  useEffect(()=>{
+    const k=(e)=>{
+      if(e.key==="ArrowRight"||e.key==="PageDown"||e.key===" "){e.preventDefault();next();}
+      else if(e.key==="ArrowLeft"||e.key==="PageUp"){e.preventDefault();prev();}
+      else if(e.key==="Home")go(0); else if(e.key==="End")go(SLIDES.length-1);
+      else if(e.key==="n"||e.key==="N")setNotes(v=>!v);
+      else if(e.key==="o"||e.key==="O")setMenu(v=>!v);
+      else if(e.key==="Escape")setMenu(false);
+    };
+    window.addEventListener("keydown",k);return()=>window.removeEventListener("keydown",k);
+  },[next,prev,go]);
+  const tx=useRef(0);
+  const ts=(e)=>{tx.current=e.touches[0].clientX;};
+  const te=(e)=>{const dx=e.changedTouches[0].clientX-tx.current; if(Math.abs(dx)>50){dx<0?next():prev();}};
+  const s=SLIDES[i];
+  const pct=((i+1)/SLIDES.length)*100;
+  return (
+    <div className="stage" onTouchStart={ts} onTouchEnd={te}>
+      <div className="progress" style={{width:pct+"%"}}></div>
+      <div className="toprail">
+        <div className="brandtag"><span className="whale">◆</span>PROTECH · Generative AI</div>
+        <div className="counter"><b>{String(i+1).padStart(2,"0")}</b> / {String(SLIDES.length).padStart(2,"0")}</div>
+      </div>
+      <div className="navhalf l" onClick={prev}></div>
+      <div className="navhalf r" onClick={next}></div>
+      <div className="slidewrap">
+        <div className="slide" key={i}>{s.render(i===i)}</div>
+      </div>
+      <div className={"notebar"+(notes?" on":"")}><div className="nl">Speaker note · slide {i+1}</div>{s.note||"—"}</div>
+      <div className={"overlay"+(menu?" on":"")} onClick={()=>setMenu(false)}>
+        <h4>Jump to slide · press O to close</h4>
+        <div className="jumpgrid">{SLIDES.map((sl,n)=>(
+          <div className="jump" key={n} onClick={(e)=>{e.stopPropagation();go(n);setMenu(false);}}>
+            <div className="ji">{String(n+1).padStart(2,"0")}</div><div className="jt">{sl.menu||sl.title||sl.kind}</div>
+          </div>))}</div>
+      </div>
+      <div className="hint">◀ ▶ navigate · <kbd>N</kbd> notes · <kbd>O</kbd> menu</div>
+    </div>
+  );
+}
+ReactDOM.createRoot(document.getElementById("root")).render(<Deck/>);
+</script>
+</body>
+</html>

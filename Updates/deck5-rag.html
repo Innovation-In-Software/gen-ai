@@ -1,0 +1,819 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>5 · Retrieval-Augmented Generation · Protech GenAI</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,700;1,9..40,400&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  /* Protech — navy + signal orange (Palette A) */
+  --navy:#14304A; --navy-700:#0E2336; --navy-900:#091824;
+  --orange:#EE7124; --orange-600:#D85F16;
+  --steel:#2E6193; --teal:#1FA0A6; --amber:#E0A33E;
+  --paper:#F6F2EB; --paper-2:#FBF8F2; --card:#FFFFFF;
+  --ink:#14202B; --muted:#566270; --hair:#E4DCCE; --hair-2:#D9D0BF;
+  /* rotating accents */
+  --a1:#EE7124; --a2:#2E6193; --a3:#1FA0A6; --a4:#14304A; --a5:#E0A33E;
+  --spring:cubic-bezier(.34,1.56,.64,1);
+  --long:cubic-bezier(.16,1,.3,1);
+  --maxw:1180px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;background:var(--navy-900);color:var(--ink);font-family:"DM Sans",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+.disp{font-family:"Bricolage Grotesque",system-ui,sans-serif;font-weight:800;letter-spacing:-.02em;line-height:1.02}
+.mono{font-family:"JetBrains Mono",ui-monospace,monospace}
+a{color:inherit}
+#root{min-height:100vh}
+/* ===== Deck stage ===== */
+.stage{position:fixed;inset:0;background:var(--paper);overflow:hidden}
+.progress{position:fixed;top:0;left:0;height:3px;background:var(--orange);z-index:60;transition:width .35s var(--long)}
+.toprail{position:fixed;top:0;left:0;right:0;height:46px;display:flex;align-items:center;justify-content:space-between;padding:0 20px;z-index:55;pointer-events:none}
+.brandtag{display:flex;align-items:center;gap:9px;font-weight:700;font-size:13px;color:var(--navy);letter-spacing:.02em}
+.brandtag .whale{color:var(--orange)}
+.counter{font-size:12px;color:var(--muted);font-weight:500}
+.counter b{color:var(--navy)}
+/* slide */
+.slidewrap{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:64px 40px 70px}
+.slide{width:100%;max-width:var(--maxw);opacity:0;transform:translateY(14px);animation:rise .5s var(--long) forwards}
+@keyframes rise{to{opacity:1;transform:none}}
+.eyebrow{display:inline-flex;align-items:center;gap:8px;font-family:"JetBrains Mono",monospace;font-size:12px;font-weight:500;letter-spacing:.14em;text-transform:uppercase;color:var(--orange-600);margin:0 0 16px}
+.eyebrow .dot{width:6px;height:6px;border-radius:50%;background:var(--orange)}
+.slide-title{font-size:clamp(30px,4.6vw,58px);color:var(--navy);margin:0 0 18px}
+.dek{font-size:clamp(17px,1.7vw,22px);color:var(--ink);max-width:64ch;line-height:1.5;margin:0 0 14px}
+.lede{font-size:clamp(15px,1.4vw,18px);color:var(--muted);max-width:70ch;line-height:1.6}
+.kicker{font-size:13px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--steel);margin:0 0 10px}
+.muted{color:var(--muted)}
+/* title slide */
+.t-hero{display:grid;grid-template-columns:1.15fr .85fr;gap:40px;align-items:center}
+@media(max-width:880px){.t-hero{grid-template-columns:1fr}}
+.t-hero h1{font-size:clamp(38px,6vw,82px);color:var(--navy);margin:.1em 0 .25em}
+.t-hero .sub{font-size:clamp(17px,2vw,24px);color:var(--ink);max-width:30ch}
+.metabar{display:flex;flex-wrap:wrap;gap:10px 22px;margin-top:26px;font-size:13px;color:var(--muted)}
+.metabar b{color:var(--navy)}
+/* so-what callout */
+.sowhat{display:flex;gap:14px;align-items:flex-start;background:var(--navy);color:var(--paper-2);border-radius:16px;padding:20px 24px;max-width:62ch;margin-top:8px}
+.sowhat .lab{font-family:"JetBrains Mono",monospace;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--amber);margin-bottom:6px}
+.sowhat p{margin:0;font-size:17px;line-height:1.5}
+/* pills */
+.pillrow{display:flex;flex-wrap:wrap;gap:9px;margin-top:18px}
+.pill{display:inline-flex;align-items:center;gap:7px;font-size:13px;font-weight:600;color:var(--navy);background:var(--card);border:1px solid var(--hair-2);border-radius:999px;padding:7px 14px}
+.pill .ic{color:var(--orange-600)}
+.lab-chip{display:inline-flex;align-items:center;gap:8px;font-family:"JetBrains Mono",monospace;font-size:12px;font-weight:500;letter-spacing:.06em;text-transform:uppercase;color:#fff;background:var(--orange);border-radius:8px;padding:7px 13px}
+/* cards / grids */
+.grid{display:grid;gap:16px}
+.g2{grid-template-columns:repeat(2,1fr)}.g3{grid-template-columns:repeat(3,1fr)}.g4{grid-template-columns:repeat(4,1fr)}
+@media(max-width:880px){.g2,.g3,.g4{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--hair);border-radius:16px;padding:20px 22px}
+.card h3{font-family:"Bricolage Grotesque",sans-serif;font-weight:700;font-size:19px;color:var(--navy);margin:0 0 8px;letter-spacing:-.01em}
+.card p{margin:0;color:var(--ink);font-size:15px;line-height:1.55}
+.card .n{font-family:"JetBrains Mono",monospace;font-size:12px;color:var(--orange-600);font-weight:500}
+.card.accent{border-top:3px solid var(--accent,var(--orange))}
+.stat{font-family:"Bricolage Grotesque",sans-serif;font-weight:800;font-size:clamp(34px,4vw,52px);color:var(--navy);line-height:1}
+.stat .u{font-size:.4em;color:var(--muted);font-weight:700;margin-left:6px}
+.statlabel{font-size:13px;color:var(--muted);margin-top:6px}
+/* figure / diagram frame */
+.figure{background:var(--card);border:1px solid var(--hair);border-radius:18px;padding:8px;overflow:hidden}
+.figure .cap{font-size:13px;color:var(--muted);padding:8px 14px 6px;font-family:"JetBrains Mono",monospace;letter-spacing:.04em}
+.two{display:grid;grid-template-columns:.92fr 1.08fr;gap:30px;align-items:center}
+@media(max-width:880px){.two{grid-template-columns:1fr;gap:18px}}
+/* notes + overlay */
+.notebar{position:fixed;left:0;right:0;bottom:0;background:var(--navy-900);color:#cfe0ee;font-size:14px;line-height:1.5;padding:14px 22px;z-index:58;transform:translateY(100%);transition:transform .3s var(--long);border-top:2px solid var(--orange)}
+.notebar.on{transform:none}
+.notebar .nl{font-family:"JetBrains Mono",monospace;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--amber);margin-bottom:5px}
+.overlay{position:fixed;inset:0;background:rgba(9,24,36,.82);z-index:70;display:none;padding:40px;overflow:auto}
+.overlay.on{display:block}
+.overlay h4{color:var(--paper);font-family:"Bricolage Grotesque";font-size:14px;letter-spacing:.1em;text-transform:uppercase;margin:0 0 16px}
+.jumpgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px;max-width:980px;margin:0 auto}
+.jump{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14);border-radius:10px;padding:11px 14px;cursor:pointer;color:var(--paper);transition:.15s}
+.jump:hover{background:var(--orange);border-color:var(--orange)}
+.jump .ji{font-family:"JetBrains Mono",monospace;font-size:11px;color:var(--amber)}
+.jump:hover .ji{color:#fff}
+.jump .jt{font-size:14px;font-weight:600;margin-top:2px}
+/* hint */
+.hint{position:fixed;bottom:14px;left:50%;transform:translateX(-50%);font-size:11px;color:var(--muted);z-index:56;font-family:"JetBrains Mono",monospace;letter-spacing:.06em;opacity:.7}
+.navhalf{position:fixed;top:46px;bottom:0;width:18%;z-index:40;cursor:pointer}
+.navhalf.l{left:0}.navhalf.r{right:0}
+@media(max-width:880px){.navhalf{display:none}}
+kbd{font-family:"JetBrains Mono",monospace;font-size:.85em;background:var(--card);border:1px solid var(--hair-2);border-bottom-width:2px;border-radius:5px;padding:1px 6px;color:var(--navy)}
+@media (prefers-reduced-motion: reduce){*{animation-duration:.001ms!important;transition-duration:.001ms!important}}
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script crossorigin src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
+<script crossorigin src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.23.5/babel.min.js"></script>
+<script type="text/babel" data-presets="react">
+const {useState,useEffect,useRef,useCallback} = React;
+
+/* ============ Protech icon set (hand-drawn line icons) ============ */
+function Icon({name,size=20,c="currentColor",sw=1.7}){
+  const p={width:size,height:size,viewBox:"0 0 24 24",fill:"none",stroke:c,strokeWidth:sw,strokeLinecap:"round",strokeLinejoin:"round"};
+  const paths={
+    brain:<><path d="M9 4a3 3 0 0 0-3 3 3 3 0 0 0-1 5.8A3 3 0 0 0 8 18a3 3 0 0 0 4 1 3 3 0 0 0 4-1 3 3 0 0 0 3-5.2A3 3 0 0 0 18 7a3 3 0 0 0-3-3 3 3 0 0 0-3 1 3 3 0 0 0-3-1Z"/><path d="M12 5v14"/></>,
+    layers:<><path d="M12 3 3 8l9 5 9-5-9-5Z"/><path d="m3 13 9 5 9-5"/></>,
+    flow:<><circle cx="5" cy="6" r="2"/><circle cx="19" cy="6" r="2"/><circle cx="12" cy="18" r="2"/><path d="M7 6h10M6 8l5 8M18 8l-5 8"/></>,
+    spark:<><path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5 18 18M18 6l-2.5 2.5M8.5 15.5 6 18"/><circle cx="12" cy="12" r="2.5"/></>,
+    token:<><rect x="3" y="9" width="4" height="6" rx="1"/><rect x="10" y="9" width="4" height="6" rx="1"/><rect x="17" y="9" width="4" height="6" rx="1"/></>,
+    target:<><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r="1"/></>,
+    db:<><ellipse cx="12" cy="6" rx="7" ry="3"/><path d="M5 6v12c0 1.7 3.1 3 7 3s7-1.3 7-3V6"/><path d="M5 12c0 1.7 3.1 3 7 3s7-1.3 7-3"/></>,
+    agent:<><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/><path d="M9 8h6"/></>,
+    tune:<><path d="M4 6h10M18 6h2M4 12h2M10 12h10M4 18h6M14 18h6"/><circle cx="16" cy="6" r="2"/><circle cx="8" cy="12" r="2"/><circle cx="12" cy="18" r="2"/></>,
+    image:<><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8.5" cy="9.5" r="1.6"/><path d="m4 17 5-5 4 4 3-3 4 4"/></>,
+    book:<><path d="M4 4h7a2 2 0 0 1 2 2v14a2 2 0 0 0-2-2H4Z"/><path d="M20 4h-7a2 2 0 0 0-2 2v14a2 2 0 0 1 2-2h7Z"/></>,
+    bolt:<><path d="M13 2 4 14h7l-1 8 9-12h-7l1-8Z"/></>,
+    shield:<><path d="M12 3 5 6v6c0 4 3 6.5 7 9 4-2.5 7-5 7-9V6l-7-3Z"/><path d="m9 12 2 2 4-4"/></>,
+    eye:<><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></>,
+    code:<><path d="m8 8-4 4 4 4M16 8l4 4-4 4M13 6l-2 12"/></>,
+    cpu:<><rect x="6" y="6" width="12" height="12" rx="2"/><path d="M9 2v3M15 2v3M9 19v3M15 19v3M2 9h3M2 15h3M19 9h3M19 15h3"/></>,
+    grid:<><rect x="4" y="4" width="7" height="7" rx="1"/><rect x="13" y="4" width="7" height="7" rx="1"/><rect x="4" y="13" width="7" height="7" rx="1"/><rect x="13" y="13" width="7" height="7" rx="1"/></>,
+    route:<><circle cx="6" cy="18" r="2"/><circle cx="18" cy="6" r="2"/><path d="M6 16V9a3 3 0 0 1 3-3h6"/><path d="m13 4 2 2-2 2"/></>,
+    chat:<><path d="M4 5h16v11H9l-4 4V5Z"/><path d="M8 10h8M8 13h5"/></>,
+    scale:<><path d="M12 3v18M5 8h14M7 21h10"/><path d="m5 8-2 5a3 3 0 0 0 6 0L7 8M19 8l-2 5a3 3 0 0 0 6 0l-2-5"/></>,
+    compass:<><circle cx="12" cy="12" r="9"/><path d="m15 9-2 5-4 1 2-5 4-1Z"/></>,
+    check:<><path d="m5 12 5 5 9-9"/></>
+  };
+  return <svg {...p} aria-hidden="true">{paths[name]||paths.spark}</svg>;
+}
+
+/* ============ Number ticker ============ */
+function Ticker({to,dur=1100,suffix="",pre="",dp=0,go}){
+  const [v,setV]=useState(0);const raf=useRef();
+  useEffect(()=>{ if(!go){setV(0);return;}
+    if(window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches){setV(to);return;}
+    let s; const step=t=>{ if(!s)s=t; const p=Math.min((t-s)/dur,1); const e=1-Math.pow(1-p,3); setV(to*e); if(p<1)raf.current=requestAnimationFrame(step); };
+    raf.current=requestAnimationFrame(step); return()=>cancelAnimationFrame(raf.current);
+  },[go,to,dur]);
+  return <span>{pre}{v.toLocaleString(undefined,{minimumFractionDigits:dp,maximumFractionDigits:dp})}{suffix}</span>;
+}
+
+/* ============ Reusable layout helpers ============ */
+const Eyebrow=({children})=> <div className="eyebrow"><span className="dot"></span>{children}</div>;
+const SoWhat=({children,label="So what"})=> <div className="sowhat"><Icon name="bolt" size={26} c="var(--amber)"/><div><div className="lab">{label}</div><p>{children}</p></div></div>;
+const Pill=({icon,children})=> <span className="pill">{icon&&<span className="ic"><Icon name={icon} size={15}/></span>}{children}</span>;
+const Card=({icon,n,title,children,accent})=> <div className="card accent" style={accent?{"--accent":accent}:null}>{n&&<div className="n">{n}</div>}<h3>{icon&&<Icon name={icon} size={18} c={accent||"var(--orange-600)"}/>} {title}</h3><p>{children}</p></div>;
+const Fig=({cap,children})=> <div className="figure"><div style={{borderRadius:12,overflow:"hidden"}}>{children}</div>{cap&&<div className="cap">{cap}</div>}</div>;
+
+/* ====== SLIDES are injected per-deck ====== */
+
+/* =================================================================
+   DIAGRAM 1 — Knowledge cutoff: ask about a recent fact, watch the
+   model fail, then toggle RAG to ground the answer.
+   ================================================================= */
+function CutoffDiagram(){
+  const qs=[
+    {q:"What was our Q1 2026 revenue?",grounded:"Per the Q1-2026 board memo, revenue was $4.2M, up 18% QoQ.",reason:"internal document, never in training data"},
+    {q:"What is our current refund policy?",grounded:"Policy v7 (eff. May 2026): full refund within 30 days, store credit after.",reason:"updated after the model's training cutoff"},
+    {q:"Who is the new VP of Engineering?",grounded:"Per the May 2026 org chart, the new VP of Engineering is R. Okafor.",reason:"private, recent personnel record"}
+  ];
+  const [qi,setQi]=useState(0);
+  const [rag,setRag]=useState(false);
+  const q=qs[qi];
+  return (
+    <div style={{padding:"20px 18px",background:"var(--paper-2)"}}>
+      <div style={{display:"flex",gap:8,flexWrap:"wrap",marginBottom:14}}>
+        {qs.map((x,n)=>(
+          <button key={n} onClick={()=>setQi(n)} style={{cursor:"pointer",fontFamily:"JetBrains Mono,monospace",fontSize:12,padding:"7px 12px",borderRadius:8,border:"1px solid "+(qi===n?"var(--orange)":"var(--hair-2)"),background:qi===n?"var(--orange)":"var(--card)",color:qi===n?"#fff":"var(--muted)",transition:".15s"}}>Q{n+1}</button>
+        ))}
+        <button onClick={()=>setRag(r=>!r)} style={{marginLeft:"auto",cursor:"pointer",fontFamily:"JetBrains Mono,monospace",fontSize:12,fontWeight:700,padding:"7px 14px",borderRadius:8,border:"1px solid var(--teal)",background:rag?"var(--teal)":"var(--card)",color:rag?"#fff":"var(--teal)",transition:".15s"}}>{rag?"RAG on":"RAG off"}</button>
+      </div>
+      <div style={{display:"grid",gridTemplateColumns:"1fr",gap:12}}>
+        <div style={{display:"flex",gap:10,alignItems:"center"}}>
+          <Icon name="agent" size={22} c="var(--steel)"/>
+          <div style={{fontFamily:"JetBrains Mono,monospace",fontSize:14,color:"var(--ink)"}}>{q.q}</div>
+        </div>
+        <div style={{display:"flex",gap:24,alignItems:"center",justifyContent:"center"}}>
+          <div style={{textAlign:"center"}}>
+            <Icon name="brain" size={30} c="var(--navy)"/>
+            <div style={{fontSize:11,color:"var(--muted)",marginTop:4,fontFamily:"JetBrains Mono,monospace"}}>frozen weights</div>
+          </div>
+          {rag&&<>
+            <Icon name="route" size={20} c="var(--teal)"/>
+            <div style={{textAlign:"center",transition:".2s"}}>
+              <Icon name="db" size={30} c="var(--teal)"/>
+              <div style={{fontSize:11,color:"var(--teal)",marginTop:4,fontFamily:"JetBrains Mono,monospace"}}>your documents</div>
+            </div>
+          </>}
+        </div>
+        <div style={{borderRadius:12,padding:"16px 18px",transition:".25s var(--long)",
+          background:rag?"rgba(31,160,166,.10)":"rgba(238,113,36,.08)",
+          border:"1px solid "+(rag?"var(--teal)":"var(--orange)")}}>
+          <div style={{fontFamily:"JetBrains Mono,monospace",fontSize:11,letterSpacing:".1em",textTransform:"uppercase",marginBottom:8,color:rag?"var(--teal)":"var(--orange-600)"}}>
+            {rag?"Grounded answer":"Model fabricates or refuses"}
+          </div>
+          <div style={{fontSize:15,color:"var(--ink)",lineHeight:1.5}}>
+            {rag?q.grounded:"I don't have access to that — it's "+q.reason+". I may invent a plausible-sounding but unverified answer."}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/* =================================================================
+   DIAGRAM 2 — RAG architecture: query > retrieve > augment > generate
+   ================================================================= */
+function RagFlowDiagram(){
+  const steps=[
+    {k:"query",ic:"chat",t:"Query",d:"User asks a question. The query text begins the online retrieval pipeline.",col:"var(--steel)"},
+    {k:"retrieve",ic:"db",t:"Retrieve",d:"Embed the query, run a similarity search against the vector database, pull the top matching chunks.",col:"var(--teal)"},
+    {k:"augment",ic:"layers",t:"Augment",d:"Inject the retrieved chunks into the prompt as context. No weight updates — pure in-context learning.",col:"var(--amber)"},
+    {k:"generate",ic:"spark",t:"Generate",d:"The LLM conditions on the injected context and produces a grounded, citeable answer.",col:"var(--orange)"}
+  ];
+  const [s,setS]=useState(0);
+  return (
+    <div style={{padding:"22px 18px",background:"var(--paper-2)"}}>
+      <svg viewBox="0 0 520 110" style={{width:"100%",height:"auto"}}>
+        {steps.map((st,n)=>{
+          const x=20+n*128, active=n<=s, cur=n===s;
+          return <g key={n} onClick={()=>setS(n)} style={{cursor:"pointer"}}>
+            {n<3&&<line x1={x+88} y1="55" x2={x+128} y2="55" stroke={n<s?st.col:"var(--hair-2)"} strokeWidth="2.5" strokeLinecap="round" style={{transition:".3s"}}/>}
+            <rect x={x} y="30" width="88" height="50" rx="11" fill={active?st.col:"var(--card)"} stroke={active?st.col:"var(--hair-2)"} strokeWidth={cur?3:1.5} style={{transition:".25s"}}/>
+            <text x={x+44} y="60" textAnchor="middle" fontFamily="JetBrains Mono,monospace" fontSize="13" fontWeight="700" fill={active?"#fff":"var(--muted)"}>{st.t}</text>
+          </g>;
+        })}
+      </svg>
+      <div style={{display:"flex",gap:8,justifyContent:"center",margin:"6px 0 14px"}}>
+        <button onClick={()=>setS(p=>Math.max(0,p-1))} style={bbtn}>‹ back</button>
+        <button onClick={()=>setS(p=>Math.min(3,p+1))} style={{...bbtn,background:"var(--orange)",color:"#fff",border:"1px solid var(--orange)"}}>step ›</button>
+      </div>
+      <div style={{borderRadius:12,padding:"14px 16px",background:"var(--card)",border:"1px solid var(--hair)"}}>
+        <div style={{display:"flex",alignItems:"center",gap:9,marginBottom:6}}>
+          <Icon name={steps[s].ic} size={20} c={steps[s].col}/>
+          <div style={{fontWeight:700,color:"var(--navy)",fontFamily:"Bricolage Grotesque,sans-serif"}}>{s+1}. {steps[s].t}</div>
+        </div>
+        <div style={{fontSize:14.5,color:"var(--ink)",lineHeight:1.5}}>{steps[s].d}</div>
+      </div>
+    </div>
+  );
+}
+const bbtn={cursor:"pointer",fontFamily:"JetBrains Mono,monospace",fontSize:12,padding:"6px 13px",borderRadius:8,border:"1px solid var(--hair-2)",background:"var(--card)",color:"var(--muted)"};
+
+/* =================================================================
+   DIAGRAM 3 — Indexing pipeline: document > chunk > embed > store
+   ================================================================= */
+function IndexPipelineDiagram(){
+  const stages=[
+    {ic:"book",t:"Ingest",d:"Parse PDFs, Word, HTML, Markdown. Extract text, clean formatting, strip headers and footers.",col:"var(--steel)"},
+    {ic:"token",t:"Chunk",d:"Split long documents into 300–500 token segments, often with ~50 token overlap.",col:"var(--amber)"},
+    {ic:"spark",t:"Embed",d:"Run each chunk through a transformer encoder to produce a dense semantic vector.",col:"var(--teal)"},
+    {ic:"db",t:"Store",d:"Write vectors plus metadata into a vector database, indexed for fast similarity search.",col:"var(--orange)"}
+  ];
+  const [hov,setHov]=useState(null);
+  return (
+    <div style={{padding:"22px 18px",background:"var(--paper-2)"}}>
+      <div style={{fontFamily:"JetBrains Mono,monospace",fontSize:11,letterSpacing:".1em",textTransform:"uppercase",color:"var(--muted)",marginBottom:14}}>Offline · runs before any user asks a question</div>
+      <div style={{display:"flex",alignItems:"stretch",gap:6,flexWrap:"wrap"}}>
+        {stages.map((st,n)=>(
+          <React.Fragment key={n}>
+            <div onMouseEnter={()=>setHov(n)} onMouseLeave={()=>setHov(null)} onClick={()=>setHov(hov===n?null:n)}
+              style={{flex:"1 1 90px",minWidth:90,cursor:"pointer",borderRadius:12,padding:"14px 10px",textAlign:"center",transition:".2s",
+                background:hov===n?st.col:"var(--card)",border:"1px solid "+(hov===n?st.col:"var(--hair)")}}>
+              <Icon name={st.ic} size={26} c={hov===n?"#fff":st.col}/>
+              <div style={{fontFamily:"JetBrains Mono,monospace",fontSize:12,fontWeight:700,marginTop:6,color:hov===n?"#fff":"var(--navy)"}}>{st.t}</div>
+            </div>
+            {n<3&&<div style={{alignSelf:"center",color:"var(--hair-2)"}}><Icon name="route" size={18} c="var(--orange-600)"/></div>}
+          </React.Fragment>
+        ))}
+      </div>
+      <div style={{marginTop:14,borderRadius:12,padding:"14px 16px",background:"var(--card)",border:"1px solid var(--hair)",minHeight:64}}>
+        {hov===null
+          ? <div style={{fontSize:14.5,color:"var(--muted)",lineHeight:1.5}}>Hover or tap a stage. Garbage in means garbage retrieved — ingestion quality sets the ceiling for the whole system.</div>
+          : <div style={{fontSize:14.5,color:"var(--ink)",lineHeight:1.5}}><b style={{color:stages[hov].col}}>{stages[hov].t}.</b> {stages[hov].d}</div>}
+      </div>
+    </div>
+  );
+}
+
+/* =================================================================
+   DIAGRAM 4 — Chunking explorer: a live chunk-size slider re-segments
+   a sample document.
+   ================================================================= */
+function ChunkingDiagram(){
+  const words=("Employees are entitled to twenty days of paid leave each year . Unused leave may roll over once , capped at five days . " +
+    "Requests must be filed two weeks ahead through the HR portal . Managers approve within three business days . " +
+    "Medical leave follows a separate policy outlined in section nine .").split(" ");
+  const [size,setSize]=useState(14);
+  const [overlap,setOverlap]=useState(0);
+  const palette=["var(--a1)","var(--a2)","var(--a3)","var(--a5)","var(--orange-600)","var(--steel)"];
+  const chunks=[];
+  let i=0;
+  while(i<words.length){ chunks.push([i,Math.min(words.length,i+size)]); i+=Math.max(1,size-overlap); }
+  return (
+    <div style={{padding:"20px 18px",background:"var(--paper-2)"}}>
+      <div style={{display:"flex",gap:24,flexWrap:"wrap",marginBottom:14}}>
+        <label style={{fontFamily:"JetBrains Mono,monospace",fontSize:12,color:"var(--muted)"}}>
+          chunk size: <b style={{color:"var(--orange-600)"}}>{size} words</b><br/>
+          <input type="range" min="6" max="30" value={size} onChange={e=>setSize(+e.target.value)} style={{width:160,accentColor:"var(--orange)"}}/>
+        </label>
+        <label style={{fontFamily:"JetBrains Mono,monospace",fontSize:12,color:"var(--muted)"}}>
+          overlap: <b style={{color:"var(--teal)"}}>{overlap} words</b><br/>
+          <input type="range" min="0" max="6" value={overlap} onChange={e=>setOverlap(+e.target.value)} style={{width:140,accentColor:"var(--teal)"}}/>
+        </label>
+        <div style={{alignSelf:"flex-end",fontFamily:"JetBrains Mono,monospace",fontSize:12,color:"var(--navy)"}}>
+          → <b>{chunks.length}</b> chunks
+        </div>
+      </div>
+      <div style={{lineHeight:2.1,fontSize:14}}>
+        {words.map((w,wi)=>{
+          let ci=chunks.findIndex(([a,b])=>wi>=a&&wi<b);
+          const inTwo=chunks.filter(([a,b])=>wi>=a&&wi<b).length>1;
+          const col=palette[ci%palette.length];
+          return <span key={wi} style={{background:inTwo?"var(--amber)":col,color:"#fff",padding:"2px 5px",borderRadius:5,margin:"0 2px",transition:".15s",
+            opacity:.92}}>{w}</span>;
+        })}
+      </div>
+      <div style={{marginTop:12,fontSize:13,color:"var(--muted)",lineHeight:1.5}}>
+        Each color is one chunk; <span style={{color:"var(--amber)",fontWeight:700}}>amber</span> words sit in the overlap shared by two chunks. Overlap keeps sentences from being cut off mid-idea.
+      </div>
+    </div>
+  );
+}
+
+/* =================================================================
+   DIAGRAM 5 — Embedding similarity: drag the query vector, watch
+   cosine similarity to candidate vectors update.
+   ================================================================= */
+function SimilarityDiagram(){
+  const cx=150, cy=140, R=110;
+  const cands=[
+    {a:-28,label:"leave policy",col:"var(--teal)"},
+    {a:-72,label:"payroll dates",col:"var(--steel)"},
+    {a:18,label:"holiday schedule",col:"var(--amber)"}
+  ];
+  const [ang,setAng]=useState(-40);
+  const drag=useRef(false);
+  const svgRef=useRef(null);
+  const setFromEvent=(e)=>{
+    const r=svgRef.current.getBoundingClientRect();
+    const px=(e.touches?e.touches[0].clientX:e.clientX)-r.left;
+    const py=(e.touches?e.touches[0].clientY:e.clientY)-r.top;
+    const sx=px*(300/r.width), sy=py*(280/r.height);
+    let a=Math.atan2(-(sy-cy),sx-cx)*180/Math.PI;
+    a=Math.max(-90,Math.min(90,a));
+    setAng(a);
+  };
+  const vec=(deg)=>[cx+R*Math.cos(-deg*Math.PI/180), cy+R*Math.sin(-deg*Math.PI/180)];
+  const [qx,qy]=vec(ang);
+  const cos=(deg)=>Math.cos((ang-deg)*Math.PI/180);
+  const sorted=[...cands].map(c=>({...c,s:cos(c.a)})).sort((a,b)=>b.s-a.s);
+  return (
+    <div style={{padding:"16px 18px",background:"var(--paper-2)",display:"grid",gridTemplateColumns:"1fr",gap:12}}>
+      <svg ref={svgRef} viewBox="0 0 300 280" style={{width:"100%",height:"auto",touchAction:"none",cursor:"grab"}}
+        onMouseDown={e=>{drag.current=true;setFromEvent(e);}}
+        onMouseMove={e=>{if(drag.current)setFromEvent(e);}}
+        onMouseUp={()=>drag.current=false} onMouseLeave={()=>drag.current=false}
+        onTouchStart={e=>{drag.current=true;setFromEvent(e);}}
+        onTouchMove={e=>{if(drag.current){e.preventDefault();setFromEvent(e);}}}
+        onTouchEnd={()=>drag.current=false}>
+        <line x1={cx} y1={cy} x2={cx+R+18} y2={cy} stroke="var(--hair-2)" strokeWidth="1"/>
+        <line x1={cx} y1={cy} x2={cx} y2={cy-R-18} stroke="var(--hair-2)" strokeWidth="1"/>
+        {cands.map((c,n)=>{const[x,y]=vec(c.a);return(
+          <g key={n}>
+            <line x1={cx} y1={cy} x2={x} y2={y} stroke={c.col} strokeWidth="2.5"/>
+            <circle cx={x} cy={y} r="5" fill={c.col}/>
+            <text x={x+(x>cx?7:-7)} y={y-6} textAnchor={x>cx?"start":"end"} fontSize="10" fontFamily="JetBrains Mono,monospace" fill={c.col}>{c.label}</text>
+          </g>);})}
+        <line x1={cx} y1={cy} x2={qx} y2={qy} stroke="var(--orange)" strokeWidth="3.5"/>
+        <circle cx={qx} cy={qy} r="8" fill="var(--orange)" stroke="#fff" strokeWidth="2"/>
+        <circle cx={cx} cy={cy} r="3" fill="var(--navy)"/>
+        <text x={qx} y={qy-13} textAnchor="middle" fontSize="11" fontWeight="700" fontFamily="JetBrains Mono,monospace" fill="var(--orange-600)">query</text>
+      </svg>
+      <div style={{fontFamily:"JetBrains Mono,monospace",fontSize:11,color:"var(--muted)",textAlign:"center",marginTop:-6}}>Drag the orange query vector</div>
+      <div style={{display:"grid",gap:6}}>
+        {sorted.map((c,n)=>(
+          <div key={n} style={{display:"flex",alignItems:"center",gap:10}}>
+            <div style={{width:108,fontSize:13,color:"var(--ink)",fontWeight:n===0?700:400}}>{c.label}{n===0&&<span style={{color:"var(--orange-600)",fontSize:11}}> ← nearest</span>}</div>
+            <div style={{flex:1,height:12,background:"var(--hair)",borderRadius:6,overflow:"hidden"}}>
+              <div style={{width:Math.max(0,c.s*100)+"%",height:"100%",background:c.col,transition:".1s"}}></div>
+            </div>
+            <div style={{width:48,textAlign:"right",fontFamily:"JetBrains Mono,monospace",fontSize:12,color:c.col,fontWeight:700}}>{c.s.toFixed(2)}</div>
+          </div>
+        ))}
+      </div>
+      <div style={{fontSize:12.5,color:"var(--muted)",lineHeight:1.5}}>Cosine similarity reads the <b>angle</b> between vectors, not their length. Direction encodes meaning; magnitude is mostly ignored.</div>
+    </div>
+  );
+}
+
+/* =================================================================
+   DIAGRAM 6 — Vector DB + ANN: exact (brute force) vs approximate
+   nearest neighbor trade-off.
+   ================================================================= */
+function AnnDiagram(){
+  const [mode,setMode]=useState("ann");
+  const pts=useRef(Array.from({length:60},(_,i)=>({x:30+(i*53%240),y:24+((i*97)%190),i}))).current;
+  const q={x:150,y:120};
+  const withD=pts.map(p=>({...p,d:Math.hypot(p.x-q.x,p.y-q.y)})).sort((a,b)=>a.d-b.d);
+  const trueNN=new Set(withD.slice(0,5).map(p=>p.i));
+  // ANN: a couple of the true-5 missed, replaced by slightly-farther ones (approximation error)
+  const annSet=new Set([withD[0].i,withD[1].i,withD[3].i,withD[6].i,withD[8].i]);
+  const scanned = mode==="exact" ? pts.length : 14;
+  const recall = mode==="exact" ? 100 : 60;
+  const cur = mode==="exact"?trueNN:annSet;
+  return (
+    <div style={{padding:"18px 18px",background:"var(--paper-2)"}}>
+      <div style={{display:"flex",gap:8,marginBottom:12}}>
+        <button onClick={()=>setMode("exact")} style={{...bbtn,...(mode==="exact"?{background:"var(--steel)",color:"#fff",border:"1px solid var(--steel)"}:{})}}>Exact (brute force)</button>
+        <button onClick={()=>setMode("ann")} style={{...bbtn,...(mode==="ann"?{background:"var(--orange)",color:"#fff",border:"1px solid var(--orange)"}:{})}}>Approximate (ANN)</button>
+      </div>
+      <div style={{display:"grid",gridTemplateColumns:"1.3fr 1fr",gap:16,alignItems:"center"}}>
+        <svg viewBox="0 0 300 230" style={{width:"100%",height:"auto",background:"var(--card)",borderRadius:12,border:"1px solid var(--hair)"}}>
+          {mode==="exact"&&pts.map(p=>(<line key={"l"+p.i} x1={q.x} y1={q.y} x2={p.x} y2={p.y} stroke="var(--hair-2)" strokeWidth="0.5" opacity="0.5"/>))}
+          {pts.map(p=>{
+            const hit=cur.has(p.i);
+            const scannedPt = mode==="exact" ? true : (withD.slice(0,scanned).some(s=>s.i===p.i));
+            return <circle key={p.i} cx={p.x} cy={p.y} r={hit?5.5:3.5}
+              fill={hit?(mode==="exact"?"var(--steel)":"var(--orange)"):(scannedPt?"var(--amber)":"var(--hair-2)")}
+              opacity={hit?1:(scannedPt?.8:.55)} style={{transition:".25s"}}/>;
+          })}
+          <circle cx={q.x} cy={q.y} r="8" fill="var(--navy)" stroke="#fff" strokeWidth="2"/>
+          <text x={q.x} y={q.y-13} textAnchor="middle" fontSize="10" fontWeight="700" fontFamily="JetBrains Mono,monospace" fill="var(--navy)">query</text>
+        </svg>
+        <div style={{display:"grid",gap:12}}>
+          <div>
+            <div className="stat" style={{fontSize:38}}><Ticker to={scanned} dur={500} go={true}/><span className="u">vectors scanned</span></div>
+            <div className="statlabel">{mode==="exact"?"every vector compared — O(N)":"only nearby candidates examined"}</div>
+          </div>
+          <div>
+            <div className="stat" style={{fontSize:38,color:recall<100?"var(--orange-600)":"var(--steel)"}}>{recall}<span className="u">% recall</span></div>
+            <div className="statlabel">{mode==="exact"?"guaranteed true neighbors":"small accuracy loss, dramatic speed gain"}</div>
+          </div>
+        </div>
+      </div>
+      <div style={{marginTop:12,fontSize:13,color:"var(--muted)",lineHeight:1.5}}>
+        Brute force is correct but O(N) — unworkable at billions of vectors. ANN (HNSW graphs, IVF clusters) trades a little recall for massive speed. <span style={{color:"var(--orange-600)",fontWeight:700}}>Orange</span> = ANN picks, <span style={{color:"var(--amber)",fontWeight:700}}>amber</span> = scanned candidates.
+      </div>
+    </div>
+  );
+}
+
+/* =================================================================
+   DIAGRAM 7 — Full retrieval loop: assemble the whole online pipeline,
+   click to advance and see the running prompt build up.
+   ================================================================= */
+function RetrievalLoopDiagram(){
+  const steps=[
+    {ic:"chat",t:"Query in",col:"var(--steel)",log:"q = \"How many vacation days do I get?\""},
+    {ic:"spark",t:"Embed query",col:"var(--teal)",log:"q_vec = encode(q)  // 768-dim"},
+    {ic:"db",t:"ANN search",col:"var(--amber)",log:"hits = index.search(q_vec, k=4)"},
+    {ic:"scale",t:"Re-rank + filter",col:"var(--orange-600)",log:"hits = rerank(hits); filter(dept=HR)"},
+    {ic:"layers",t:"Build prompt",col:"var(--orange)",log:"prompt = context(hits) + q + rules"},
+    {ic:"check",t:"Grounded answer",col:"var(--teal)",log:"\"20 days/year [Doc 1, HR Policy 2026]\""}
+  ];
+  const [s,setS]=useState(0);
+  return (
+    <div style={{padding:"18px 18px",background:"var(--paper-2)"}}>
+      <div style={{display:"flex",flexWrap:"wrap",gap:6,marginBottom:12}}>
+        {steps.map((st,n)=>(
+          <div key={n} onClick={()=>setS(n)} style={{cursor:"pointer",display:"flex",alignItems:"center",gap:6,padding:"7px 10px",borderRadius:9,transition:".2s",
+            background:n<=s?st.col:"var(--card)",border:"1px solid "+(n<=s?st.col:"var(--hair-2)")}}>
+            <Icon name={st.ic} size={16} c={n<=s?"#fff":st.col}/>
+            <span style={{fontSize:11.5,fontFamily:"JetBrains Mono,monospace",fontWeight:600,color:n<=s?"#fff":"var(--muted)"}}>{st.t}</span>
+          </div>
+        ))}
+      </div>
+      <div style={{display:"flex",gap:8,marginBottom:12}}>
+        <button onClick={()=>setS(p=>Math.max(0,p-1))} style={bbtn}>‹ back</button>
+        <button onClick={()=>setS(p=>Math.min(5,p+1))} style={{...bbtn,background:"var(--orange)",color:"#fff",border:"1px solid var(--orange)"}}>run next ›</button>
+        <button onClick={()=>setS(0)} style={bbtn}>reset</button>
+      </div>
+      <div style={{borderRadius:12,background:"var(--navy-900)",padding:"14px 16px",fontFamily:"JetBrains Mono,monospace",fontSize:13,lineHeight:1.7,minHeight:120}}>
+        {steps.slice(0,s+1).map((st,n)=>(
+          <div key={n} style={{color:n===s?"#fff":"#7f9bb3"}}>
+            <span style={{color:"var(--amber)"}}>{String(n+1).padStart(2,"0")} </span>{st.log}
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+const SLIDES=[
+  /* 1 — TITLE */
+  { kind:"title", title:"Title", menu:"Title",
+    note:"Welcome to module 5. We move from how models work to how we make them useful on private, current knowledge. RAG is the single most common production pattern for enterprise AI.",
+    render:()=>(<>
+      <div className="t-hero">
+        <div>
+          <Eyebrow>Protech · Generative AI · Module 05</Eyebrow>
+          <h1 className="disp">Retrieval-Augmented Generation</h1>
+          <p className="sub">Grounding language models in your own documents — without retraining a single weight.</p>
+          <div className="pillrow">
+            <Pill icon="db">Vector search</Pill>
+            <Pill icon="layers">In-context grounding</Pill>
+            <Pill icon="shield">Fewer hallucinations</Pill>
+          </div>
+          <div className="metabar"><span><b>Topic:</b> RAG concepts, architecture &amp; retrieval</span><span><b>Build:</b> 7 interactive diagrams</span></div>
+        </div>
+        <Fig cap="Interactive · toggle RAG on and off"><CutoffDiagram/></Fig>
+      </div>
+    </>) },
+
+  /* 2 — LLM LIMITATIONS */
+  { kind:"concept", title:"Why models fall short", menu:"LLM limitations",
+    note:"Three structural limits. Hallucination: plausible text is not fact. Outdated data: training is a frozen snapshot. No domain knowledge: the model never saw your private systems. Fine-tuning helps a little, but it is slow and expensive.",
+    render:()=>(<>
+      <Eyebrow>Limitations · 01</Eyebrow>
+      <h2 className="slide-title">A capable model still has three blind spots</h2>
+      <div className="grid g3">
+        <Card icon="spark" n="01" title="Hallucination" accent="var(--orange)">Models generate statistically plausible text, not verified fact. They will confidently invent policies, regulations and procedures that do not exist.</Card>
+        <Card icon="book" n="02" title="Outdated training data" accent="var(--steel)">Training is a static snapshot. The model has no access to the latest documents, current data, or internal knowledge bases.</Card>
+        <Card icon="shield" n="03" title="No domain knowledge" accent="var(--teal)">General-purpose models do not know proprietary terminology, internal systems, or private documents they were never trained on.</Card>
+      </div>
+      <SoWhat>Fine-tuning can mitigate this to a degree, but it is slow, costly, and goes stale. RAG fixes it at query time instead.</SoWhat>
+    </>) },
+
+  /* 3 — CUTOFF DIAGRAM */
+  { kind:"diagram", title:"The knowledge cutoff", menu:"Knowledge cutoff",
+    note:"Walk through each question. With RAG off, the model either refuses or fabricates because the fact lives outside its frozen weights. Toggle RAG on: now the answer is grounded in a retrieved document. This is the core value proposition.",
+    render:()=>(<>
+      <Eyebrow>Limitations · 02</Eyebrow>
+      <h2 className="slide-title">Ask about a recent or private fact</h2>
+      <div className="two">
+        <div>
+          <p className="dek">Parametric memory is frozen at training time. Anything newer or private simply is not in the weights.</p>
+          <p className="lede">Toggle RAG to feed the model the actual document. The answer goes from a guess to a citation.</p>
+        </div>
+        <Fig cap="Interactive · pick a question, toggle RAG"><CutoffDiagram/></Fig>
+      </div>
+    </>) },
+
+  /* 4 — RAG CONCEPTS */
+  { kind:"concept", title:"What RAG actually is", menu:"RAG concept",
+    note:"The mental model: parametric knowledge lives in the weights and needs retraining to change. RAG adds non-parametric knowledge straight into the query. It is a super-enriched form of in-context learning — retrieved documents enter the context window, the model conditions on them, no weights change.",
+    render:()=>(<>
+      <Eyebrow>RAG concepts · 03</Eyebrow>
+      <h2 className="slide-title">Knowledge in the prompt, not the weights</h2>
+      <div className="grid g2">
+        <Card icon="brain" title="Parametric (weights)" accent="var(--navy)">Everything the model learned during training. Updating it means a full, expensive retraining run.</Card>
+        <Card icon="layers" title="Non-parametric (context)" accent="var(--orange)">Retrieved documents inserted into the context window at query time. The model conditions on them during generation — no weight updates occur.</Card>
+      </div>
+      <SoWhat label="The core idea">RAG grounds outputs in external data. The model retrieves relevant documents, injects them into the prompt, and generates answers from that context — dramatically reducing hallucinations.</SoWhat>
+    </>) },
+
+  /* 5 — RAG ARCHITECTURE STEPPER */
+  { kind:"diagram", title:"Retrieve, augment, generate", menu:"RAG architecture",
+    note:"Step through the four-beat online loop. Query begins it. Retrieve embeds and searches. Augment injects chunks into the prompt. Generate produces a grounded answer. Emphasize: augment is pure in-context learning, zero weight updates.",
+    render:()=>(<>
+      <Eyebrow>RAG architecture · 04</Eyebrow>
+      <h2 className="slide-title">Retrieve, augment, then generate</h2>
+      <div className="two">
+        <div>
+          <p className="dek">RAG grounds the model in your documents instead of its frozen memory.</p>
+          <SoWhat>This is how you give an LLM private, current knowledge without retraining anything.</SoWhat>
+        </div>
+        <Fig cap="Interactive · step the pipeline"><RagFlowDiagram/></Fig>
+      </div>
+    </>) },
+
+  /* 6 — THREE SUBSYSTEMS */
+  { kind:"concept", title:"Three subsystems", menu:"Three subsystems",
+    note:"RAG splits cleanly into three subsystems. Indexing runs offline and builds the search engine over documents. Retrieval runs online per query. Generation injects and produces the answer. Keeping these separate is critical in production — you re-index on your schedule, you retrieve in real time.",
+    render:()=>(<>
+      <Eyebrow>RAG architecture · 05</Eyebrow>
+      <h2 className="slide-title">One pipeline, three separable parts</h2>
+      <div className="grid g3">
+        <Card icon="layers" n="Offline" title="Indexing pipeline" accent="var(--steel)">Parse documents, split into chunks, generate embeddings, store in the vector database. Built ahead of time.</Card>
+        <Card icon="route" n="Online" title="Retrieval pipeline" accent="var(--teal)">User query arrives, gets embedded, runs a similarity search to pull the most relevant chunks.</Card>
+        <Card icon="spark" n="Online" title="Generation layer" accent="var(--orange)">Inject retrieved chunks into the prompt and generate a grounded response.</Card>
+      </div>
+      <SoWhat>Separation is critical in production systems: indexing scales on its own schedule while retrieval stays fast and stateless.</SoWhat>
+    </>) },
+
+  /* 7 — INDEXING PIPELINE DIAGRAM */
+  { kind:"diagram", title:"The indexing pipeline", menu:"Indexing pipeline",
+    note:"Hover each stage. Ingest parses and cleans. Chunk segments. Embed vectorizes. Store writes to the database. The big warning: garbage in means garbage retrieved. Ingestion quality is the ceiling for the entire system — curate, check timeliness, follow records standards.",
+    render:()=>(<>
+      <Eyebrow>Indexing · 06</Eyebrow>
+      <h2 className="slide-title">Building a semantic search engine, offline</h2>
+      <div className="two">
+        <div>
+          <p className="dek">Before anyone asks a question, documents are turned into a searchable vector store.</p>
+          <p className="lede">If ingestion is sloppy, retrieval quality drops, context gets noisy, and hallucinations rise. This stage sets the ceiling.</p>
+        </div>
+        <Fig cap="Interactive · hover each stage"><IndexPipelineDiagram/></Fig>
+      </div>
+    </>) },
+
+  /* 8 — CHUNKING WHY */
+  { kind:"concept", title:"Why chunk", menu:"Why chunk",
+    note:"Three reasons to chunk: context limits, embedding models work better on moderate text, and retrieval wants semantically coherent units. Typical recipe: 300 to 500 token segments with about 50 tokens of overlap so you do not slice a sentence or idea in half.",
+    render:()=>(<>
+      <Eyebrow>Chunking · 07</Eyebrow>
+      <h2 className="slide-title">Split documents into retrievable pieces</h2>
+      <div className="grid g3">
+        <Card icon="token" title="Context limits" accent="var(--steel)">LLMs and prompts have finite room. You cannot inject a 200-page manual.</Card>
+        <Card icon="spark" title="Better embeddings" accent="var(--teal)">Embedding models produce sharper vectors on moderate-length, focused text.</Card>
+        <Card icon="target" title="Coherent units" accent="var(--orange)">Retrieval works best when each chunk is one self-contained idea, not a whole document.</Card>
+      </div>
+      <SoWhat>Typical recipe: 300–500 token segments with roughly 50 tokens of overlap. Overlap stops a sentence or idea being cut off at a boundary.</SoWhat>
+    </>) },
+
+  /* 9 — CHUNKING EXPLORER DIAGRAM */
+  { kind:"diagram", title:"Chunking explorer", menu:"Chunking explorer",
+    note:"Drive the sliders live. Smaller chunks mean more, tighter segments. Add overlap and watch the amber shared words appear between chunks. Connect to the strategies: fixed length is fast but cuts sentences; sentence and recursive splitting preserve meaning.",
+    render:()=>(<>
+      <Eyebrow>Chunking · 08</Eyebrow>
+      <h2 className="slide-title">Resize the chunks and watch them re-segment</h2>
+      <div className="two">
+        <div>
+          <p className="dek">Chunk size and overlap are tuning knobs that directly shape what can be retrieved.</p>
+          <p className="lede">Fixed-length is fast but blunt. Sentence, paragraph, recursive and semantic strategies trade speed for coherence.</p>
+        </div>
+        <Fig cap="Interactive · drag chunk size and overlap"><ChunkingDiagram/></Fig>
+      </div>
+    </>) },
+
+  /* 10 — CHUNKING STRATEGIES */
+  { kind:"concept", title:"Chunking strategies", menu:"Chunking strategies",
+    note:"Spectrum from blunt to structured. Fixed length: deterministic, fast, but cuts sentences. Sentence and paragraph based: preserve coherence. Recursive and semantic: advanced, follow hierarchy or topic shifts. Structure-aware and AST-based: for legal, technical, and code, preserving headers and syntax.",
+    render:()=>(<>
+      <Eyebrow>Chunking · 09</Eyebrow>
+      <h2 className="slide-title">From blunt splits to structure-aware</h2>
+      <div className="grid g3">
+        <Card icon="token" title="Fixed length" accent="var(--amber)">Split every N tokens. Deterministic and fast — but may cut sentences and ignore structure.</Card>
+        <Card icon="chat" title="Sentence / paragraph" accent="var(--steel)">Group sentences or paragraphs to a limit. Preserves coherence; chunk sizes get uneven.</Card>
+        <Card icon="layers" title="Recursive" accent="var(--teal)">Try sections, then paragraphs, then sentences, then tokens. Keeps semantic hierarchy intact.</Card>
+        <Card icon="compass" title="Semantic" accent="var(--orange)">Embed sentences, start a new chunk where similarity drops. Topic-aware segments.</Card>
+        <Card icon="shield" title="Structure-aware" accent="var(--navy)">Preserve headers and section IDs for legal docs and manuals. Enables section-level retrieval and clean citations.</Card>
+        <Card icon="code" title="Code / AST-based" accent="var(--orange-600)">Split by function, class or file. AST parsing respects syntax trees for syntactically complete code chunks.</Card>
+      </div>
+    </>) },
+
+  /* 11 — EMBEDDINGS */
+  { kind:"concept", title:"Embeddings", menu:"Embeddings",
+    note:"Each chunk runs through a transformer encoder to become a dense vector — a compressed semantic representation. The embedding model defines the geometry of the knowledge space: it decides what nearby means. The choice affects recall, precision, latency and storage.",
+    render:()=>(<>
+      <Eyebrow>Embeddings · 10</Eyebrow>
+      <h2 className="slide-title">Chunks become dense semantic vectors</h2>
+      <div className="two">
+        <div>
+          <p className="dek">A transformer encoder compresses each chunk into a vector that captures its meaning.</p>
+          <div className="pillrow">
+            <Pill icon="cpu">OpenAI embeddings</Pill>
+            <Pill icon="grid">SentenceTransformers</Pill>
+            <Pill icon="spark">E5</Pill>
+            <Pill icon="layers">BGE</Pill>
+            <Pill icon="tune">Instructor</Pill>
+          </div>
+        </div>
+        <div>
+          <SoWhat label="The geometry">The embedding model defines what "nearby" means. That choice shapes retrieval recall, precision, latency, storage, and downstream answer quality.</SoWhat>
+        </div>
+      </div>
+    </>) },
+
+  /* 12 — SIMILARITY DIAGRAM */
+  { kind:"diagram", title:"Embedding similarity", menu:"Embedding similarity",
+    note:"Drag the orange query vector and watch cosine similarity to each candidate update. Key insight: cosine reads the angle, not the length. Direction encodes meaning, magnitude is mostly noise. Mention dot product approximates cosine when normalized, and Euclidean distance struggles in high dimensions.",
+    render:()=>(<>
+      <Eyebrow>Embeddings · 11</Eyebrow>
+      <h2 className="slide-title">What "close" means in vector space</h2>
+      <div className="two">
+        <div>
+          <p className="dek">Cosine similarity is the workhorse metric in RAG — it compares direction, ignoring magnitude.</p>
+          <p className="lede">Dot product approximates cosine for normalized vectors. Euclidean distance gets unreliable in high dimensions, so angular similarity usually wins.</p>
+        </div>
+        <Fig cap="Interactive · drag the query vector"><SimilarityDiagram/></Fig>
+      </div>
+    </>) },
+
+  /* 13 — EMBEDDING MODELS */
+  { kind:"concept", title:"Embedding model types", menu:"Embedding models",
+    note:"Sparse: vocabulary-sized, mostly zeros, great for exact keyword and legal search but no semantic generalization. Dense: low-dimensional, semantic, the default for RAG, needs ANN infrastructure. Code, contrastive, hybrid and late-interaction round out the categories.",
+    render:()=>(<>
+      <Eyebrow>Embeddings · 12</Eyebrow>
+      <h2 className="slide-title">Sparse, dense, and everything between</h2>
+      <div className="grid g2">
+        <Card icon="grid" title="Sparse embeddings" accent="var(--steel)">Vector dimension equals vocabulary size, mostly zeros. Interpretable, exact keyword matching, strong for legal and lexical search — but no semantic generalization and weak on synonyms.</Card>
+        <Card icon="spark" title="Dense embeddings" accent="var(--orange)">384–3072 continuous dimensions, nearly all non-zero. Encode semantic similarity even without shared words. The default for RAG; needs ANN infrastructure and is not interpretable.</Card>
+      </div>
+      <div className="pillrow">
+        <Pill icon="code">Code embeddings</Pill>
+        <Pill icon="scale">Contrastive-trained</Pill>
+        <Pill icon="layers">Hybrid</Pill>
+        <Pill icon="flow">Late-interaction / multi-vector</Pill>
+      </div>
+    </>) },
+
+  /* 14 — VECTOR DB DIAGRAM (ANN) */
+  { kind:"diagram", title:"Vector DB and ANN", menu:"Vector DB + ANN",
+    note:"Toggle exact versus approximate. Exact brute force compares against every vector — O(N), guaranteed but unscalable at billions. ANN scans only nearby candidates via HNSW graphs or IVF clusters: small recall loss, dramatic speedup. This trade-off is the whole reason vector databases exist.",
+    render:()=>(<>
+      <Eyebrow>Vector databases · 13</Eyebrow>
+      <h2 className="slide-title">Exact search does not scale — so we approximate</h2>
+      <div className="two">
+        <div>
+          <p className="dek">Embedding collections reach billions of high-dimensional vectors. Comparing the query to all of them is O(N) and far too slow.</p>
+          <p className="lede">Approximate nearest neighbor returns vectors very likely to be the true nearest — trading negligible accuracy for huge speed.</p>
+        </div>
+        <Fig cap="Interactive · exact vs approximate"><AnnDiagram/></Fig>
+      </div>
+    </>) },
+
+  /* 15 — INDEXING METHODS + PRODUCTS */
+  { kind:"concept", title:"Indexes and products", menu:"Indexes + products",
+    note:"HNSW: multi-layer graph, very high recall, fast, widely adopted. IVF: k-means clusters, search only nearby clusters, scales well but can miss. PQ compresses for billion-scale. Products: FAISS the library, Pinecone the managed service, Weaviate and Milvus open source, Chroma for prototyping.",
+    render:()=>(<>
+      <Eyebrow>Vector databases · 14</Eyebrow>
+      <h2 className="slide-title">How the index is built — and who builds it</h2>
+      <div className="grid g3">
+        <Card icon="flow" title="HNSW" accent="var(--orange)">Graph-based, multi-layer. Search starts at the top layer and greedily descends to closer neighbors. Very high recall, fast queries, widely adopted.</Card>
+        <Card icon="grid" title="IVF" accent="var(--steel)">Cluster-based via k-means. Query finds the nearest clusters and searches only inside them. Scales well; can miss if routing is off.</Card>
+        <Card icon="layers" title="Product quantization" accent="var(--teal)">Compresses vectors into small codes for faster approximate distance. Powers billion-scale systems at the cost of precision.</Card>
+      </div>
+      <div className="pillrow">
+        <Pill icon="cpu">FAISS · Meta library</Pill>
+        <Pill icon="db">Pinecone · managed</Pill>
+        <Pill icon="grid">Weaviate · hybrid search</Pill>
+        <Pill icon="layers">Milvus · billion-scale</Pill>
+        <Pill icon="spark">Chroma · prototyping</Pill>
+      </div>
+    </>) },
+
+  /* 16 — FULL RETRIEVAL LOOP DIAGRAM */
+  { kind:"diagram", title:"The full retrieval loop", menu:"Full retrieval loop",
+    note:"Run the whole online loop end to end. Query in, embed, ANN search, re-rank and metadata filter, build prompt, grounded answer with a citation. This ties every prior concept together — embeddings, similarity, ANN, and prompt construction in one trace.",
+    render:()=>(<>
+      <Eyebrow>Putting it together · 15</Eyebrow>
+      <h2 className="slide-title">One query, end to end</h2>
+      <div className="two">
+        <div>
+          <p className="dek">Every concept from this module fires in sequence on a single live query.</p>
+          <SoWhat label="The payoff">A retrieved-and-cited answer the user can trust — built from your documents, at query time, with no retraining.</SoWhat>
+        </div>
+        <Fig cap="Interactive · run the loop step by step"><RetrievalLoopDiagram/></Fig>
+      </div>
+    </>) },
+
+  /* 17 — CLOSE */
+  { kind:"concept", title:"Takeaways", menu:"Takeaways",
+    note:"Recap. RAG grounds models in private, current data without retraining. Indexing offline builds the store, retrieval online finds chunks, generation answers from them. Chunking and embedding choices set retrieval quality. ANN and vector databases make it scale. Next up: prompt construction and evaluating RAG systems.",
+    render:()=>(<>
+      <Eyebrow>Module 05 · wrap</Eyebrow>
+      <h2 className="slide-title">What to carry forward</h2>
+      <div className="grid g2">
+        <Card icon="check" title="RAG beats retraining" accent="var(--orange)">For private and current knowledge, inject documents at query time instead of updating weights.</Card>
+        <Card icon="check" title="Quality flows upstream" accent="var(--steel)">Ingestion, chunking and embedding choices set the ceiling for everything downstream.</Card>
+        <Card icon="check" title="ANN makes it scale" accent="var(--teal)">Vector databases trade a little recall for the speed to search billions of vectors.</Card>
+        <Card icon="check" title="Grounding builds trust" accent="var(--amber)">Retrieved, citeable context turns confident guesses into verifiable answers.</Card>
+      </div>
+      <SoWhat label="Next">Prompt construction and RAG evaluation — how injected context, citations, and precision/recall metrics turn retrieval into reliable answers.</SoWhat>
+    </>) }
+];
+
+/* ============ Deck engine ============ */
+function Deck(){
+  const [i,setI]=useState(()=>{const h=parseInt((location.hash||"").replace("#s",""));return isNaN(h)?0:Math.max(0,Math.min(h,SLIDES.length-1));});
+  const [notes,setNotes]=useState(false);
+  const [menu,setMenu]=useState(false);
+  const go=useCallback((n)=>{setI(p=>{const x=Math.max(0,Math.min(n,SLIDES.length-1));location.hash="s"+x;return x;});},[]);
+  const next=useCallback(()=>go(i+1),[i,go]); const prev=useCallback(()=>go(i-1),[i,go]);
+  useEffect(()=>{
+    const k=(e)=>{
+      if(e.key==="ArrowRight"||e.key==="PageDown"||e.key===" "){e.preventDefault();next();}
+      else if(e.key==="ArrowLeft"||e.key==="PageUp"){e.preventDefault();prev();}
+      else if(e.key==="Home")go(0); else if(e.key==="End")go(SLIDES.length-1);
+      else if(e.key==="n"||e.key==="N")setNotes(v=>!v);
+      else if(e.key==="o"||e.key==="O")setMenu(v=>!v);
+      else if(e.key==="Escape")setMenu(false);
+    };
+    window.addEventListener("keydown",k);return()=>window.removeEventListener("keydown",k);
+  },[next,prev,go]);
+  const tx=useRef(0);
+  const ts=(e)=>{tx.current=e.touches[0].clientX;};
+  const te=(e)=>{const dx=e.changedTouches[0].clientX-tx.current; if(Math.abs(dx)>50){dx<0?next():prev();}};
+  const s=SLIDES[i];
+  const pct=((i+1)/SLIDES.length)*100;
+  return (
+    <div className="stage" onTouchStart={ts} onTouchEnd={te}>
+      <div className="progress" style={{width:pct+"%"}}></div>
+      <div className="toprail">
+        <div className="brandtag"><span className="whale">◆</span>PROTECH · Generative AI</div>
+        <div className="counter"><b>{String(i+1).padStart(2,"0")}</b> / {String(SLIDES.length).padStart(2,"0")}</div>
+      </div>
+      <div className="navhalf l" onClick={prev}></div>
+      <div className="navhalf r" onClick={next}></div>
+      <div className="slidewrap">
+        <div className="slide" key={i}>{s.render(i===i)}</div>
+      </div>
+      <div className={"notebar"+(notes?" on":"")}><div className="nl">Speaker note · slide {i+1}</div>{s.note||"—"}</div>
+      <div className={"overlay"+(menu?" on":"")} onClick={()=>setMenu(false)}>
+        <h4>Jump to slide · press O to close</h4>
+        <div className="jumpgrid">{SLIDES.map((sl,n)=>(
+          <div className="jump" key={n} onClick={(e)=>{e.stopPropagation();go(n);setMenu(false);}}>
+            <div className="ji">{String(n+1).padStart(2,"0")}</div><div className="jt">{sl.menu||sl.title||sl.kind}</div>
+          </div>))}</div>
+      </div>
+      <div className="hint">◀ ▶ navigate · <kbd>N</kbd> notes · <kbd>O</kbd> menu</div>
+    </div>
+  );
+}
+ReactDOM.createRoot(document.getElementById("root")).render(<Deck/>);
+</script>
+</body>
+</html>

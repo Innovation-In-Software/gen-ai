@@ -1,0 +1,862 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>4 · Prompt Engineering · Protech GenAI</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,700;1,9..40,400&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  /* Protech — navy + signal orange (Palette A) */
+  --navy:#14304A; --navy-700:#0E2336; --navy-900:#091824;
+  --orange:#EE7124; --orange-600:#D85F16;
+  --steel:#2E6193; --teal:#1FA0A6; --amber:#E0A33E;
+  --paper:#F6F2EB; --paper-2:#FBF8F2; --card:#FFFFFF;
+  --ink:#14202B; --muted:#566270; --hair:#E4DCCE; --hair-2:#D9D0BF;
+  /* rotating accents */
+  --a1:#EE7124; --a2:#2E6193; --a3:#1FA0A6; --a4:#14304A; --a5:#E0A33E;
+  --spring:cubic-bezier(.34,1.56,.64,1);
+  --long:cubic-bezier(.16,1,.3,1);
+  --maxw:1180px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;background:var(--navy-900);color:var(--ink);font-family:"DM Sans",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+.disp{font-family:"Bricolage Grotesque",system-ui,sans-serif;font-weight:800;letter-spacing:-.02em;line-height:1.02}
+.mono{font-family:"JetBrains Mono",ui-monospace,monospace}
+a{color:inherit}
+#root{min-height:100vh}
+/* ===== Deck stage ===== */
+.stage{position:fixed;inset:0;background:var(--paper);overflow:hidden}
+.progress{position:fixed;top:0;left:0;height:3px;background:var(--orange);z-index:60;transition:width .35s var(--long)}
+.toprail{position:fixed;top:0;left:0;right:0;height:46px;display:flex;align-items:center;justify-content:space-between;padding:0 20px;z-index:55;pointer-events:none}
+.brandtag{display:flex;align-items:center;gap:9px;font-weight:700;font-size:13px;color:var(--navy);letter-spacing:.02em}
+.brandtag .whale{color:var(--orange)}
+.counter{font-size:12px;color:var(--muted);font-weight:500}
+.counter b{color:var(--navy)}
+/* slide */
+.slidewrap{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:64px 40px 70px}
+.slide{width:100%;max-width:var(--maxw);opacity:0;transform:translateY(14px);animation:rise .5s var(--long) forwards}
+@keyframes rise{to{opacity:1;transform:none}}
+.eyebrow{display:inline-flex;align-items:center;gap:8px;font-family:"JetBrains Mono",monospace;font-size:12px;font-weight:500;letter-spacing:.14em;text-transform:uppercase;color:var(--orange-600);margin:0 0 16px}
+.eyebrow .dot{width:6px;height:6px;border-radius:50%;background:var(--orange)}
+.slide-title{font-size:clamp(30px,4.6vw,58px);color:var(--navy);margin:0 0 18px}
+.dek{font-size:clamp(17px,1.7vw,22px);color:var(--ink);max-width:64ch;line-height:1.5;margin:0 0 14px}
+.lede{font-size:clamp(15px,1.4vw,18px);color:var(--muted);max-width:70ch;line-height:1.6}
+.kicker{font-size:13px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--steel);margin:0 0 10px}
+.muted{color:var(--muted)}
+/* title slide */
+.t-hero{display:grid;grid-template-columns:1.15fr .85fr;gap:40px;align-items:center}
+@media(max-width:880px){.t-hero{grid-template-columns:1fr}}
+.t-hero h1{font-size:clamp(38px,6vw,82px);color:var(--navy);margin:.1em 0 .25em}
+.t-hero .sub{font-size:clamp(17px,2vw,24px);color:var(--ink);max-width:30ch}
+.metabar{display:flex;flex-wrap:wrap;gap:10px 22px;margin-top:26px;font-size:13px;color:var(--muted)}
+.metabar b{color:var(--navy)}
+/* so-what callout */
+.sowhat{display:flex;gap:14px;align-items:flex-start;background:var(--navy);color:var(--paper-2);border-radius:16px;padding:20px 24px;max-width:62ch;margin-top:8px}
+.sowhat .lab{font-family:"JetBrains Mono",monospace;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--amber);margin-bottom:6px}
+.sowhat p{margin:0;font-size:17px;line-height:1.5}
+/* pills */
+.pillrow{display:flex;flex-wrap:wrap;gap:9px;margin-top:18px}
+.pill{display:inline-flex;align-items:center;gap:7px;font-size:13px;font-weight:600;color:var(--navy);background:var(--card);border:1px solid var(--hair-2);border-radius:999px;padding:7px 14px}
+.pill .ic{color:var(--orange-600)}
+.lab-chip{display:inline-flex;align-items:center;gap:8px;font-family:"JetBrains Mono",monospace;font-size:12px;font-weight:500;letter-spacing:.06em;text-transform:uppercase;color:#fff;background:var(--orange);border-radius:8px;padding:7px 13px}
+/* cards / grids */
+.grid{display:grid;gap:16px}
+.g2{grid-template-columns:repeat(2,1fr)}.g3{grid-template-columns:repeat(3,1fr)}.g4{grid-template-columns:repeat(4,1fr)}
+@media(max-width:880px){.g2,.g3,.g4{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--hair);border-radius:16px;padding:20px 22px}
+.card h3{font-family:"Bricolage Grotesque",sans-serif;font-weight:700;font-size:19px;color:var(--navy);margin:0 0 8px;letter-spacing:-.01em}
+.card p{margin:0;color:var(--ink);font-size:15px;line-height:1.55}
+.card .n{font-family:"JetBrains Mono",monospace;font-size:12px;color:var(--orange-600);font-weight:500}
+.card.accent{border-top:3px solid var(--accent,var(--orange))}
+.stat{font-family:"Bricolage Grotesque",sans-serif;font-weight:800;font-size:clamp(34px,4vw,52px);color:var(--navy);line-height:1}
+.stat .u{font-size:.4em;color:var(--muted);font-weight:700;margin-left:6px}
+.statlabel{font-size:13px;color:var(--muted);margin-top:6px}
+/* figure / diagram frame */
+.figure{background:var(--card);border:1px solid var(--hair);border-radius:18px;padding:8px;overflow:hidden}
+.figure .cap{font-size:13px;color:var(--muted);padding:8px 14px 6px;font-family:"JetBrains Mono",monospace;letter-spacing:.04em}
+.two{display:grid;grid-template-columns:.92fr 1.08fr;gap:30px;align-items:center}
+@media(max-width:880px){.two{grid-template-columns:1fr;gap:18px}}
+/* notes + overlay */
+.notebar{position:fixed;left:0;right:0;bottom:0;background:var(--navy-900);color:#cfe0ee;font-size:14px;line-height:1.5;padding:14px 22px;z-index:58;transform:translateY(100%);transition:transform .3s var(--long);border-top:2px solid var(--orange)}
+.notebar.on{transform:none}
+.notebar .nl{font-family:"JetBrains Mono",monospace;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--amber);margin-bottom:5px}
+.overlay{position:fixed;inset:0;background:rgba(9,24,36,.82);z-index:70;display:none;padding:40px;overflow:auto}
+.overlay.on{display:block}
+.overlay h4{color:var(--paper);font-family:"Bricolage Grotesque";font-size:14px;letter-spacing:.1em;text-transform:uppercase;margin:0 0 16px}
+.jumpgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px;max-width:980px;margin:0 auto}
+.jump{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14);border-radius:10px;padding:11px 14px;cursor:pointer;color:var(--paper);transition:.15s}
+.jump:hover{background:var(--orange);border-color:var(--orange)}
+.jump .ji{font-family:"JetBrains Mono",monospace;font-size:11px;color:var(--amber)}
+.jump:hover .ji{color:#fff}
+.jump .jt{font-size:14px;font-weight:600;margin-top:2px}
+/* hint */
+.hint{position:fixed;bottom:14px;left:50%;transform:translateX(-50%);font-size:11px;color:var(--muted);z-index:56;font-family:"JetBrains Mono",monospace;letter-spacing:.06em;opacity:.7}
+.navhalf{position:fixed;top:46px;bottom:0;width:18%;z-index:40;cursor:pointer}
+.navhalf.l{left:0}.navhalf.r{right:0}
+@media(max-width:880px){.navhalf{display:none}}
+kbd{font-family:"JetBrains Mono",monospace;font-size:.85em;background:var(--card);border:1px solid var(--hair-2);border-bottom-width:2px;border-radius:5px;padding:1px 6px;color:var(--navy)}
+@media (prefers-reduced-motion: reduce){*{animation-duration:.001ms!important;transition-duration:.001ms!important}}
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script crossorigin src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
+<script crossorigin src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.23.5/babel.min.js"></script>
+<script type="text/babel" data-presets="react">
+const {useState,useEffect,useRef,useCallback} = React;
+
+/* ============ Protech icon set (hand-drawn line icons) ============ */
+function Icon({name,size=20,c="currentColor",sw=1.7}){
+  const p={width:size,height:size,viewBox:"0 0 24 24",fill:"none",stroke:c,strokeWidth:sw,strokeLinecap:"round",strokeLinejoin:"round"};
+  const paths={
+    brain:<><path d="M9 4a3 3 0 0 0-3 3 3 3 0 0 0-1 5.8A3 3 0 0 0 8 18a3 3 0 0 0 4 1 3 3 0 0 0 4-1 3 3 0 0 0 3-5.2A3 3 0 0 0 18 7a3 3 0 0 0-3-3 3 3 0 0 0-3 1 3 3 0 0 0-3-1Z"/><path d="M12 5v14"/></>,
+    layers:<><path d="M12 3 3 8l9 5 9-5-9-5Z"/><path d="m3 13 9 5 9-5"/></>,
+    flow:<><circle cx="5" cy="6" r="2"/><circle cx="19" cy="6" r="2"/><circle cx="12" cy="18" r="2"/><path d="M7 6h10M6 8l5 8M18 8l-5 8"/></>,
+    spark:<><path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5 18 18M18 6l-2.5 2.5M8.5 15.5 6 18"/><circle cx="12" cy="12" r="2.5"/></>,
+    token:<><rect x="3" y="9" width="4" height="6" rx="1"/><rect x="10" y="9" width="4" height="6" rx="1"/><rect x="17" y="9" width="4" height="6" rx="1"/></>,
+    target:<><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r="1"/></>,
+    db:<><ellipse cx="12" cy="6" rx="7" ry="3"/><path d="M5 6v12c0 1.7 3.1 3 7 3s7-1.3 7-3V6"/><path d="M5 12c0 1.7 3.1 3 7 3s7-1.3 7-3"/></>,
+    agent:<><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/><path d="M9 8h6"/></>,
+    tune:<><path d="M4 6h10M18 6h2M4 12h2M10 12h10M4 18h6M14 18h6"/><circle cx="16" cy="6" r="2"/><circle cx="8" cy="12" r="2"/><circle cx="12" cy="18" r="2"/></>,
+    image:<><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8.5" cy="9.5" r="1.6"/><path d="m4 17 5-5 4 4 3-3 4 4"/></>,
+    book:<><path d="M4 4h7a2 2 0 0 1 2 2v14a2 2 0 0 0-2-2H4Z"/><path d="M20 4h-7a2 2 0 0 0-2 2v14a2 2 0 0 1 2-2h7Z"/></>,
+    bolt:<><path d="M13 2 4 14h7l-1 8 9-12h-7l1-8Z"/></>,
+    shield:<><path d="M12 3 5 6v6c0 4 3 6.5 7 9 4-2.5 7-5 7-9V6l-7-3Z"/><path d="m9 12 2 2 4-4"/></>,
+    eye:<><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></>,
+    code:<><path d="m8 8-4 4 4 4M16 8l4 4-4 4M13 6l-2 12"/></>,
+    cpu:<><rect x="6" y="6" width="12" height="12" rx="2"/><path d="M9 2v3M15 2v3M9 19v3M15 19v3M2 9h3M2 15h3M19 9h3M19 15h3"/></>,
+    grid:<><rect x="4" y="4" width="7" height="7" rx="1"/><rect x="13" y="4" width="7" height="7" rx="1"/><rect x="4" y="13" width="7" height="7" rx="1"/><rect x="13" y="13" width="7" height="7" rx="1"/></>,
+    route:<><circle cx="6" cy="18" r="2"/><circle cx="18" cy="6" r="2"/><path d="M6 16V9a3 3 0 0 1 3-3h6"/><path d="m13 4 2 2-2 2"/></>,
+    chat:<><path d="M4 5h16v11H9l-4 4V5Z"/><path d="M8 10h8M8 13h5"/></>,
+    scale:<><path d="M12 3v18M5 8h14M7 21h10"/><path d="m5 8-2 5a3 3 0 0 0 6 0L7 8M19 8l-2 5a3 3 0 0 0 6 0l-2-5"/></>,
+    compass:<><circle cx="12" cy="12" r="9"/><path d="m15 9-2 5-4 1 2-5 4-1Z"/></>,
+    check:<><path d="m5 12 5 5 9-9"/></>
+  };
+  return <svg {...p} aria-hidden="true">{paths[name]||paths.spark}</svg>;
+}
+
+/* ============ Number ticker ============ */
+function Ticker({to,dur=1100,suffix="",pre="",dp=0,go}){
+  const [v,setV]=useState(0);const raf=useRef();
+  useEffect(()=>{ if(!go){setV(0);return;}
+    if(window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches){setV(to);return;}
+    let s; const step=t=>{ if(!s)s=t; const p=Math.min((t-s)/dur,1); const e=1-Math.pow(1-p,3); setV(to*e); if(p<1)raf.current=requestAnimationFrame(step); };
+    raf.current=requestAnimationFrame(step); return()=>cancelAnimationFrame(raf.current);
+  },[go,to,dur]);
+  return <span>{pre}{v.toLocaleString(undefined,{minimumFractionDigits:dp,maximumFractionDigits:dp})}{suffix}</span>;
+}
+
+/* ============ Reusable layout helpers ============ */
+const Eyebrow=({children})=> <div className="eyebrow"><span className="dot"></span>{children}</div>;
+const SoWhat=({children,label="So what"})=> <div className="sowhat"><Icon name="bolt" size={26} c="var(--amber)"/><div><div className="lab">{label}</div><p>{children}</p></div></div>;
+const Pill=({icon,children})=> <span className="pill">{icon&&<span className="ic"><Icon name={icon} size={15}/></span>}{children}</span>;
+const Card=({icon,n,title,children,accent})=> <div className="card accent" style={accent?{"--accent":accent}:null}>{n&&<div className="n">{n}</div>}<h3>{icon&&<Icon name={icon} size={18} c={accent||"var(--orange-600)"}/>} {title}</h3><p>{children}</p></div>;
+const Fig=({cap,children})=> <div className="figure"><div style={{borderRadius:12,overflow:"hidden"}}>{children}</div>{cap&&<div className="cap">{cap}</div>}</div>;
+
+/* ====== SLIDES are injected per-deck ====== */
+
+/* ============================================================
+   DIAGRAM 1 — Prompt anatomy builder
+   Toggle the parts of a prompt and watch a prompt assemble.
+   ============================================================ */
+const ANATOMY_PARTS=[
+  {key:"role",label:"Role",ic:"agent",c:"var(--a4)",
+   line:'You are a senior data engineer.',
+   blurb:"Sets identity and narrows the reasoning space."},
+  {key:"context",label:"Context",ic:"book",c:"var(--a2)",
+   line:'Context: the input is a raw CSV of customer orders.',
+   blurb:"Reference material the model should ground on."},
+  {key:"task",label:"Task",ic:"target",c:"var(--a1)",
+   line:'Task: extract every order over $500 as JSON.',
+   blurb:"The instruction-bearing layer. What to do."},
+  {key:"format",label:"Format",ic:"grid",c:"var(--a3)",
+   line:'Output: a JSON array of {id, total}. No extra text.',
+   blurb:"Explicit structure shrinks the output space."},
+  {key:"examples",label:"Examples",ic:"layers",c:"var(--a5)",
+   line:'Example -> input: "id 7, $620" ; output: [{"id":7,"total":620}]',
+   blurb:"Demonstrative control. Shows the pattern."}
+];
+function AnatomyBuilder(){
+  const [on,setOn]=useState({role:true,context:false,task:true,format:false,examples:false});
+  const toggle=k=>setOn(p=>({...p,[k]:!p[k]}));
+  const active=ANATOMY_PARTS.filter(p=>on[p.key]);
+  const score=Math.round((active.length/ANATOMY_PARTS.length)*100);
+  return (
+    <div style={{padding:"16px 18px"}}>
+      <div style={{display:"flex",flexWrap:"wrap",gap:8,marginBottom:14}}>
+        {ANATOMY_PARTS.map(p=>{
+          const a=on[p.key];
+          return <button key={p.key} onClick={()=>toggle(p.key)} style={{
+            display:"inline-flex",alignItems:"center",gap:7,cursor:"pointer",
+            font:"600 13px 'DM Sans'",padding:"8px 13px",borderRadius:999,
+            border:"1.5px solid "+(a?p.c:"var(--hair-2)"),
+            background:a?p.c:"var(--paper-2)",color:a?"#fff":"var(--muted)",
+            transition:"all .2s var(--long)"}}>
+            <Icon name={p.ic} size={15} c={a?"#fff":p.c}/>{p.label}
+          </button>;
+        })}
+      </div>
+      <div style={{background:"var(--navy-900)",borderRadius:12,padding:"16px 18px",minHeight:158,
+        fontFamily:"'JetBrains Mono',monospace",fontSize:13,lineHeight:1.7,color:"#cfe0ee"}}>
+        {active.length===0
+          ? <span style={{color:"var(--muted)"}}>// empty prompt — toggle parts above to assemble</span>
+          : active.map(p=>(
+            <div key={p.key} style={{display:"flex",gap:10,marginBottom:9,animation:"rise .35s var(--long)"}}>
+              <span style={{color:p.c,minWidth:74,fontWeight:700,textTransform:"uppercase",fontSize:11,letterSpacing:".06em"}}>{p.label}</span>
+              <span>{p.line}</span>
+            </div>))}
+      </div>
+      <div style={{display:"flex",alignItems:"center",gap:14,marginTop:14}}>
+        <div style={{flex:1,height:8,borderRadius:6,background:"var(--hair)",overflow:"hidden"}}>
+          <div style={{height:"100%",width:score+"%",background:"linear-gradient(90deg,var(--steel),var(--orange))",
+            borderRadius:6,transition:"width .4s var(--long)"}}/>
+        </div>
+        <span style={{font:"700 13px 'JetBrains Mono'",color:"var(--navy)"}}>{score}% specified</span>
+      </div>
+      <div style={{marginTop:10,fontSize:13,color:"var(--muted)",minHeight:20}}>
+        {active.length? active[active.length-1].blurb : "Vague prompts leave degrees of freedom open."}
+      </div>
+    </div>
+  );
+}
+
+/* ============================================================
+   DIAGRAM 2 — Prompt hierarchy: system / user / assistant stack
+   Reorder and inspect role-based message layers.
+   ============================================================ */
+const HIER_ROLES={
+  system:{label:"System",ic:"shield",c:"var(--a4)",lvl:"Level 1 · global policy",
+    detail:"Defines behavioral policy: persona, tone, domain limits, safety rules, output invariants. Highest control layer. Fixed per session."},
+  user:{label:"User",ic:"chat",c:"var(--a1)",lvl:"Level 2 · task instruction",
+    detail:"The instruction-bearing layer. Carries the task request, problem statement, and data to analyze for the current step."},
+  assistant:{label:"Assistant",ic:"agent",c:"var(--a3)",lvl:"Level 3 · state / history",
+    detail:"Prior model outputs. Anchors the reasoning trajectory and preserves prior decisions, biasing the model to stay consistent."}
+};
+function HierarchyStack(){
+  const [order,setOrder]=useState(["system","user","assistant"]);
+  const [sel,setSel]=useState("system");
+  const move=(k,dir)=>setOrder(o=>{
+    const i=o.indexOf(k);const j=i+dir;
+    if(j<0||j>=o.length)return o;
+    const n=[...o];[n[i],n[j]]=[n[j],n[i]];return n;
+  });
+  const r=HIER_ROLES[sel];
+  return (
+    <div style={{padding:"16px 18px",display:"grid",gridTemplateColumns:"1fr",gap:14}}>
+      <div style={{display:"flex",flexDirection:"column",gap:9}}>
+        {order.map((k,idx)=>{
+          const o=HIER_ROLES[k];const s=sel===k;
+          return (
+            <div key={k} onClick={()=>setSel(k)} style={{
+              display:"flex",alignItems:"center",gap:12,cursor:"pointer",
+              background:s?o.c:"var(--paper-2)",color:s?"#fff":"var(--ink)",
+              border:"1.5px solid "+(s?o.c:"var(--hair-2)"),borderRadius:12,
+              padding:"13px 15px",transition:"all .25s var(--long)"}}>
+              <span style={{font:"700 12px 'JetBrains Mono'",opacity:.7,minWidth:18}}>{idx+1}</span>
+              <Icon name={o.ic} size={20} c={s?"#fff":o.c}/>
+              <div style={{flex:1}}>
+                <div style={{fontWeight:700,fontSize:15}}>{o.label}</div>
+                <div style={{font:"500 11px 'JetBrains Mono'",letterSpacing:".04em",
+                  color:s?"rgba(255,255,255,.8)":"var(--muted)"}}>{o.lvl}</div>
+              </div>
+              <div style={{display:"flex",flexDirection:"column",gap:3}}>
+                <button onClick={(e)=>{e.stopPropagation();move(k,-1)}} aria-label="up" style={{
+                  cursor:"pointer",border:"none",borderRadius:6,width:24,height:18,lineHeight:"14px",
+                  background:s?"rgba(255,255,255,.2)":"var(--hair)",color:s?"#fff":"var(--navy)"}}>▲</button>
+                <button onClick={(e)=>{e.stopPropagation();move(k,1)}} aria-label="down" style={{
+                  cursor:"pointer",border:"none",borderRadius:6,width:24,height:18,lineHeight:"14px",
+                  background:s?"rgba(255,255,255,.2)":"var(--hair)",color:s?"#fff":"var(--navy)"}}>▼</button>
+              </div>
+            </div>
+          );
+        })}
+      </div>
+      <div style={{background:"var(--navy)",borderRadius:12,padding:"15px 17px",color:"var(--paper-2)"}}>
+        <div style={{display:"flex",alignItems:"center",gap:8,marginBottom:7}}>
+          <Icon name={r.ic} size={17} c={r.c}/>
+          <span style={{fontWeight:700,fontSize:15}}>{r.label} message</span>
+        </div>
+        <p style={{margin:0,fontSize:14,lineHeight:1.55}}>{r.detail}</p>
+      </div>
+    </div>
+  );
+}
+
+/* ============================================================
+   DIAGRAM 3 — Prompting technique selector
+   Zero-shot vs few-shot vs chain-of-thought, each output differs.
+   ============================================================ */
+const TECHNIQUES={
+  zero:{label:"Zero-shot",ic:"bolt",c:"var(--a1)",
+    sub:"No examples. Relies on pretraining and instruction tuning.",
+    prompt:["Classify the sentiment:","\"Shipping was slow but the product is great.\""],
+    output:["positive"],
+    trait:["Fast, low token cost","Higher variance, less format control"]},
+  few:{label:"Few-shot",ic:"layers",c:"var(--a3)",
+    sub:"Examples inside the prompt teach the pattern via in-context learning.",
+    prompt:["\"Loved it\" -> positive","\"Broke on day one\" -> negative","\"Shipping slow, product great\" ->"],
+    output:["mixed"],
+    trait:["Reduces ambiguity and format drift","Costs more tokens, less context room"]},
+  cot:{label:"Chain-of-thought",ic:"route",c:"var(--a4)",
+    sub:"Asks for intermediate reasoning steps before the answer.",
+    prompt:["Classify sentiment. Think step by step.","\"Shipping was slow but the product is great.\""],
+    output:["Step 1: shipping = negative signal","Step 2: product = strong positive","Step 3: positive dominates","Answer: positive (leaning)"],
+    trait:["Better on multi-step reasoning","Longer output, higher cost"]},
+};
+function TechniqueSelector(){
+  const [t,setT]=useState("zero");const cur=TECHNIQUES[t];
+  return (
+    <div style={{padding:"16px 18px"}}>
+      <div style={{display:"flex",gap:8,marginBottom:14}}>
+        {Object.entries(TECHNIQUES).map(([k,v])=>{
+          const a=t===k;
+          return <button key={k} onClick={()=>setT(k)} style={{
+            flex:1,cursor:"pointer",font:"600 13px 'DM Sans'",padding:"9px 8px",borderRadius:10,
+            display:"inline-flex",alignItems:"center",justifyContent:"center",gap:7,
+            border:"1.5px solid "+(a?v.c:"var(--hair-2)"),
+            background:a?v.c:"var(--paper-2)",color:a?"#fff":"var(--muted)",
+            transition:"all .2s var(--long)"}}>
+            <Icon name={v.ic} size={15} c={a?"#fff":v.c}/>{v.label}
+          </button>;
+        })}
+      </div>
+      <p style={{margin:"0 0 12px",fontSize:14,color:"var(--muted)",lineHeight:1.5}}>{cur.sub}</p>
+      <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:12}}>
+        <div style={{background:"var(--paper-2)",border:"1px solid var(--hair)",borderRadius:10,padding:"12px 14px"}}>
+          <div style={{font:"700 11px 'JetBrains Mono'",letterSpacing:".08em",textTransform:"uppercase",color:"var(--muted)",marginBottom:8}}>Prompt</div>
+          {cur.prompt.map((l,i)=><div key={i} style={{fontFamily:"'JetBrains Mono',monospace",fontSize:12.5,lineHeight:1.6,color:"var(--ink)"}}>{l}</div>)}
+        </div>
+        <div style={{background:"var(--navy-900)",borderRadius:10,padding:"12px 14px"}}>
+          <div style={{font:"700 11px 'JetBrains Mono'",letterSpacing:".08em",textTransform:"uppercase",color:cur.c,marginBottom:8}}>Output</div>
+          {cur.output.map((l,i)=><div key={i} style={{fontFamily:"'JetBrains Mono',monospace",fontSize:12.5,lineHeight:1.6,color:"#cfe0ee",animation:"rise .3s var(--long)"}}>{l}</div>)}
+        </div>
+      </div>
+      <div style={{display:"flex",gap:18,marginTop:12,flexWrap:"wrap"}}>
+        {cur.trait.map((l,i)=>(
+          <span key={i} style={{display:"inline-flex",alignItems:"center",gap:7,fontSize:13,color:"var(--ink)"}}>
+            <Icon name={i===0?"check":"scale"} size={15} c={i===0?"var(--teal)":"var(--amber)"}/>{l}
+          </span>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+/* ============================================================
+   DIAGRAM 4 — Temperature + top-p sampler  (ties to Lab 3)
+   Two sliders reshape a token-probability bar chart.
+   ============================================================ */
+const BASE_LOGITS=[3.2,2.6,2.1,1.6,1.2,0.9,0.6,0.3];
+const TOK_LABELS=["the","a","one","some","each","every","that","this"];
+function softmax(logits,T){
+  const t=Math.max(T,0.05);
+  const ex=logits.map(l=>Math.exp(l/t));
+  const s=ex.reduce((a,b)=>a+b,0);
+  return ex.map(e=>e/s);
+}
+function SamplingDiagram(){
+  const [T,setT]=useState(0.8);
+  const [P,setP]=useState(0.9);
+  let probs=softmax(BASE_LOGITS,T);
+  // top-p nucleus: keep smallest set whose cumulative >= P
+  const idx=probs.map((p,i)=>[p,i]).sort((a,b)=>b[0]-a[0]);
+  let cum=0;const keep=new Set();
+  for(const [p,i] of idx){keep.add(i);cum+=p;if(cum>=P)break;}
+  const maxP=Math.max(...probs);
+  const kept=keep.size;
+  return (
+    <div style={{padding:"16px 18px"}}>
+      <div style={{display:"flex",alignItems:"flex-end",gap:7,height:150,marginBottom:6}}>
+        {probs.map((p,i)=>{
+          const inN=keep.has(i);
+          return (
+            <div key={i} style={{flex:1,display:"flex",flexDirection:"column",alignItems:"center",justifyContent:"flex-end",height:"100%"}}>
+              <div style={{height:(p/maxP*100)+"%",width:"100%",borderRadius:"5px 5px 0 0",
+                background:inN?"linear-gradient(180deg,var(--orange),var(--orange-600))":"var(--hair)",
+                border:inN?"none":"1px dashed var(--hair-2)",
+                transition:"height .35s var(--long), background .25s linear"}}/>
+            </div>
+          );
+        })}
+      </div>
+      <div style={{display:"flex",gap:7,marginBottom:14}}>
+        {TOK_LABELS.map((l,i)=>(
+          <div key={i} style={{flex:1,textAlign:"center",font:"500 11px 'JetBrains Mono'",
+            color:keep.has(i)?"var(--navy)":"var(--muted)"}}>{l}</div>
+        ))}
+      </div>
+      <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:18}}>
+        <label style={{display:"block"}}>
+          <div style={{display:"flex",justifyContent:"space-between",font:"600 12px 'JetBrains Mono'",color:"var(--navy)",marginBottom:6}}>
+            <span>Temperature</span><span style={{color:"var(--orange-600)"}}>{T.toFixed(2)}</span>
+          </div>
+          <input type="range" min="0.05" max="1.8" step="0.05" value={T} onChange={e=>setT(+e.target.value)}
+            style={{width:"100%",accentColor:"var(--orange)"}}/>
+          <div style={{fontSize:11,color:"var(--muted)",marginTop:3}}>{T<0.6?"sharp · focused":T>1.1?"flat · diverse":"balanced"}</div>
+        </label>
+        <label style={{display:"block"}}>
+          <div style={{display:"flex",justifyContent:"space-between",font:"600 12px 'JetBrains Mono'",color:"var(--navy)",marginBottom:6}}>
+            <span>Top-p</span><span style={{color:"var(--orange-600)"}}>{P.toFixed(2)}</span>
+          </div>
+          <input type="range" min="0.2" max="1" step="0.05" value={P} onChange={e=>setP(+e.target.value)}
+            style={{width:"100%",accentColor:"var(--steel)"}}/>
+          <div style={{fontSize:11,color:"var(--muted)",marginTop:3}}>nucleus keeps {kept} of {probs.length} tokens</div>
+        </label>
+      </div>
+    </div>
+  );
+}
+
+/* ============================================================
+   DIAGRAM 5 — Max-tokens / output-control panel
+   ============================================================ */
+const SENTENCE=["The","validator","accepts","an","email","string","and","returns","a","boolean","after","checking","the","RFC","pattern","carefully."];
+function MaxTokensPanel(){
+  const [mx,setMx]=useState(9);
+  const truncated=mx<SENTENCE.length;
+  const over=mx>=14;
+  const shown=SENTENCE.slice(0,mx);
+  return (
+    <div style={{padding:"16px 18px"}}>
+      <div style={{background:"var(--navy-900)",borderRadius:12,padding:"15px 17px",minHeight:104,
+        fontFamily:"'JetBrains Mono',monospace",fontSize:13.5,lineHeight:1.8,color:"#cfe0ee"}}>
+        {shown.map((w,i)=><span key={i} style={{
+          color:i>=12&&over?"var(--amber)":"#cfe0ee",
+          opacity:1,transition:"opacity .2s"}}>{w}{" "}</span>)}
+        {truncated && <span style={{color:"var(--orange)",fontWeight:700}}>[cut]</span>}
+        {!truncated && over && <span style={{color:"var(--amber)"}}> …and the function also logs, retries, and caches.</span>}
+      </div>
+      <label style={{display:"block",marginTop:16}}>
+        <div style={{display:"flex",justifyContent:"space-between",font:"600 12px 'JetBrains Mono'",color:"var(--navy)",marginBottom:6}}>
+          <span>max_tokens</span><span style={{color:"var(--orange-600)"}}>{mx}</span>
+        </div>
+        <input type="range" min="3" max="18" step="1" value={mx} onChange={e=>setMx(+e.target.value)}
+          style={{width:"100%",accentColor:"var(--orange)"}}/>
+      </label>
+      <div style={{display:"flex",gap:10,marginTop:14}}>
+        <div style={{flex:1,padding:"10px 13px",borderRadius:10,
+          background:truncated?"rgba(238,113,36,.1)":"var(--paper-2)",
+          border:"1px solid "+(truncated?"var(--orange)":"var(--hair)")}}>
+          <div style={{display:"flex",alignItems:"center",gap:7,font:"700 13px 'DM Sans'",color:"var(--navy)"}}>
+            <Icon name="bolt" size={15} c="var(--orange-600)"/>Too small</div>
+          <div style={{fontSize:12.5,color:"var(--muted)",marginTop:3}}>Output truncates mid-sentence.</div>
+        </div>
+        <div style={{flex:1,padding:"10px 13px",borderRadius:10,
+          background:over?"rgba(224,163,62,.12)":"var(--paper-2)",
+          border:"1px solid "+(over?"var(--amber)":"var(--hair)")}}>
+          <div style={{display:"flex",alignItems:"center",gap:7,font:"700 13px 'DM Sans'",color:"var(--navy)"}}>
+            <Icon name="scale" size={15} c="var(--amber)"/>Too large</div>
+          <div style={{fontSize:12.5,color:"var(--muted)",marginTop:3}}>Model rambles. Cost and latency rise.</div>
+        </div>
+      </div>
+      <div style={{fontSize:13,color:"var(--muted)",marginTop:12,display:"flex",alignItems:"center",gap:7}}>
+        <Icon name="check" size={15} c="var(--teal)"/>Estimate expected length, then add a safe margin.
+      </div>
+    </div>
+  );
+}
+
+/* ============================================================
+   DIAGRAM 6 — Vague vs structured prompt comparison (ties to Lab 4)
+   ============================================================ */
+function VagueVsStructured(){
+  const [mode,setMode]=useState("vague");
+  const vague=mode==="vague";
+  return (
+    <div style={{padding:"16px 18px"}}>
+      <div style={{display:"flex",gap:8,marginBottom:14}}>
+        <button onClick={()=>setMode("vague")} style={{
+          flex:1,cursor:"pointer",font:"600 13px 'DM Sans'",padding:"9px",borderRadius:10,
+          display:"inline-flex",alignItems:"center",justifyContent:"center",gap:7,
+          border:"1.5px solid "+(vague?"var(--orange)":"var(--hair-2)"),
+          background:vague?"var(--orange)":"var(--paper-2)",color:vague?"#fff":"var(--muted)",transition:"all .2s"}}>
+          <Icon name="eye" size={15} c={vague?"#fff":"var(--orange-600)"}/>Vague prompt
+        </button>
+        <button onClick={()=>setMode("spec")} style={{
+          flex:1,cursor:"pointer",font:"600 13px 'DM Sans'",padding:"9px",borderRadius:10,
+          display:"inline-flex",alignItems:"center",justifyContent:"center",gap:7,
+          border:"1.5px solid "+(!vague?"var(--teal)":"var(--hair-2)"),
+          background:!vague?"var(--teal)":"var(--paper-2)",color:!vague?"#fff":"var(--muted)",transition:"all .2s"}}>
+          <Icon name="code" size={15} c={!vague?"#fff":"var(--teal)"}/>Spec-driven prompt
+        </button>
+      </div>
+      <div style={{background:"var(--paper-2)",border:"1px solid var(--hair)",borderRadius:10,padding:"13px 15px",marginBottom:12}}>
+        <div style={{font:"700 11px 'JetBrains Mono'",letterSpacing:".08em",textTransform:"uppercase",color:"var(--muted)",marginBottom:7}}>Prompt</div>
+        {vague
+          ? <div style={{fontFamily:"'JetBrains Mono',monospace",fontSize:13,color:"var(--ink)"}}>Write a function to validate emails.</div>
+          : <div style={{fontFamily:"'JetBrains Mono',monospace",fontSize:12.5,lineHeight:1.7,color:"var(--ink)"}}>
+              <div>Language: TypeScript 5. Input: string.</div>
+              <div>Output: boolean. No external deps.</div>
+              <div>Validate against RFC 5322 simplified.</div>
+              <div>Reject empty input. Add JSDoc + 3 unit tests.</div>
+            </div>}
+      </div>
+      <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:10}}>
+        {(vague
+          ? [["Language?","unspecified"],["Edge cases","missed"],["Dependencies","may add unwanted"],["Tests","none"]]
+          : [["Language","TypeScript 5"],["Edge cases","empty handled"],["Dependencies","none"],["Tests","3 included"]]
+        ).map(([k,v],i)=>(
+          <div key={i} style={{padding:"9px 12px",borderRadius:9,
+            background:vague?"rgba(238,113,36,.08)":"rgba(31,160,166,.08)",
+            border:"1px solid "+(vague?"rgba(238,113,36,.3)":"rgba(31,160,166,.35)")}}>
+            <div style={{font:"500 11px 'JetBrains Mono'",color:"var(--muted)"}}>{k}</div>
+            <div style={{font:"700 13px 'DM Sans'",color:vague?"var(--orange-600)":"var(--teal)",display:"flex",alignItems:"center",gap:6}}>
+              <Icon name={vague?"eye":"check"} size={13} c={vague?"var(--orange-600)":"var(--teal)"}/>{v}
+            </div>
+          </div>
+        ))}
+      </div>
+      <div style={{fontSize:13,color:"var(--muted)",marginTop:12}}>
+        {vague?"Every open degree of freedom invites variability." :"Spec-driven prompts activate the model's learned doc and RFC patterns."}
+      </div>
+    </div>
+  );
+}
+
+const SLIDES=[
+/* 1 — Title */
+{ kind:"title", title:"Prompt Engineering", menu:"Title",
+  note:"Open module 4. Prompt engineering is context design for probabilistic model control. We will move from anatomy and hierarchy through techniques, output sampling controls, and code generation. Two labs anchor it: Lab 3 on temperature and top-p, Lab 4 on code generation.",
+  render:()=>(<div className="t-hero">
+    <div>
+      <Eyebrow>Protech · Generative AI · Module 4</Eyebrow>
+      <h1 className="disp">Prompt Engineering</h1>
+      <p className="sub">Context design for probabilistic model control — structuring instructions, shaping distributions, controlling output.</p>
+      <div className="metabar">
+        <span><b>Structure</b> · anatomy and hierarchy</span>
+        <span><b>Techniques</b> · zero, few, chain-of-thought</span>
+        <span><b>Control</b> · temperature, top-p, max tokens</span>
+      </div>
+      <div className="pillrow">
+        <span className="lab-chip"><Icon name="flow" size={14}/> Lab 3 · sampling</span>
+        <span className="lab-chip"><Icon name="code" size={14}/> Lab 4 · code gen</span>
+      </div>
+    </div>
+    <Fig cap="Toggle the parts of a prompt"><AnatomyBuilder/></Fig>
+  </div>) },
+
+/* 2 — Why prompting works */
+{ kind:"concept", title:"LLMs predict, they do not execute", menu:"Predict, not execute",
+  note:"Core mental model. LLMs do not run deterministic programs. They compute P(next token given context). Small input changes can produce large output shifts; ambiguity yields unstable output. Prompt engineering introduces control and predictability over that probabilistic machine.",
+  render:()=>(<><Eyebrow>Prompt engineering · 02</Eyebrow>
+    <h2 className="slide-title">LLMs predict, they do not execute</h2>
+    <div className="two">
+      <div>
+        <p className="dek">A model does not run your logic. It computes P(next token | context) and follows learned patterns.</p>
+        <SoWhat>Small changes in input cause large output shifts. Prompting is how you trade ambiguity for control.</SoWhat>
+      </div>
+      <div className="grid g2">
+        <Card icon="cpu" n="traditional" title="Software" accent="var(--a2)">You write explicit logic; the machine executes it deterministically.</Card>
+        <Card icon="brain" n="llm" title="LLM" accent="var(--a1)">You describe behavior; the model approximates outputs probabilistically.</Card>
+        <Card icon="target" n="risk" title="Ambiguity" accent="var(--a5)">Under-specified tasks raise hallucination risk and output variance.</Card>
+        <Card icon="compass" n="control" title="Prompts" accent="var(--a3)">A high-level control language over a general-purpose neural model.</Card>
+      </div>
+    </div></>) },
+
+/* 3 — What prompt engineering is */
+{ kind:"concept", title:"What prompt engineering is", menu:"Definition",
+  note:"Define it crisply. Prompt engineering is the systematic design and optimization of input instructions to control and shape model behavior. It consists of structuring instructions, controlling outputs, reducing ambiguity, managing constraints, and shaping probability distributions.",
+  render:()=>(<><Eyebrow>Prompt engineering · 03</Eyebrow>
+    <h2 className="slide-title">Systematic design of input instructions</h2>
+    <p className="dek">Prompt engineering is the systematic design and optimization of input instructions to control and shape the behavior of large language models.</p>
+    <div className="grid g3" style={{marginTop:8}}>
+      <Card icon="layers" title="Structure instructions" accent="var(--a1)">Order the request so the model knows what to do.</Card>
+      <Card icon="tune" title="Control outputs" accent="var(--a2)">Bound length, format, and termination.</Card>
+      <Card icon="target" title="Reduce ambiguity" accent="var(--a3)">Fewer open degrees of freedom, less variance.</Card>
+      <Card icon="scale" title="Manage constraints" accent="var(--a5)">Length, content, and structural limits.</Card>
+      <Card icon="spark" title="Shape distributions" accent="var(--a4)">Bias the probability mass toward desired tokens.</Card>
+      <Card icon="shield" title="Know the limits" accent="var(--orange-600)">You influence probabilities — you do not rewrite the model.</Card>
+    </div></>) },
+
+/* 4 — Prompt anatomy (diagram 1) */
+{ kind:"diagram", title:"Anatomy of a prompt", menu:"Prompt anatomy",
+  note:"Walk the five parts live. Role narrows reasoning. Context grounds. Task instructs. Format shrinks output space. Examples demonstrate via in-context learning. Toggle parts and watch the specification meter climb. Well-structured prompts dramatically outperform vague ones.",
+  render:()=>(<><Eyebrow>Prompt structure · 04</Eyebrow>
+    <h2 className="slide-title">A prompt has parts you can assemble</h2>
+    <div className="two">
+      <div>
+        <p className="dek">Model a full prompt as role + context + task + format + examples. Each layer removes ambiguity.</p>
+        <div className="pillrow">
+          <Pill icon="agent">Role</Pill><Pill icon="book">Context</Pill><Pill icon="target">Task</Pill><Pill icon="grid">Format</Pill><Pill icon="layers">Examples</Pill>
+        </div>
+        <SoWhat>Instructions tell the model what to do; examples show it. Add examples when format is complex or consistency is critical.</SoWhat>
+      </div>
+      <Fig cap="Interactive · toggle the parts"><AnatomyBuilder/></Fig>
+    </div></>) },
+
+/* 5 — Constraints + format */
+{ kind:"concept", title:"Constraints restrict output space", menu:"Constraints + format",
+  note:"Constraints reduce entropy. Length, content, and structural constraints shrink what the model can emit. LLMs default to verbose, flexible output, so constraints improve determinism and reliability. Output format specification is critical in real systems: define field names, types, format, and constraints.",
+  render:()=>(<><Eyebrow>Prompt structure · 05</Eyebrow>
+    <h2 className="slide-title">Constraints shrink the output space</h2>
+    <div className="two">
+      <div>
+        <p className="dek">LLMs default to verbose, flexible output. Constraints reduce entropy and raise production reliability.</p>
+        <SoWhat>Always specify output format explicitly — field names, types, structure. Ambiguity increases output entropy.</SoWhat>
+      </div>
+      <div className="grid g3">
+        <Card icon="scale" n="length" title="Length" accent="var(--a1)">"Max 3 sentences." "Under 100 words."</Card>
+        <Card icon="shield" n="content" title="Content" accent="var(--a2)">"Only use SQL." "No politics."</Card>
+        <Card icon="grid" n="structural" title="Structural" accent="var(--a3)">"Return valid JSON." "Bullets only."</Card>
+      </div>
+    </div></>) },
+
+/* 6 — Hierarchy diagram (diagram 2) */
+{ kind:"diagram", title:"Prompt hierarchy", menu:"Prompt hierarchy",
+  note:"Hierarchy is about control layers, not execution order. System is the global behavior policy, user is the task instruction, assistant is state and history. Reorder and inspect each. System sits highest; assistant messages bias the model to stay consistent with what it already said.",
+  render:()=>(<><Eyebrow>Prompt hierarchy · 06</Eyebrow>
+    <h2 className="slide-title">System, user, assistant are control layers</h2>
+    <div className="two">
+      <div>
+        <p className="dek">Hierarchy is the semantic weighting of role-based messages — about control, not code execution order.</p>
+        <SoWhat>System defines behavioral rules; user defines the task; assistant carries the conversational state that anchors consistency.</SoWhat>
+      </div>
+      <Fig cap="Interactive · reorder and inspect"><HierarchyStack/></Fig>
+    </div></>) },
+
+/* 7 — System role governance */
+{ kind:"concept", title:"The system role enforces governance", menu:"System role",
+  note:"The system prompt is the highest behavioral control layer. It sets tone, expertise level, risk tolerance, allowed domains, and output restrictions. In the ChatGPT UI it is injected and fixed per session. Without system control, users can change tone or override safety; in enterprise it enforces governance and brand.",
+  render:()=>(<><Eyebrow>System role · 07</Eyebrow>
+    <h2 className="slide-title">The system role enforces governance</h2>
+    <div className="two">
+      <div>
+        <p className="dek">The system prompt sets global behavior: persona, tone, risk tolerance, allowed domains, output invariants.</p>
+        <div className="pillrow">
+          <Pill icon="agent">Persona</Pill><Pill icon="scale">Tone</Pill><Pill icon="shield">Safety</Pill><Pill icon="grid">Output policy</Pill>
+        </div>
+        <SoWhat>Without a stable system layer, users can shift tone or override safety. In enterprise it maintains brand and domain boundaries.</SoWhat>
+      </div>
+      <div className="grid">
+        <Card icon="shield" n="control" title="Highest layer" accent="var(--a4)">Parts of the system role cannot be changed or accessed by users.</Card>
+        <Card icon="chat" n="session" title="Fixed per session" accent="var(--a2)">A new chat uses a new system message; the old one is discarded.</Card>
+        <Card icon="eye" n="governance" title="Enterprise use" accent="var(--a1)">Prevents drift, restricts domain, and maintains consistent voice.</Card>
+      </div>
+    </div></>) },
+
+/* 8 — Techniques selector (diagram 3) */
+{ kind:"diagram", title:"Prompting techniques", menu:"Technique selector",
+  note:"Switch between zero-shot, few-shot, and chain-of-thought and watch the output change. Zero-shot is fast but variable. Few-shot teaches a pattern via in-context learning at a token cost. Chain-of-thought externalizes reasoning to reduce error accumulation on multi-step tasks.",
+  render:()=>(<><Eyebrow>Prompting techniques · 08</Eyebrow>
+    <h2 className="slide-title">Each technique shapes a different distribution</h2>
+    <div className="two">
+      <div>
+        <p className="dek">Modern techniques are structured ways of shaping probability distributions. Pick by task complexity and consistency needs.</p>
+        <SoWhat>Zero-shot for common tasks. Few-shot when format is complex. Chain-of-thought when reasoning has multiple steps.</SoWhat>
+      </div>
+      <Fig cap="Interactive · pick a technique"><TechniqueSelector/></Fig>
+    </div></>) },
+
+/* 9 — Decomposition + iterative */
+{ kind:"concept", title:"Decomposition and iterative prompting", menu:"Decomposition",
+  note:"Beyond single prompts: decomposition breaks a complex task into sub-tasks, reducing cognitive load per step and error compounding. In production this happens across multiple API calls — generate outline, review, expand, validate, continue — which improves reliability, control, and error detection.",
+  render:()=>(<><Eyebrow>Prompting techniques · 09</Eyebrow>
+    <h2 className="slide-title">Break big tasks into smaller calls</h2>
+    <div className="two">
+      <div>
+        <p className="dek">LLMs struggle with large cognitive jumps. Decomposition cuts each step down so errors do not compound.</p>
+        <SoWhat>In production, decomposition runs across multiple calls: generate, review, expand, validate, continue.</SoWhat>
+      </div>
+      <div className="grid g2">
+        <Card icon="route" n="decompose" title="Decompose" accent="var(--a1)">"Design a distributed DB" becomes define requirements, choose consistency, plan replication, define scaling.</Card>
+        <Card icon="flow" n="iterate" title="Iterate" accent="var(--a3)">Outline, review, expand section, validate output, continue — across calls.</Card>
+        <Card icon="check" n="gain" title="Why it works" accent="var(--a2)">Lower cognitive load per step; less error compounding and logical drift.</Card>
+        <Card icon="shield" n="control" title="Control" accent="var(--a5)">More reliability, control, and error detection between steps.</Card>
+      </div>
+    </div></>) },
+
+/* 10 — Sampling intro */
+{ kind:"concept", title:"Controlling model output", menu:"Sampling intro",
+  note:"Transition to output control. LLMs generate by sampling from a probability distribution. Sampling parameters decide how that distribution is used: temperature, top-p, top-k, and max tokens together control variability, risk, exploration, length, and termination. This is the bridge into Lab 3.",
+  render:()=>(<><Eyebrow>Controlling output · 10</Eyebrow>
+    <h2 className="slide-title">Output is sampled from a distribution</h2>
+    <div className="two">
+      <div>
+        <p className="dek">Generation draws tokens from a probability distribution. Sampling parameters decide how that distribution is used.</p>
+        <div className="pillrow">
+          <span className="lab-chip"><Icon name="flow" size={14}/> Lab 3 · temperature and top-p</span>
+        </div>
+        <SoWhat>The same model can be precise or wildly creative — the difference is how you sample, not what it knows.</SoWhat>
+      </div>
+      <div className="grid g2">
+        <Card icon="spark" n="variability" title="Variability" accent="var(--a1)">How much the output can differ run to run.</Card>
+        <Card icon="scale" n="risk" title="Risk" accent="var(--a5)">Tolerance for low-probability tokens.</Card>
+        <Card icon="compass" n="exploration" title="Exploration" accent="var(--a3)">Diversity of phrasing and ideas.</Card>
+        <Card icon="token" n="length" title="Length" accent="var(--a2)">Where and when generation stops.</Card>
+      </div>
+    </div></>) },
+
+/* 11 — Temperature + top-p sampler (diagram 4) */
+{ kind:"diagram", title:"Temperature and top-p", menu:"Temperature + top-p",
+  note:"Demonstrate live. Temperature rescales token probabilities before sampling: T below 1 sharpens, T above 1 flattens. Top-p keeps the smallest set of tokens whose cumulative probability reaches p. Move both sliders and watch the bars and the nucleus change. This is exactly Lab 3.",
+  render:()=>(<><Eyebrow>Controlling output · 11</Eyebrow>
+    <h2 className="slide-title">Temperature and top-p reshape the dice</h2>
+    <div className="two">
+      <div>
+        <p className="dek">Low temperature is focused and repeatable; high is diverse and riskier. Top-p keeps only the nucleus of likely tokens.</p>
+        <div className="pillrow">
+          <span className="lab-chip"><Icon name="flow" size={14}/> Lab 3</span>
+        </div>
+        <SoWhat>For production, pin temperature low (~0–0.3) and test before raising it. Top-p adapts to the distribution shape better than top-k.</SoWhat>
+      </div>
+      <Fig cap="Interactive · move the sliders"><SamplingDiagram/></Fig>
+    </div></>) },
+
+/* 12 — Determinism vs creativity */
+{ kind:"concept", title:"Determinism vs creativity", menu:"Determinism vs creativity",
+  note:"Map the parameter to the use case. Deterministic systems want low temperature, roughly 0 to 0.3: code, structured extraction, legal output, factual queries, automated pipelines. Creative systems want higher, roughly 0.7 to 1.2: brainstorming, writing, marketing, ideation. The goal flips from minimize variance to maximize exploration.",
+  render:()=>(<><Eyebrow>Controlling output · 12</Eyebrow>
+    <h2 className="slide-title">Pin it low, or open it up — on purpose</h2>
+    <div className="two">
+      <div>
+        <p className="dek">Match the sampling regime to the goal: minimize variance, or maximize exploration. Never leave it to chance.</p>
+        <SoWhat>"Generate a slogan" at T=0.1 gives a safe phrase; at T=1.2 it gives something bold and risky. Choose deliberately.</SoWhat>
+      </div>
+      <div className="grid g2">
+        <Card icon="shield" n="≈ 0–0.3" title="Deterministic" accent="var(--a2)">Code, data extraction, JSON, legal summaries, factual queries, automated pipelines. Goal: minimize variance.</Card>
+        <Card icon="spark" n="≈ 0.7–1.2" title="Creative" accent="var(--a1)">Brainstorming, story writing, marketing, ideation, exploring alternatives. Goal: maximize exploration.</Card>
+      </div>
+    </div></>) },
+
+/* 13 — Max tokens panel (diagram 5) */
+{ kind:"diagram", title:"Max tokens and termination", menu:"Max tokens",
+  note:"Max tokens caps how much the model can generate and so controls length, cost, and latency. Too small and the output truncates mid-sentence; too large and the model rambles at higher cost. Drag the slider to see both failure modes. Production estimates expected length and adds a safe margin.",
+  render:()=>(<><Eyebrow>Controlling output · 13</Eyebrow>
+    <h2 className="slide-title">Max tokens bounds length, cost, latency</h2>
+    <div className="two">
+      <div>
+        <p className="dek">Max tokens is the maximum the model can generate. Set it too small and you truncate; too large and it rambles.</p>
+        <SoWhat>Estimate expected output length, then add a safe margin. Pair with stop sequences to terminate cleanly.</SoWhat>
+      </div>
+      <Fig cap="Interactive · drag max_tokens"><MaxTokensPanel/></Fig>
+    </div></>) },
+
+/* 14 — Structured output / JSON */
+{ kind:"concept", title:"Structured output control", menu:"Structured output",
+  note:"For machine-readable output, combine prompting and sampling. JSON prompting wants low temperature plus an explicit schema, a no-extra-text instruction, an example, and stop sequences. Advanced systems validate output against a JSON schema, reject invalid output, and regenerate with corrective instructions — production-grade design.",
+  render:()=>(<><Eyebrow>Controlling output · 14</Eyebrow>
+    <h2 className="slide-title">Combine prompting and sampling for JSON</h2>
+    <div className="two">
+      <div>
+        <p className="dek">A structured-extraction pipeline pins every degree of freedom: strict schema, low temperature, bounded tokens, stop sequence.</p>
+        <SoWhat>Validate output against a schema; if invalid, regenerate with corrective instructions. That loop is production-grade.</SoWhat>
+      </div>
+      <div className="grid g2">
+        <Card icon="code" n="problems" title="Common failures" accent="var(--a5)">Trailing commentary, missing fields, incorrect types.</Card>
+        <Card icon="grid" n="schema" title="Explicit schema" accent="var(--a3)">Define field names, types, and "no extra text."</Card>
+        <Card icon="tune" n="sampling" title="Low temperature" accent="var(--a2)">T ≈ 0.1, top-p ≈ 0.9, bounded max tokens, stop sequence.</Card>
+        <Card icon="check" n="validate" title="Validate + retry" accent="var(--a1)">Reject invalid output and regenerate automatically.</Card>
+      </div>
+    </div></>) },
+
+/* 15 — Vague vs structured code (diagram 6) */
+{ kind:"diagram", title:"Code generation clarity", menu:"Vague vs spec",
+  note:"This is Lab 4 in miniature. Ambiguous prompts produce overengineered solutions, wrong assumptions, missing edge cases, and unwanted dependencies. A spec-driven prompt defines language, version, input and output types, constraints, and environment. Toggle the two prompts and watch the spec table fill in.",
+  render:()=>(<><Eyebrow>Code generation · 15</Eyebrow>
+    <h2 className="slide-title">Spec-driven prompts beat vague ones</h2>
+    <div className="two">
+      <div>
+        <p className="dek">The more degrees of freedom you leave open, the more variability you introduce. Specs activate the model's learned doc patterns.</p>
+        <div className="pillrow">
+          <span className="lab-chip"><Icon name="code" size={14}/> Lab 4 · code generation</span>
+        </div>
+        <SoWhat>Define language, version, input type, output type, constraints, and environment assumptions. For code, keep temperature low.</SoWhat>
+      </div>
+      <Fig cap="Interactive · toggle the prompt"><VagueVsStructured/></Fig>
+    </div></>) },
+
+/* 16 — Templates */
+{ kind:"concept", title:"Prompts are versioned artifacts", menu:"Prompt templates",
+  note:"Close on operationalizing prompts. In production, prompts are development artifacts treated like code: modular, reusable, versioned, testable. Templates carry role, task, input placeholders, constraints, output format, and optional examples. Parameterize with placeholders, version explicitly, and test each template against an evaluation dataset.",
+  render:()=>(<><Eyebrow>Prompt templates · 16</Eyebrow>
+    <h2 className="slide-title">Treat prompts like code artifacts</h2>
+    <div className="two">
+      <div>
+        <p className="dek">In production, prompts are development artifacts — modular, reusable, versioned, testable. Without templates, behavior drifts.</p>
+        <div className="pillrow">
+          <Pill icon="layers">Modular</Pill><Pill icon="route">Reusable</Pill><Pill icon="book">Versioned</Pill><Pill icon="check">Testable</Pill>
+        </div>
+        <SoWhat>Use placeholders like {"{{input_text}}"} and {"{{num_sentences}}"}; name versions explicitly; test each against an eval set.</SoWhat>
+      </div>
+      <div className="grid g2">
+        <Card icon="grid" n="contains" title="A good template" accent="var(--a2)">Role, task spec, input placeholders, constraints, output format, optional examples.</Card>
+        <Card icon="route" n="separate" title="Separation of concerns" accent="var(--a3)">System = stable behavior; user = dynamic task; input = data only.</Card>
+        <Card icon="book" n="version" title="Version + log" accent="var(--a5)">extraction_v1 → v2_strict_json → v3_schema_enforced. Keep change logs.</Card>
+        <Card icon="check" n="test" title="Test changes" accent="var(--a1)">Eval dataset, deterministic tests, track hallucination rate, regression test.</Card>
+      </div>
+    </div></>) },
+
+/* 17 — Recap / takeaways */
+{ kind:"concept", title:"Recap", menu:"Recap",
+  note:"Summarize. Prompting is context design for a probabilistic model. Structure your prompt, weight the role hierarchy, pick a technique for the task, control sampling deliberately, and operationalize prompts as versioned templates. Hand off to Lab 3 for sampling and Lab 4 for code generation.",
+  render:()=>(<><Eyebrow>Module 4 · recap</Eyebrow>
+    <h2 className="slide-title">From structure to control to artifacts</h2>
+    <div className="grid g3" style={{marginTop:8}}>
+      <Card icon="layers" n="01" title="Structure" accent="var(--a1)">Role + context + task + format + examples removes ambiguity.</Card>
+      <Card icon="shield" n="02" title="Hierarchy" accent="var(--a4)">System, user, assistant are control layers, not execution order.</Card>
+      <Card icon="route" n="03" title="Technique" accent="var(--a3)">Zero-shot, few-shot, chain-of-thought — match the task.</Card>
+      <Card icon="tune" n="04" title="Sampling" accent="var(--a2)">Temperature, top-p, max tokens — choose variance on purpose.</Card>
+      <Card icon="code" n="05" title="Code" accent="var(--a5)">Spec-driven prompts, low temperature, explicit constraints.</Card>
+      <Card icon="book" n="06" title="Templates" accent="var(--orange-600)">Versioned, testable artifacts treated like code.</Card>
+    </div>
+    <div className="pillrow" style={{marginTop:20}}>
+      <span className="lab-chip"><Icon name="flow" size={14}/> Next · Lab 3 sampling</span>
+      <span className="lab-chip"><Icon name="code" size={14}/> Next · Lab 4 code generation</span>
+    </div></>) },
+];
+
+/* ============ Deck engine ============ */
+function Deck(){
+  const [i,setI]=useState(()=>{const h=parseInt((location.hash||"").replace("#s",""));return isNaN(h)?0:Math.max(0,Math.min(h,SLIDES.length-1));});
+  const [notes,setNotes]=useState(false);
+  const [menu,setMenu]=useState(false);
+  const go=useCallback((n)=>{setI(p=>{const x=Math.max(0,Math.min(n,SLIDES.length-1));location.hash="s"+x;return x;});},[]);
+  const next=useCallback(()=>go(i+1),[i,go]); const prev=useCallback(()=>go(i-1),[i,go]);
+  useEffect(()=>{
+    const k=(e)=>{
+      if(e.key==="ArrowRight"||e.key==="PageDown"||e.key===" "){e.preventDefault();next();}
+      else if(e.key==="ArrowLeft"||e.key==="PageUp"){e.preventDefault();prev();}
+      else if(e.key==="Home")go(0); else if(e.key==="End")go(SLIDES.length-1);
+      else if(e.key==="n"||e.key==="N")setNotes(v=>!v);
+      else if(e.key==="o"||e.key==="O")setMenu(v=>!v);
+      else if(e.key==="Escape")setMenu(false);
+    };
+    window.addEventListener("keydown",k);return()=>window.removeEventListener("keydown",k);
+  },[next,prev,go]);
+  const tx=useRef(0);
+  const ts=(e)=>{tx.current=e.touches[0].clientX;};
+  const te=(e)=>{const dx=e.changedTouches[0].clientX-tx.current; if(Math.abs(dx)>50){dx<0?next():prev();}};
+  const s=SLIDES[i];
+  const pct=((i+1)/SLIDES.length)*100;
+  return (
+    <div className="stage" onTouchStart={ts} onTouchEnd={te}>
+      <div className="progress" style={{width:pct+"%"}}></div>
+      <div className="toprail">
+        <div className="brandtag"><span className="whale">◆</span>PROTECH · Generative AI</div>
+        <div className="counter"><b>{String(i+1).padStart(2,"0")}</b> / {String(SLIDES.length).padStart(2,"0")}</div>
+      </div>
+      <div className="navhalf l" onClick={prev}></div>
+      <div className="navhalf r" onClick={next}></div>
+      <div className="slidewrap">
+        <div className="slide" key={i}>{s.render(i===i)}</div>
+      </div>
+      <div className={"notebar"+(notes?" on":"")}><div className="nl">Speaker note · slide {i+1}</div>{s.note||"—"}</div>
+      <div className={"overlay"+(menu?" on":"")} onClick={()=>setMenu(false)}>
+        <h4>Jump to slide · press O to close</h4>
+        <div className="jumpgrid">{SLIDES.map((sl,n)=>(
+          <div className="jump" key={n} onClick={(e)=>{e.stopPropagation();go(n);setMenu(false);}}>
+            <div className="ji">{String(n+1).padStart(2,"0")}</div><div className="jt">{sl.menu||sl.title||sl.kind}</div>
+          </div>))}</div>
+      </div>
+      <div className="hint">◀ ▶ navigate · <kbd>N</kbd> notes · <kbd>O</kbd> menu</div>
+    </div>
+  );
+}
+ReactDOM.createRoot(document.getElementById("root")).render(<Deck/>);
+</script>
+</body>
+</html>
